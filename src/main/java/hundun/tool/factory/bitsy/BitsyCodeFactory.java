@@ -15,14 +15,31 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class BitsyCodeFactory {
-
+    
     public static void main(String[] args) {
         GameDataBuilder gameDataBuilder = new GameDataBuilder();
         initInstance(gameDataBuilder);
+        initMap(gameDataBuilder);
         System.out.println(gameDataBuilder.buildGameData());
+        log.info("done");
     }
     
-    
+    private static void initMap(GameDataBuilder gameDataBuilder) {
+        var demoMapData = new int[][]{
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 40, 0, 0, 0, 40, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 5, 5, 5, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        };
+        gameDataBuilder.registerMap(1, demoMapData);
+    }
     private static void initInstance(GameDataBuilder gameDataBuilder) {
         var demoMonster = new TowerBitsyMonsterModel();
         demoMonster.setAtk(1);
@@ -49,9 +66,8 @@ public class BitsyCodeFactory {
                 + "01000001\n"
                 + "00111110"
                 + "");
-        demoMonster.addInstance("floor1", 1, 1, 1);
-        demoMonster.addInstance("floor2", 2, 2, 2);
-        gameDataBuilder.registerMonster(demoMonster);
+
+        gameDataBuilder.registerMonsterModel(demoMonster);
     }
 
 }

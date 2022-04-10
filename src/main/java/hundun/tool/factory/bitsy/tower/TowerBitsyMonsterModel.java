@@ -114,7 +114,6 @@ public class TowerBitsyMonsterModel {
     @Setter
     private String frameCode;
     
-    private List<MonsterInstanceInfo> monsterInstanceInfos = new ArrayList<>();
     @Getter
     @Setter
     private int towerId;
@@ -165,6 +164,7 @@ public class TowerBitsyMonsterModel {
     }
     
     public void appendAsBitsyCode(GameDataBuilder gameDataBuilder) {
+        List<MonsterInstanceInfo> monsterInstanceInfos = gameDataBuilder.getMonsterInstancesMap().get(this.towerId);
         var prototypeDlgId = "fun_" + name + "_intoBattle";
         for (var instanceInfo : monsterInstanceInfos) {
             var baseId = name + "_" + instanceInfo.getFloor() + "_" + instanceInfo.getX() + "_" + instanceInfo.getY();
@@ -174,10 +174,6 @@ public class TowerBitsyMonsterModel {
             appendInstanceDialogPart(gameDataBuilder.getMonsterDialogPartBuilder(), instanceInfo, sprId, prototypeDlgId, instanceDlgId);
         }
         appendPrototypeDialogPart(gameDataBuilder.getMonsterDialogPartBuilder(), prototypeDlgId);
-    }
-
-    public void addInstance(String floorId, int floor, int row, int col) {
-        monsterInstanceInfos.add(new MonsterInstanceInfo(floorId, floor, col, row));
     }
 
     

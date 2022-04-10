@@ -11,7 +11,9 @@ import java.util.stream.IntStream;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class TowerBitsyMapModel {
     
     static final int MAP_WIDTH = 11;
@@ -27,7 +29,13 @@ public class TowerBitsyMapModel {
         END #exitDlgId# #exitX#,#exitY#
         PAL 0
      */
-    static String mapTemplate;
+    static String mapTemplate = ""
+            + "ROOM #roomId#\n"
+            + "#roomCode#\n"
+            + "NAME #roomId#\n"
+            + "#allItemCode#\n"
+            + "END #exitDlgId# #exitX#,#exitY#\n"
+            + "PAL 0";
     
     /**
      * e.g.
@@ -35,13 +43,19 @@ public class TowerBitsyMapModel {
         jump to #nextRoomId# #x#,#y# 
         NAME dlg_end
      */
-    static String exitDlgTemplate;
+    static String exitDlgTemplate= ""
+            + "DLG dlg_end\n"
+            + "jump to #nextRoomId# #x#,#y#\n"
+            + "NAME dlg_end"
+            ;
+    
+    
     static final String cellSplit = ",";
     static String wallCode = "sourcp";
     static List<String> defaultTopBoardCodes = Arrays.asList(
-            "sourcf,0,0,0,0,0,0,0,source_icon__HP,sourcv,sourcu,sourct,sourcs,UI_playerHP_bit_2,UI_playerHP_bit_1,UI_playerHP_bit_0",
-            "sourcg,0,0,0,0,0,0,0,source_icon__ATK,0,0,0,0,0,0,0",
-            "source_icon__money,0,0,0,0,0,0,0,source_icon__DEF,0,0,0,0,0,0,0",
+            "sourcf,0,0,0,0,0,0,0,source_icon_HP,sourcv,sourcu,sourct,sourcs,UI_playerHP_bit_2,UI_playerHP_bit_1,UI_playerHP_bit_0",
+            "sourcg,0,0,0,0,0,0,0,source_icon_ATK,0,0,0,0,0,0,0",
+            "source_icon_money,0,0,0,0,0,0,0,source_icon_DEF,0,0,0,0,0,0,0",
             "0,0,0,sourcp,sourcp,sourcp,sourcp,sourcp,sourcp,sourcp,sourcp,sourcp,sourcp,sourcp,sourcp,sourcp"
     );
     
@@ -68,24 +82,27 @@ public class TowerBitsyMapModel {
         tileCodeMap.put(TowerTile.EMPTY, "0");
         tileCodeMap.put(TowerTile.WALL, wallCode);
     }
+    @Getter
+    private String bitsyId;
+    private String baseId;
+    @Getter
+    private int floor;
+    private int exitX;
+    private int exitY;
+    private int nextRoomStartX;
+    private int nextRoomStartY;
     
-    String bitsyId;
-    int floor;
-    int exitX;
-    int exitY;
-    int nextRoomStartX;
-    int nextRoomStartY;
+    private List<String> playAreaCodes;
     
-    List<String> playAreaCodes;
+    private List<ItemInstanceInfo> itemInstanceInfos = new ArrayList<>();
     
-    List<ItemInstanceInfo> itemInstanceInfos = new ArrayList<>();
-    
-    public TowerBitsyMapModel(int floor, TowerTile[][] dataArray) {
+    public TowerBitsyMapModel(int floor) {
         this.floor = floor;
-        init(dataArray);
+        this.baseId = "floor" + floor;
+        this.bitsyId = "room_" + baseId;
     }
     
-    private void init(TowerTile[][] dataArray) {
+    public void lazyInit(TowerTile[][] towerTiles) {
         
          
         
@@ -95,8 +112,12 @@ public class TowerBitsyMapModel {
                 String lineCode = IntStream
                         .range(0, MAP_WIDTH)
                         .mapToObj(col -> {
-                            TowerTile tile = dataArray[row][col];
-                            String code = tileCodeMap.getOrDefault(tile, "til_error");
+                            TowerTile tile = towerTiles[row][col];
+                            String code = tileCodeMap.get(tile);
+                            if (code == null) {
+                                code = "TILE_CODE_NOT_FOUND";
+                                log.warn("tile = {} not found code", tile);
+                            }
                             return code;
                         })
                         .collect(Collectors.joining(cellSplit))
@@ -112,6 +133,7 @@ public class TowerBitsyMapModel {
     @AllArgsConstructor
     public static class ItemInstanceInfo {
         String itemId;
+        String roomId;
         int x;
         int y;
     }
@@ -124,18 +146,17 @@ public class TowerBitsyMapModel {
                 );
     }
     
-    private void appendMapPart(StringBuilder builder) {
-        var baseId = "floor" + floor;
+    private void appendMapPart(StringBuilder builder, List<ItemInstanceInfo> itemInstanceInfos) {
         
-        var roomId = "room_" + baseId;
         
         var exitDlgId = "dlg_" + baseId + "_exit";
         var roomCode = dataToCode();
+        
         String allItemCode = itemInstanceInfos.stream()
                 .map(info -> "ITM " + info.getItemId() + " " + info.getX() + "," + info.getY())
                 .collect(Collectors.joining("\n"));
         builder.append(mapTemplate
-                .replace("#roomId#", roomId)
+                .replace("#roomId#", bitsyId)
                 .replace("#roomCode#", roomCode)
                 .replace("#allItemCode#", allItemCode)
                 .replace("#exitDlgId#", exitDlgId)
@@ -151,8 +172,9 @@ public class TowerBitsyMapModel {
                 .range(0, MAP_HEIGHT)
                 .forEach(index -> {
                     builder.append(defaultLeftBoardCodes.get(index));
+                    builder.append(",").append(wallCode).append(",");
                     builder.append(playAreaCodes.get(index));
-                    builder.append("\n");
+                    builder.append(",").append(wallCode).append("\n");
                 });
         builder.append(defaultBottomBoardCode);
         return builder.toString();
@@ -161,13 +183,12 @@ public class TowerBitsyMapModel {
     public void appendAsBitsyCode(GameDataBuilder gameDataBuilder) {
         var nextBaseId = "floor" + (floor + 1);
         var nextRoomId = "room_" + nextBaseId;
-        appendMapPart(gameDataBuilder.getMapPartBuilder());
+        var itemInstanceInfos = gameDataBuilder.getItemInstancesMap().values().stream()
+                .flatMap(list -> list.stream())
+                .filter(info -> info.getRoomId().equals(this.bitsyId))
+                .collect(Collectors.toList());
+        appendMapPart(gameDataBuilder.getMapPartBuilder(), itemInstanceInfos);
         appendExitDlgPart(gameDataBuilder.getMapDialogPartBuilder(), nextRoomId);
-    }
-
-    public void addItemInstance(String itemBistyId, int x, int y) {
-        
-        
     }
     
 }
