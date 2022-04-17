@@ -3,11 +3,20 @@
  */
 package hundun.tool.factory.bitsy;
 
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import org.yaml.snakeyaml.Yaml;
+
+import com.mymt.bean.MonsterBean;
+import com.mymt.data.MonsterData;
+
+import hundun.tool.factory.bitsy.TowerConfig.MonsterConfig;
 import hundun.tool.factory.bitsy.tower.GameDataBuilder;
 import hundun.tool.factory.bitsy.tower.TowerBitsyMonsterModel;
 import hundun.tool.factory.bitsy.util.Utils;
@@ -16,12 +25,50 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class BitsyCodeFactory {
     
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
         GameDataBuilder gameDataBuilder = new GameDataBuilder();
-        initInstance(gameDataBuilder);
-        initMap(gameDataBuilder);
-        System.out.println(gameDataBuilder.buildGameData());
+        initFromYml(gameDataBuilder);
+//        initInstance(gameDataBuilder);
+//        initMap(gameDataBuilder);
+//        System.out.println(gameDataBuilder.buildGameData());
         log.info("done");
+    }
+    
+    
+    private static void initFromYml(GameDataBuilder gameDataBuilder) throws IOException {
+        
+        Path filePath = Path.of("data/BitsyCodeFactoryData.yml");
+
+        String content = Files.readString(filePath);
+        Yaml yaml = new Yaml();
+        TowerConfig towerConfig = yaml.load(content);
+        log.info("towerConfig = {}", towerConfig);
+//        gameDataBuilder.setHeadConstPart(yamlMap.getString("headConstPart"));
+//        gameDataBuilder.setTailConstPart(yamlMap.getString("tailConstPart"));
+//        
+//        YamlMap monsterNameToConfig = (YamlMap) yamlMap.getElement("monsterChineseNameToConfig");
+//        monsterNameToConfig.forEach((k, v) -> {
+//            String englishName = (String) k.getContent();
+//            YamlMap config = (YamlMap) v;
+//            String chineseName = config.getString("chineseName");
+//            String frameCode = config.getString("frameCode");
+//            System.out.println(chineseName + "'s frameCode = " + frameCode);
+//        });
+        gameDataBuilder.setHeadConstPart(towerConfig.getHeadConstPart());
+        gameDataBuilder.setTailConstPart(towerConfig.getTailConstPart());
+        for (var entry : towerConfig.getMonsterConfigMap().entrySet()) {
+            var englishName = entry.getKey();
+            MonsterConfig monsterConfig = entry.getValue();
+            MonsterBean monsterBean = MonsterData.monsterMap.get(monsterConfig.getTowerId());
+            var model = new TowerBitsyMonsterModel();
+            model.setAtk(monsterBean.getAttack());
+            model.setDef(monsterBean.getDefend());
+            model.setHp(monsterBean.getHp());
+            model.setTowerId(monsterBean.getId());
+            model.setName(englishName);
+            model.setFrameCode(monsterConfig.getFrameCode());
+            gameDataBuilder.registerMonsterModel(model);
+        }
     }
     
     private static void initMap(GameDataBuilder gameDataBuilder) {
