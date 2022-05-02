@@ -1,21 +1,32 @@
 package hundun.tool.factory.bitsy.tower;
+
+import java.util.List;
+
+import hundun.tool.factory.bitsy.tower.TowerBitsyMonsterModel.MonsterInstanceInfo;
+import lombok.Getter;
+import lombok.Setter;
+
 /**
  * @author hundun
  * Created on 2022/04/16
  */
-@Deprecated
 public class TowerBitsyItemModel {
-    /**
-     * e.g. 
-        ITM #sprId#
-        #frameCode#
-        NAME #sprId#
-        DLG #instanceDlgId#
-     */
-    static String itemCodeTemplate;
-    
+
+    static String itemCodeTemplate = ""
+            + "ITM #itemId#\n"
+            + "#frameCode#"
+            + "NAME #itemId#\n"
+            + "DLG #itemDlgId#\n"
+            ;
+    @Setter
+    @Getter
     int towerId;
-    String bitsyId;
+    @Getter
+    @Setter
+    String itemId;
+    @Getter
+    @Setter
+    String name;
     /**
      * e.g. 
         00010000
@@ -27,8 +38,21 @@ public class TowerBitsyItemModel {
         00101000
         00010000
      */
-    String frameCodes;
-    String instanceDlgId;
+    @Setter
+    String frameCode;
     
-
+    private void appendPrototypePart(StringBuilder builder) {
+        
+        var itemDlgId = "dlg_" + name;
+        var code = itemCodeTemplate
+                .replace("#itemId#", itemId)
+                .replace("#frameCode#", frameCode)
+                .replace("#itemDlgId#", itemDlgId)
+                ;
+        builder.append(code).append("\n");
+    }
+    
+    public void appendAsBitsyCode(GameDataBuilder gameDataBuilder) {
+        appendPrototypePart(gameDataBuilder.getItemPartBuilder());
+    }
 }

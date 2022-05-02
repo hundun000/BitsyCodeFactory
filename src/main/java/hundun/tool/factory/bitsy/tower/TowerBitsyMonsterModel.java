@@ -14,33 +14,14 @@ import lombok.Setter;
  */
 public class TowerBitsyMonsterModel {
     
-    /**
-     * e.g. 
-        SPR #sprId#
-        #frameCode#
-        NAME #sprId#
-        DLG #instanceDlgId#
-        POS #instanceFloorId# #x#,#y#
-        
-     */
-    static String monsterCodeTemplate = ""
+    static String instanceSpriteTemplate = ""
             + "SPR #sprId#\n"
-            + "#frameCode#\n"
+            + "#frameCode#"
             + "NAME #sprId#\n"
             + "DLG #instanceDlgId#\n"
             + "POS #instanceFloorId# #x#,#y#\n"
             ;
-    /**
-     * e.g. 
-     
-        DLG #instanceDlgId#
-        """
-        {var_pointer_eraseTargetId = "#sprId#"}
-        {var_pointer_eraseSpriteRoomId = "#floorId#"}
-        (jump "#prototypeDlgId#")
-        """
-        NAME #instanceDlgId#
-     */
+
     static String instanceDialogCodeTemplate = ""
             + "DLG #instanceDlgId#\n"
             + "\"\"\"\n"
@@ -50,21 +31,7 @@ public class TowerBitsyMonsterModel {
             + "\"\"\"\n"
             + "NAME #instanceDlgId#\n"
             ;
-    /**
-     * e.g. 
 
-        DLG #prototypeDlgId#
-        """
-        {arg_calculateBattle_ememyATK = #atk#}
-        {arg_calculateBattle_ememyDEF = #def#}
-        {arg_calculateBattle_ememyHP = #hp#}
-        {arg_calculateBattle_ememyReward = #reward#}
-        {arg_calculateBattle_ememyName = "#name#"}
-        (jump "fun_calculateBattle")
-        """
-        NAME #prototypeDlgId#
-        
-     */
     static String prototypeDialogTemplate = ""
             + "DLG #prototypeDlgId#\n"
             + "\"\"\"\n"
@@ -130,13 +97,14 @@ public class TowerBitsyMonsterModel {
     }
     
     
-    private void appendInstanceMonsterPart(StringBuilder builder, MonsterInstanceInfo monsterInstanceInfo, String sprId, String instanceDlgId) {
-        var code = instanceDialogCodeTemplate
+    private void appendInstanceSpritePart(StringBuilder builder, MonsterInstanceInfo monsterInstanceInfo, String sprId, String instanceDlgId) {
+        var code = instanceSpriteTemplate
                 .replace("#sprId#", sprId)
+                .replace("#frameCode#", frameCode)
                 .replace("#instanceDlgId#", instanceDlgId)
                 .replace("#instanceFloorId#", monsterInstanceInfo.getFloorId())
-                .replace("#x#", String.valueOf(monsterInstanceInfo.getX()))
-                .replace("#y#", String.valueOf(monsterInstanceInfo.getX()))
+                .replace("#x#", String.valueOf(monsterInstanceInfo.getX() + TowerBitsyMapModel.playArea_X_offset))
+                .replace("#y#", String.valueOf(monsterInstanceInfo.getY() + TowerBitsyMapModel.playArea_Y_offset))
                 ;
         builder.append(code).append("\n");
     }
@@ -170,7 +138,7 @@ public class TowerBitsyMonsterModel {
             var baseId = name + "_" + instanceInfo.getFloor() + "_" + instanceInfo.getX() + "_" + instanceInfo.getY();
             var sprId = "spr_" + baseId;
             var instanceDlgId = "dlg_" + baseId + "_intoBattle";
-            appendInstanceMonsterPart(gameDataBuilder.getMonsterPartBuilder(), instanceInfo, sprId, instanceDlgId);
+            appendInstanceSpritePart(gameDataBuilder.getMonsterSpritePartBuilder(), instanceInfo, sprId, instanceDlgId);
             appendInstanceDialogPart(gameDataBuilder.getMonsterDialogPartBuilder(), instanceInfo, sprId, prototypeDlgId, instanceDlgId);
         }
         appendPrototypeDialogPart(gameDataBuilder.getMonsterDialogPartBuilder(), prototypeDlgId);

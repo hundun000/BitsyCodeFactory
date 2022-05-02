@@ -22,18 +22,21 @@ public class GameDataBuilder {
     @Getter
     private StringBuilder mapDialogPartBuilder = new StringBuilder();
     @Getter
-    private StringBuilder monsterPartBuilder = new StringBuilder();
+    private StringBuilder monsterSpritePartBuilder = new StringBuilder();
     @Getter
     private StringBuilder monsterDialogPartBuilder = new StringBuilder();
+    @Getter
+    private StringBuilder itemPartBuilder = new StringBuilder();
     @Setter
-    private String headConstPart;
-    @Setter
-    private String tailConstPart;
+    private String gameDataTemplate;
+
     
     private List<TowerBitsyMapModel> mapModels = new ArrayList<>();
-    private Map<Integer, String> itemTowerIdToBistyId = new HashMap<>();
+    
+    private Map<Integer, TowerBitsyItemModel> itemModels = new HashMap<>();
     @Getter
     private Map<Integer, List<ItemInstanceInfo>> itemInstancesMap = new HashMap<>();
+    
     private Map<Integer, TowerBitsyMonsterModel> monsterModels = new HashMap<>();
     @Getter
     private Map<Integer, List<MonsterInstanceInfo>> monsterInstancesMap = new HashMap<>();
@@ -43,9 +46,9 @@ public class GameDataBuilder {
         monsterInstancesMap.put(monsterModel.getTowerId(), new ArrayList<>());
     }
     
-    public void registerItemModel(Integer towerId, String bistyId) {
-        itemTowerIdToBistyId.put(towerId, bistyId);
-        itemInstancesMap.put(towerId, new ArrayList<>());
+    public void registerItemModel(TowerBitsyItemModel itemModel) {
+        itemModels.put(itemModel.getTowerId(), itemModel);
+        itemInstancesMap.put(itemModel.getTowerId(), new ArrayList<>());
     }
     
     public void registerMap(int floor, int[][] rawFloorData) {
@@ -66,13 +69,14 @@ public class GameDataBuilder {
                 }
                 switch (towerId) {
                     case 2:
+                    case 10:
+                    case 11:
                         tryAddItemInstance(towerId, mapModel, col, row);
                         break;
                     case 40:
                         tryAddMonsterInstance(towerId, mapModel, col, row);
                         break;
                     default:
-                        towerTiles[col][row] = TowerTile.EMPTY;
                         break;
                 }
             }
@@ -85,33 +89,34 @@ public class GameDataBuilder {
     private void tryAddMonsterInstance(int towerId, TowerBitsyMapModel mapModel, int x, int y) {
         var monsterInstances = monsterInstancesMap.get(towerId);
         if (monsterInstances == null) {
-            log.warn("id = {} not found monsterInstances", towerId);
+            log.warn("towerId = {} not found monsterInstances", towerId);
             return;
         }
-        monsterInstances.add(new MonsterInstanceInfo(mapModel.getBitsyId(), mapModel.getFloor(), x, y));
+        monsterInstances.add(new MonsterInstanceInfo(mapModel.getRoomId(), mapModel.getFloor(), x, y));
     }
     
     private void tryAddItemInstance(int towerId, TowerBitsyMapModel mapModel, int x, int y) {
         
         var itemInstances = itemInstancesMap.get(towerId);
-        var itemBitsyId = itemTowerIdToBistyId.get(towerId);
-        if (itemInstances == null || itemBitsyId == null) {
-            log.warn("id = {} not found itemInstances/itemBitsyId", towerId);
+        var itemModel = itemModels.get(towerId);
+        if (itemInstances == null || itemModel == null) {
+            log.warn("towerId = {} not found itemInstances/itemModel", towerId);
             return;
         }
-        itemInstances.add(new ItemInstanceInfo(itemBitsyId, mapModel.getBitsyId(), x, y));
+        itemInstances.add(new ItemInstanceInfo(itemModel.getItemId(), mapModel.getRoomId(), x, y));
     }
     
     public String buildGameData() {
         mapModels.forEach(model -> model.appendAsBitsyCode(this));
         monsterModels.values().forEach(model -> model.appendAsBitsyCode(this));
+        itemModels.values().forEach(model -> model.appendAsBitsyCode(this));
         
-        return headConstPart + "\n\n# ----- map object -----\n\n"
-                + mapPartBuilder.toString() + "\n\n# ----- monster object -----\n\n"
-                + monsterPartBuilder.toString() + "\n\n# ----- map dlg -----\n\n"
-                + mapDialogPartBuilder.toString() + "\n\n# ----- monster dlg -----\n\n"
-                + monsterDialogPartBuilder.toString() + "\n\n# ----- tail const -----\n\n"
-                + tailConstPart
+        return gameDataTemplate
+                .replace("#mapPart#", mapPartBuilder.toString())
+                .replace("#itemPart#", itemPartBuilder.toString())
+                .replace("#monsterPart#", monsterSpritePartBuilder.toString())
+                .replace("#mapDialogPart#", mapDialogPartBuilder.toString())
+                .replace("#monsterDialogPart#", monsterDialogPartBuilder.toString())
                 ;
     }
     

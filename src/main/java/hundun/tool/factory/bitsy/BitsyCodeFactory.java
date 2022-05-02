@@ -16,8 +16,11 @@ import org.yaml.snakeyaml.Yaml;
 import com.mymt.bean.MonsterBean;
 import com.mymt.data.MonsterData;
 
+import hundun.tool.factory.bitsy.TowerConfig.ItemConfig;
 import hundun.tool.factory.bitsy.TowerConfig.MonsterConfig;
 import hundun.tool.factory.bitsy.tower.GameDataBuilder;
+import hundun.tool.factory.bitsy.tower.TowerBitsyItemModel;
+import hundun.tool.factory.bitsy.tower.TowerBitsyMapModel;
 import hundun.tool.factory.bitsy.tower.TowerBitsyMonsterModel;
 import hundun.tool.factory.bitsy.util.Utils;
 import lombok.extern.slf4j.Slf4j;
@@ -30,8 +33,8 @@ public class BitsyCodeFactory {
         initFromYml(gameDataBuilder);
 //        initInstance(gameDataBuilder);
 //        initMap(gameDataBuilder);
-//        System.out.println(gameDataBuilder.buildGameData());
-        log.info("done");
+        System.out.println(gameDataBuilder.buildGameData());
+        //log.info("done");
     }
     
     
@@ -42,7 +45,12 @@ public class BitsyCodeFactory {
         String content = Files.readString(filePath);
         Yaml yaml = new Yaml();
         TowerConfig towerConfig = yaml.load(content);
-        log.info("towerConfig = {}", towerConfig);
+        
+        Path templatePath = Path.of("data/GameDataTemplate.txt");
+        String template = Files.readString(templatePath);
+        
+        
+//        log.info("towerConfig = {}", towerConfig);
 //        gameDataBuilder.setHeadConstPart(yamlMap.getString("headConstPart"));
 //        gameDataBuilder.setTailConstPart(yamlMap.getString("tailConstPart"));
 //        
@@ -54,8 +62,8 @@ public class BitsyCodeFactory {
 //            String frameCode = config.getString("frameCode");
 //            System.out.println(chineseName + "'s frameCode = " + frameCode);
 //        });
-        gameDataBuilder.setHeadConstPart(towerConfig.getHeadConstPart());
-        gameDataBuilder.setTailConstPart(towerConfig.getTailConstPart());
+        gameDataBuilder.setGameDataTemplate(template);
+        
         for (var entry : towerConfig.getMonsterConfigMap().entrySet()) {
             var englishName = entry.getKey();
             MonsterConfig monsterConfig = entry.getValue();
@@ -64,11 +72,37 @@ public class BitsyCodeFactory {
             model.setAtk(monsterBean.getAttack());
             model.setDef(monsterBean.getDefend());
             model.setHp(monsterBean.getHp());
-            model.setTowerId(monsterBean.getId());
+            model.setTowerId(monsterConfig.getTowerId());
             model.setName(englishName);
             model.setFrameCode(monsterConfig.getFrameCode());
             gameDataBuilder.registerMonsterModel(model);
         }
+        
+        for (var entry : towerConfig.getItemConfigMap().entrySet()) {
+            var englishName = entry.getKey();
+            ItemConfig itemConfig = entry.getValue();
+            var model = new TowerBitsyItemModel();
+            model.setItemId("item_" + englishName);
+            model.setTowerId(itemConfig.getTowerId());
+            model.setName(englishName);
+            model.setFrameCode(itemConfig.getFrameCode());
+            gameDataBuilder.registerItemModel(model);
+        }
+        
+        for (int k = 0; k < towerConfig.getRoomConfigs().size(); k++) {
+            var roomConfig = towerConfig.getRoomConfigs().get(k);
+            var mapData = new int[TowerBitsyMapModel.MAP_WIDTH][TowerBitsyMapModel.MAP_HEIGHT];
+            String[] lines = roomConfig.getRoomData().split("\n");
+            for (int i = 0; i < lines.length; i++) {
+                String[] cells = lines[i].split(", ");
+                for (int j = 0; j < cells.length; j++) {
+                    mapData[j][i] = Integer.valueOf(cells[j]);
+                }
+            }
+            int floor = k + 1;
+            gameDataBuilder.registerMap(floor, mapData);
+        }
+        
     }
     
     private static void initMap(GameDataBuilder gameDataBuilder) {

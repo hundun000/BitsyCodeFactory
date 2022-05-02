@@ -1,0 +1,553 @@
+Bitsy Tower
+
+# BITSY VERSION 7.12
+
+! ROOM_FORMAT 1
+
+PAL 0
+NAME blueprint
+0,82,204
+128,159,255
+255,255,255
+
+#  ----- const tiles ----- 
+TIL UI_playerHP_bit_0
+00111000
+01000100
+00001000
+00010000
+00100000
+00000000
+00100000
+00000000
+NAME UI_playerHP_bit_0
+
+TIL UI_playerHP_bit_1
+00111000
+01000100
+00001000
+00010000
+00100000
+00000000
+00100000
+00000001
+NAME UI_playerHP_bit_1
+
+TIL UI_playerHP_bit_2
+00111000
+01000100
+00001000
+00010000
+00100000
+00000000
+00100000
+00000011
+NAME UI_playerHP_bit_2
+
+TIL UI_playerHP_bit_3
+11111111
+10001001
+10001001
+10001001
+11111111
+10100001
+10100001
+11111111
+NAME wall
+
+TIL UI_playerHP_bit_3
+00111000
+01000100
+00001000
+00010000
+00100000
+00000000
+00100000
+00000111
+NAME UI_playerHP_bit_3
+
+TIL UI_playerHP_bit_4
+00111000
+01000100
+00001000
+00010000
+00100000
+00000000
+00100001
+00000111
+NAME UI_playerHP_bit_4
+
+TIL UI_playerHP_bit_5
+00111000
+01000100
+00001000
+00010000
+00100000
+00000000
+00100011
+00000111
+NAME UI_playerHP_bit_5
+
+TIL UI_playerHP_bit_6
+00111000
+01000100
+00001000
+00010000
+00100000
+00000000
+00100111
+00000111
+NAME UI_playerHP_bit_6
+
+TIL source_char_empty
+00111000
+01111100
+01111100
+01111100
+01111100
+01111100
+00111000
+00000000
+NAME source_char_empty
+
+TIL source_char_0
+00111000
+01000100
+01001100
+01010100
+01100100
+01000100
+00111000
+00000000
+NAME source_char_0
+
+TIL source_char_1
+00010000
+00110000
+00010000
+00010000
+00010000
+00010000
+00111000
+00000000
+NAME source_char_1
+
+TIL source_char_2
+00111000
+01000100
+00000100
+00011000
+00100000
+01000000
+01111100
+00000000
+NAME source_char_2
+
+TIL source_char_3
+00111000
+01000100
+00000100
+00111000
+00000100
+01000100
+00111000
+00000000
+NAME source_char_3
+
+TIL source_char_4
+00001000
+00011000
+00101000
+01001000
+01111100
+00001000
+00001000
+00000000
+NAME source_char_4
+
+TIL source_char_5
+01111100
+01000000
+01000000
+01111000
+00000100
+01000100
+00111000
+00000000
+NAME source_char_5
+
+TIL source_char_6
+00011000
+00100000
+01000000
+01111000
+01000100
+01000100
+00111000
+00000000
+NAME source_char_6
+
+TIL source_char_7
+01111100
+00000100
+00001000
+00010000
+00100000
+00100000
+00100000
+00000000
+NAME source_char_7
+
+TIL source_char_8
+00111000
+01000100
+01000100
+00111000
+01000100
+01000100
+00111000
+00000000
+NAME source_char_8
+
+TIL source_char_9
+00111000
+01000100
+01000100
+00111100
+00000100
+00001000
+00110000
+00000000
+NAME source_char_9
+
+TIL source_icon_HP
+00000000
+11100111
+11111111
+01111110
+00111100
+00011000
+00000000
+00000000
+NAME source_icon_HP
+
+TIL source_icon_ATK
+00000000
+00011000
+00100100
+00100100
+00100100
+00100100
+01111110
+00011000
+NAME source_icon_ATK
+
+TIL source_icon_DEF
+00000000
+01111110
+01000010
+01000010
+01000010
+00100100
+00011000
+00000000
+NAME source_icon_DEF
+
+TIL source_icon_money
+00010000
+00111000
+01000100
+00110000
+00011000
+01000100
+00111000
+00010000
+NAME source_icon_money
+
+TIL source_icon_floor
+00000000
+00001111
+00001001
+00111001
+00100001
+11100001
+10000001
+11111111
+NAME source_icon_floor
+
+TIL source_icon_level
+00000000
+10000000
+10000000
+10000000
+10010100
+10010100
+11001001
+00000000
+NAME source_icon_level
+
+TIL source_icon_key_a
+00000000
+00111000
+01000100
+00111000
+00010000
+00011100
+00010000
+00010000
+NAME source_icon_key_a
+
+TIL source_icon_key_b
+00000000
+00111000
+01000100
+00111000
+00010000
+00011100
+00010000
+00011100
+NAME source_icon_key_b
+
+TIL source_icon_key_c
+00000000
+00111000
+01000100
+00111000
+00010000
+00011000
+00011100
+00011000
+NAME source_icon_key_c
+
+TIL block
+11111111
+10000001
+10111101
+10100101
+10100101
+10111101
+10000001
+11111111
+NAME block
+
+#  ----- const sprite ----- 
+SPR A
+00011000
+00011000
+00011000
+00111100
+01111110
+10111101
+00100100
+01101100
+>
+00011000
+00011000
+00011000
+00111100
+01111110
+10111101
+00100100
+00110110
+POS room_floor1 5,9
+
+#  ----- item ----- 
+
+#itemPart#
+
+
+# ----- map object -----
+
+#mapPart#
+
+
+# ----- monster object -----
+
+#monsterPart#
+
+
+# ----- map dlg -----
+
+#mapDialogPart#
+
+
+# ----- monster dlg -----
+
+#monsterDialogPart#
+
+
+#  ----- const dlg -----
+DLG dlg_end
+The demo is end. 
+NAME dlg_end
+
+DLG dlg_healBottle
+"""
+{let_enhance_before = member_player_HP}
+{member_player_HP = member_player_HP + prototype_healBottle_amount}
+Heal: {printTile "source_icon_HP"} {print let_enhance_before} -> {print member_player_HP}
+"""
+NAME healBottle
+
+DLG dlg_ATKGem
+"""
+{let_enhance_before = member_player_ATK}
+{member_player_ATK = member_player_ATK + prototype_ATKGem_amount}
+Enhance: {printTile "source_icon_ATK"} {print let_enhance_before} -> {print member_player_ATK}
+"""
+NAME ATKGem
+
+DLG dlg_DEFGem
+"""
+{let_enhance_before = member_player_DEF}
+{member_player_DEF = member_player_DEF + prototype_DEFGem_amount}
+Enhance: {printTile "source_icon_DEF"} {print let_enhance_before} -> {print member_player_DEF}
+"""
+NAME dlg_DEFGem
+
+DLG dlg_slime_00_intoBattle_part1
+"""
+{var_pointer_eraseTargetId = "spr_slime_00"}
+{var_pointer_eraseSpriteRoomId = "floor_1"}
+(jump "fun_slime_intoBattle")
+"""
+NAME dlg_slime_00_intoBattle_part1
+
+DLG dlg_slimeBig_00_intoBattle_part1
+"""
+{var_pointer_eraseTargetId = "spr_slimeBig_00"}
+{var_pointer_eraseSpriteRoomId = "floor_1"}
+(jump "fun_slimeBig_intoBattle")
+"""
+NAME dlg_slimeBig_00_intoBattle_part1
+
+DLG fun_updateUI_playerHP
+"""
+(updateNumberImagesNow "TIL, UI_playerHP_bit_, source_char_, source_char_empty, 3, member_player_HP")
+"""
+NAME fun_updateUI_playerHP
+
+DLG fun_calculateBattle
+"""
+{print arg_calculateBattle_ememyName}: {printTile "source_icon_HP"} {print arg_calculateBattle_ememyHP}, {printTile "source_icon_ATK"} {print arg_calculateBattle_ememyATK}, {printTile "source_icon_DEF"} {print arg_calculateBattle_ememyDEF}, {printTile "source_icon_money"} {print arg_calculateBattle_ememyReward};
+You: {printTile "source_icon_HP"} {print member_player_HP}, {printTile "source_icon_ATK"} {print member_player_ATK}, {printTile "source_icon_DEF"} {print member_player_DEF}, {printTile "source_icon_money"} {print member_player_money};
+{let_calculateBattle_playerDamagePerTurn = member_player_ATK - arg_calculateBattle_ememyDEF}
+{let_calculateBattle_ememyDamagePerTurn = arg_calculateBattle_ememyATK - member_player_DEF}
+{
+  - let_calculateBattle_playerDamagePerTurn > 0 ?
+    {arg_calculateBattle_ememyHP = arg_calculateBattle_ememyHP - let_calculateBattle_playerDamagePerTurn}
+    {let_calculateBattle_playerWinTurn = arg_calculateBattle_ememyHP / let_calculateBattle_playerDamagePerTurn}
+  - else
+    {let_calculateBattle_playerDamagePerTurn = 0}
+    {let_calculateBattle_playerWinTurn = 100000}
+}{let_calculateBattle_playerWinTurn = (jsNow "Math.ceil(scriptInterpreter.GetVariable('let_calculateBattle_playerWinTurn'))")}{
+  - let_calculateBattle_ememyDamagePerTurn > 0 ?
+    {let_calculateBattle_ememyWinTurn = member_player_HP / let_calculateBattle_ememyDamagePerTurn}
+  - else
+    {let_calculateBattle_ememyDamagePerTurn = 0}
+    {let_calculateBattle_ememyWinTurn = 100000}
+}{let_calculateBattle_ememyWinTurn = (jsNow "Math.ceil(scriptInterpreter.GetVariable('let_calculateBattle_ememyWinTurn'))")}{
+  - let_calculateBattle_ememyWinTurn > let_calculateBattle_playerWinTurn ?
+    {arg_checkComfirmBattle_comfirmed = -1}
+    {var_calculateBattle_playerCostHP = let_calculateBattle_playerWinTurn * let_calculateBattle_ememyDamagePerTurn}
+    The battle will cost {print var_calculateBattle_playerCostHP} {printTile "source_icon_HP"}. {choice
+      - Yes
+        {arg_checkComfirmBattle_comfirmed = 1}
+      - No
+        {arg_checkComfirmBattle_comfirmed = 0}
+    }(jump "fun_afterBattle")
+  - else
+    {arg_checkComfirmBattle_comfirmed = 0}
+    You will not win.
+}
+"""
+NAME fun_calculateBattle
+
+DLG fun_afterBattle
+"""
+{
+  - arg_checkComfirmBattle_comfirmed == 1 ?
+    {member_player_HP = member_player_HP - var_calculateBattle_playerCostHP}
+    {member_player_money = member_player_money + arg_calculateBattle_ememyReward}
+    After battle, you: {printTile "source_icon_HP"} {print member_player_HP}, {printTile "source_icon_money"} {print member_player_money}(eraseAllByPointerNow "SPR, var_pointer_eraseTargetId, var_pointer_eraseSpriteRoomId")(jump "fun_updateUI_playerHP")
+  - else
+    You choose not fight.
+}
+"""
+NAME fun_afterBattle
+
+#  ----- const var -----
+VAR prototype_healBottle_amount
+10
+
+VAR prototype_ATKGem_amount
+3
+
+VAR prototype_DEFGem_amount
+3
+
+VAR member_player_ATK
+3
+
+VAR member_player_DEF
+1
+
+VAR member_player_HP
+200
+
+VAR member_player_money
+0
+
+VAR member_info_HP_0
+-1
+
+VAR member_info_HP_1
+-1
+
+VAR member_info_HP_2
+-1
+
+VAR arg_calculateBattle_ememyATK
+-1
+
+VAR arg_calculateBattle_ememyDEF
+-1
+
+VAR arg_calculateBattle_ememyHP
+-1
+
+VAR pointer_currentEmenySprId
+-1
+
+VAR arg_calculateBattle_ememyReward
+-1
+
+VAR arg_calculateBattle_ememyName
+[default-text]
+
+VAR var_calculateBattle_playerCostHP
+-1
+
+VAR let_calculateBattle_playerDamagePerTurn
+-1
+
+VAR let_calculateBattle_ememyDamagePerTurn
+-1
+
+VAR let_calculateBattle_playerWinTurn
+-1
+
+VAR let_calculateBattle_ememyWinTurn
+-1
+
+VAR arg_checkComfirmBattle_comfirmed
+-1
+
+VAR let_enhance_before
+-1
+
+VAR var_pointer_eraseTargetId
+[default-pointer]
+
+VAR var_pointer_eraseSpriteRoomId
+[default-pointer]

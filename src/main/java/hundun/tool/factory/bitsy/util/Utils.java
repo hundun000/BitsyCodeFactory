@@ -13,6 +13,11 @@ public class Utils {
         return Files.readAllLines(path);
     }
     
+    public static String readString(String filePathName) throws IOException {
+        Path path = Paths.get(filePathName);
+        return Files.readString(path);
+    }
+    
     public static void writeList(List<String> lines, String filePathName) throws IOException {
         Path path = Paths.get(filePathName);
         Files.write(path, lines);
