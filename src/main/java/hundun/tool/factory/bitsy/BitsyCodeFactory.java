@@ -63,7 +63,7 @@ public class BitsyCodeFactory {
 //            System.out.println(chineseName + "'s frameCode = " + frameCode);
 //        });
         gameDataBuilder.setGameDataTemplate(template);
-        
+        gameDataBuilder.setGlobalInlineValues(towerConfig.getGlobalInlineValues());
         for (var entry : towerConfig.getMonsterConfigMap().entrySet()) {
             var englishName = entry.getKey();
             MonsterConfig monsterConfig = entry.getValue();
@@ -86,6 +86,7 @@ public class BitsyCodeFactory {
             model.setTowerId(itemConfig.getTowerId());
             model.setName(englishName);
             model.setFrameCode(itemConfig.getFrameCode());
+            model.setInlineValues(itemConfig.getInlineValues());
             gameDataBuilder.registerItemModel(model);
         }
         

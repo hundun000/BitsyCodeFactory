@@ -351,48 +351,54 @@ SPR A
 00110110
 POS room_floor1 5,9
 
-#  ----- item ----- 
+#  ----- item object ----- 
 
-#itemPart#
+$itemPart
 
 
 # ----- map object -----
 
-#mapPart#
+$mapPart
 
 
 # ----- monster object -----
 
-#monsterPart#
+$monsterPart
 
 
 # ----- map dlg -----
 
-#mapDialogPart#
+$mapDialogPart
 
 
 # ----- monster dlg -----
 
-#monsterDialogPart#
+$monsterDialogPart
 
 
-#  ----- const dlg -----
-DLG dlg_end
-The demo is end. 
-NAME dlg_end
+#  ----- item dlg -----
+
 
 DLG dlg_healBottle
 """
 {let_enhance_before = member_player_HP}
-{member_player_HP = member_player_HP + prototype_healBottle_amount}
+{member_player_HP = member_player_HP + $HEAL_BOTTLE_AMOUT}
 Heal: {printTile "source_icon_HP"} {print let_enhance_before} -> {print member_player_HP}
 """
 NAME healBottle
 
+DLG dlg_bigHealBottle
+"""
+{let_enhance_before = member_player_HP}
+{member_player_HP = member_player_HP + $BIG_HEAL_BOTTLE_AMOUT}
+Heal: {printTile "source_icon_HP"} {print let_enhance_before} -> {print member_player_HP}
+"""
+NAME dlg_bigHealBottle
+
 DLG dlg_ATKGem
 """
 {let_enhance_before = member_player_ATK}
-{member_player_ATK = member_player_ATK + prototype_ATKGem_amount}
+{member_player_ATK = member_player_ATK + $ATK_GEM_AMOUNT}
 Enhance: {printTile "source_icon_ATK"} {print let_enhance_before} -> {print member_player_ATK}
 """
 NAME ATKGem
@@ -400,30 +406,21 @@ NAME ATKGem
 DLG dlg_DEFGem
 """
 {let_enhance_before = member_player_DEF}
-{member_player_DEF = member_player_DEF + prototype_DEFGem_amount}
+{member_player_DEF = member_player_DEF + $DEF_GEM_AMOUNT}
 Enhance: {printTile "source_icon_DEF"} {print let_enhance_before} -> {print member_player_DEF}
 """
 NAME dlg_DEFGem
 
-DLG dlg_slime_00_intoBattle_part1
-"""
-{var_pointer_eraseTargetId = "spr_slime_00"}
-{var_pointer_eraseSpriteRoomId = "floor_1"}
-(jump "fun_slime_intoBattle")
-"""
-NAME dlg_slime_00_intoBattle_part1
 
-DLG dlg_slimeBig_00_intoBattle_part1
-"""
-{var_pointer_eraseTargetId = "spr_slimeBig_00"}
-{var_pointer_eraseSpriteRoomId = "floor_1"}
-(jump "fun_slimeBig_intoBattle")
-"""
-NAME dlg_slimeBig_00_intoBattle_part1
+#  ----- other dlg -----
+
+DLG dlg_end
+The demo is end. 
+NAME dlg_end
 
 DLG fun_updateUI_playerHP
 """
-(updateNumberImagesNow "TIL, UI_playerHP_bit_, source_char_, source_char_empty, 3, member_player_HP")
+(updateNumberImagesNow "TIL, UI_playerHP_bit_, source_char_, source_char_empty, 6, member_player_HP")
 """
 NAME fun_updateUI_playerHP
 
@@ -476,24 +473,17 @@ DLG fun_afterBattle
 """
 NAME fun_afterBattle
 
-#  ----- const var -----
-VAR prototype_healBottle_amount
-10
 
-VAR prototype_ATKGem_amount
-3
-
-VAR prototype_DEFGem_amount
-3
-
-VAR member_player_ATK
-3
-
-VAR member_player_DEF
-1
+#  ----- member var -----
 
 VAR member_player_HP
-200
+$PLAYER_START_HP
+
+VAR member_player_ATK
+$PLAYER_START_ATK
+
+VAR member_player_DEF
+$PLAYER_START_DEF
 
 VAR member_player_money
 0
@@ -506,6 +496,18 @@ VAR member_info_HP_1
 
 VAR member_info_HP_2
 -1
+
+VAR member_info_HP_3
+-1
+
+VAR member_info_HP_4
+-1
+
+VAR member_info_HP_5
+-1
+
+
+#  ----- local var -----
 
 VAR arg_calculateBattle_ememyATK
 -1

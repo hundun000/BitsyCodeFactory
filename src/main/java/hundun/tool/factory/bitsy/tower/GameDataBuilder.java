@@ -17,6 +17,8 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class GameDataBuilder {
+    public static final String TEMPLATE_REPLACE_START_PLACEHOLD = "$";
+    
     @Getter
     private StringBuilder mapPartBuilder = new StringBuilder();
     @Getter
@@ -40,7 +42,9 @@ public class GameDataBuilder {
     private Map<Integer, TowerBitsyMonsterModel> monsterModels = new HashMap<>();
     @Getter
     private Map<Integer, List<MonsterInstanceInfo>> monsterInstancesMap = new HashMap<>();
-
+    @Setter
+    private Map<String, String> globalInlineValues;
+    
     public void registerMonsterModel(TowerBitsyMonsterModel monsterModel) {
         monsterModels.put(monsterModel.getTowerId(), monsterModel);
         monsterInstancesMap.put(monsterModel.getTowerId(), new ArrayList<>());
@@ -111,14 +115,30 @@ public class GameDataBuilder {
         monsterModels.values().forEach(model -> model.appendAsBitsyCode(this));
         itemModels.values().forEach(model -> model.appendAsBitsyCode(this));
         
-        return gameDataTemplate
-                .replace("#mapPart#", mapPartBuilder.toString())
-                .replace("#itemPart#", itemPartBuilder.toString())
-                .replace("#monsterPart#", monsterSpritePartBuilder.toString())
-                .replace("#mapDialogPart#", mapDialogPartBuilder.toString())
-                .replace("#monsterDialogPart#", monsterDialogPartBuilder.toString())
+        String modifiedGameDataTemplate = gameDataTemplate;
+        for (var itemModel : itemModels.values()) {
+            modifiedGameDataTemplate = handleInlineReplace(modifiedGameDataTemplate, itemModel.getInlineValues());
+        }
+        modifiedGameDataTemplate = handleInlineReplace(modifiedGameDataTemplate, globalInlineValues);
+        
+        
+        return modifiedGameDataTemplate
+                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "mapPart", mapPartBuilder.toString())
+                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "itemPart", itemPartBuilder.toString())
+                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "monsterPart", monsterSpritePartBuilder.toString())
+                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "mapDialogPart", mapDialogPartBuilder.toString())
+                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "monsterDialogPart", monsterDialogPartBuilder.toString())
                 ;
     }
     
+    public static String handleInlineReplace(String gameDataTemplate, Map<String, String> inlineValues) {
+        if (inlineValues != null) {
+            for (var entry : inlineValues.entrySet()) {
+                String realKey = GameDataBuilder.TEMPLATE_REPLACE_START_PLACEHOLD + entry.getKey();
+                gameDataTemplate = gameDataTemplate.replace(realKey, entry.getValue());
+            }
+        }
+        return gameDataTemplate;
+    }
 
 }

@@ -1,6 +1,7 @@
 package hundun.tool.factory.bitsy.tower;
 
 import java.util.List;
+import java.util.Map;
 
 import hundun.tool.factory.bitsy.tower.TowerBitsyMonsterModel.MonsterInstanceInfo;
 import lombok.Getter;
@@ -40,6 +41,9 @@ public class TowerBitsyItemModel {
      */
     @Setter
     String frameCode;
+    @Getter
+    @Setter
+    Map<String, String> inlineValues;
     
     private void appendPrototypePart(StringBuilder builder) {
         
@@ -55,4 +59,6 @@ public class TowerBitsyItemModel {
     public void appendAsBitsyCode(GameDataBuilder gameDataBuilder) {
         appendPrototypePart(gameDataBuilder.getItemPartBuilder());
     }
+
+
 }

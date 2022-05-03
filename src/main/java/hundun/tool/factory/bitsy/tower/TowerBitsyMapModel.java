@@ -21,6 +21,8 @@ public class TowerBitsyMapModel {
     public static final int playArea_X_offset = 16 - MAP_WIDTH;
     public static final int playArea_Y_offset = 16 - MAP_HEIGHT;
     
+    static String itemInstanceTemplate = "ITM #itemId# #x#,#y#\n";
+    
     static String mapTemplate = ""
             + "ROOM #roomId#\n"
             + "#roomCode#\n"
@@ -138,7 +140,12 @@ public class TowerBitsyMapModel {
         var roomCode = dataToCode();
         
         String allItemCode = itemInstanceInfos.stream()
-                .map(info -> "ITM " + info.getItemId() + " " + info.getX() + "," + info.getY() + "\n")
+                .map(info -> { return itemInstanceTemplate
+                        .replace("#itemId#", info.getItemId())
+                        .replace("#x#", String.valueOf(info.getX() + playArea_X_offset))
+                        .replace("#y#", String.valueOf(info.getY() + playArea_Y_offset))
+                        ;
+                })
                 .collect(Collectors.joining(""));
         builder.append(mapTemplate
                 .replace("#roomId#", roomId)

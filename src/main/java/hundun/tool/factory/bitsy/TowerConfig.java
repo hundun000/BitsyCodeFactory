@@ -13,16 +13,17 @@ import lombok.Data;
 @Data
 public class TowerConfig {
     
-    String headConstPart;
-    String tailConstPart;
     LinkedHashMap<String, MonsterConfig> monsterConfigMap;
     LinkedHashMap<String, ItemConfig> itemConfigMap;
     List<RoomConfig> roomConfigs;
+    Map<String, String> globalInlineValues;
+    
     
     @Data
     public static class ItemConfig {
         int towerId;
         String frameCode;
+        Map<String, String> inlineValues;
     }
     
     @Data

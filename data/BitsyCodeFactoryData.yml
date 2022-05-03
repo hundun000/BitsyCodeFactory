@@ -1,4 +1,8 @@
 !!hundun.tool.factory.bitsy.TowerConfig
+globalInlineValues:
+    PLAYER_START_HP: 1000
+    PLAYER_START_ATK: 10
+    PLAYER_START_DEF: 10
 monsterConfigMap:
     slime:
         towerId: 40
@@ -42,19 +46,23 @@ monsterConfigMap:
             01111110
 
 itemConfigMap:
-    healBottle:
-        towerId: 11
-        frameCode: |    
-            01100110
-            00100100
-            00100100
-            01000010
-            01000010
-            01000010
-            01111110
-            01111110
+    DEFGem: 
+        towerId: 10
+        inlineValues:
+            DEF_GEM_AMOUNT: 3
+        frameCode: |
+            00000000
+            01111100
+            10000010
+            10100010
+            10000010
+            10000010
+            10000010
+            01111100
     ATKGem: 
         towerId: 10
+        inlineValues:
+            ATK_GEM_AMOUNT: 3
         frameCode: |
             00010000
             00101000
@@ -64,6 +72,32 @@ itemConfigMap:
             01000100
             00101000
             00010000
+    healBottle:
+        towerId: 11
+        inlineValues:
+            HEAL_BOTTLE_AMOUT: 200
+        frameCode: |    
+            01100110
+            00100100
+            00100100
+            01000010
+            01000010
+            01000010
+            01111110
+            01111110
+    bigHealBottle:
+        towerId: 12
+        inlineValues:
+            BIG_HEAL_BOTTLE_AMOUT: 500
+        frameCode: |    
+            01100110
+            00100100
+            00100100
+            01000010
+            11111111
+            11111111
+            11111111
+            01111110
             
 roomConfigs:
     - 
