@@ -351,6 +351,30 @@ SPR A
 00110110
 POS room_floor1 5,9
 
+SPR spr_starterFaery
+00011000
+00011000
+00011000
+00111100
+01111110
+10111101
+00100100
+01101100
+POS room_floor1 5,10
+DLG dlg_starterFaery
+
+SPR spr_tradeFaery
+00011000
+00011000
+00011000
+00111100
+01111110
+10111101
+00100100
+00110110
+POS room_floor1 5,11
+DLG 
+
 #  ----- item object ----- 
 
 $itemPart
@@ -377,7 +401,6 @@ $monsterDialogPart
 
 
 #  ----- item dlg -----
-
 
 DLG dlg_healBottle
 """
@@ -413,6 +436,57 @@ NAME dlg_DEFGem
 
 
 #  ----- other dlg -----
+DLG dlg_starterFaery
+"""
+Hi, see you later.
+{eraseAllNow "SPR, spr_starterFaery, room_floor1"}
+"""
+NAME dlg_starterFaery
+
+DLG dlg_tradeFaeryStart
+"""
+I'm finding [money_icon]x1, can you help me? Give it to me and I will improve your power.
+{
+  - member_player_money >= 1 ?
+    {let_trade_can_afford = 1}
+  - else   
+    {let_trade_can_afford = 0}
+}{
+  - let_trade_can_afford == 1 ?
+    Do you want to pay [money_icon]x1 for [ATK_icon]x100 & [DEF_icon]x100?(jump "dlg_tradeFaeryAsk")
+  - else
+    You can't afford [money_icon]x1 for [ATK_icon]x100 & [DEF_icon]x100.
+}
+"""
+NAME dlg_tradeFaeryStart
+
+DLG dlg_tradeFaeryAsk
+"""
+{choice
+  - Yes
+    {let_trade_confirmed = 1}
+  - No
+    {let_trade_confirmed = 0}
+}(jump "dlg_tradeFaeryCheckComfirmed")
+"""
+NAME dlg_tradeFaeryAsk
+        
+DLG dlg_tradeFaeryCheckComfirmed
+"""
+{
+  - let_trade_confirmed == 1 ?
+    {member_player_money = member_player_money - 1}
+    {member_player_ATK = member_player_ATK + 100}
+    {member_player_DEF = member_player_DEF + 100}
+    Trade done.{eraseAllNow "SPR, spr_tradeFaery, room_floor1"}
+  - else?
+    You choose not to trade.
+}
+"""
+NAME dlg_tradeFaeryCheckComfirmed  
+
+
+
 
 DLG dlg_end
 The demo is end. 
@@ -423,6 +497,12 @@ DLG fun_updateUI_playerHP
 (updateNumberImagesNow "TIL, UI_playerHP_bit_, source_char_, source_char_empty, 6, member_player_HP")
 """
 NAME fun_updateUI_playerHP
+
+DLG fun_updateUI_all
+"""
+(updateNumberImagesNow "TIL, UI_playerHP_bit_, source_char_, source_char_empty, 6, member_player_HP")
+"""
+NAME fun_updateUI_all
 
 DLG fun_calculateBattle
 """
@@ -468,7 +548,7 @@ DLG fun_afterBattle
     {member_player_money = member_player_money + arg_calculateBattle_ememyReward}
     After battle, you: {printTile "source_icon_HP"} {print member_player_HP}, {printTile "source_icon_money"} {print member_player_money}(eraseAllByPointerNow "SPR, var_pointer_eraseTargetId, var_pointer_eraseSpriteRoomId")(jump "fun_updateUI_playerHP")
   - else
-    You choose not fight.
+    You choose not to fight.
 }
 """
 NAME fun_afterBattle
@@ -546,6 +626,9 @@ VAR arg_checkComfirmBattle_comfirmed
 -1
 
 VAR let_enhance_before
+-1
+
+VAR let_trade_can_afford
 -1
 
 VAR var_pointer_eraseTargetId

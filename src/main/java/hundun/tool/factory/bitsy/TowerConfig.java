@@ -15,6 +15,7 @@ public class TowerConfig {
     
     LinkedHashMap<String, MonsterConfig> monsterConfigMap;
     LinkedHashMap<String, ItemConfig> itemConfigMap;
+    List<NpcConfig> npcConfigs;
     List<RoomConfig> roomConfigs;
     Map<String, String> globalInlineValues;
     
@@ -27,8 +28,37 @@ public class TowerConfig {
     }
     
     @Data
+    public static class NpcConfig {
+        int towerId;
+        String bitsyIdBase;
+        String towerName;
+        String frameCode;
+        List<String> talks;
+        TradeConfig tradeConfig;
+    }
+    
+    @Data
+    public static class TradeConfig {
+        List<TradeEntry> costs;
+        List<TradeEntry> gains;
+    }
+    
+    @Data
+    public static class TradeEntry {
+        String bitsyVarId;
+        String bitsyIconId;
+        Integer amount;
+    }
+    
+    @Data
     public static class MonsterConfig {
         int towerId;
+        private int hp;         // 生命值
+        private int attack;     // 攻击力
+        private int defend;     // 防御力
+        private int money;      // 金钱
+        private int exp;        // 经验
+        String towerName;
         String frameCode;
     }
     

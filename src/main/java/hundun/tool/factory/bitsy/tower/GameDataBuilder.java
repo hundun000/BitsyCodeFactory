@@ -29,6 +29,8 @@ public class GameDataBuilder {
     private StringBuilder monsterDialogPartBuilder = new StringBuilder();
     @Getter
     private StringBuilder itemPartBuilder = new StringBuilder();
+    @Getter
+    private List<String> varDefinePartBuilder = new ArrayList<>();
     @Setter
     private String gameDataTemplate;
 
