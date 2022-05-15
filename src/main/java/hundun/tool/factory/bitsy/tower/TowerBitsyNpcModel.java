@@ -3,7 +3,7 @@ package hundun.tool.factory.bitsy.tower;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import hundun.tool.factory.bitsy.TowerConfig.TradeConfig;
+import hundun.tool.factory.bitsy.tower.TowerConfig.TradeConfig;
 
 /**
  * @author hundun

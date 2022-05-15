@@ -1,4 +1,4 @@
-!!hundun.tool.factory.bitsy.TowerConfig
+!!hundun.tool.factory.bitsy.tower.TowerConfig
 globalInlineValues:
     PLAYER_START_HP: 1000
     PLAYER_START_ATK: 10

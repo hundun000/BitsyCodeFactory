@@ -1,0 +1,7 @@
+!!hundun.tool.factory.bitsy.farm.FarmConfig
+globalInlineValues:
+    PLAYER_START_HP: 1000
+    PLAYER_START_ATK: 10
+    PLAYER_START_DEF: 10
+wildSlotConfigs:
+    

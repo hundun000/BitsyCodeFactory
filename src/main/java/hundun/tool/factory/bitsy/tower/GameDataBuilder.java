@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import hundun.tool.factory.bitsy.AbstractGameDataBuilder;
 import hundun.tool.factory.bitsy.tower.TowerBitsyMapModel.ItemInstanceInfo;
 import hundun.tool.factory.bitsy.tower.TowerBitsyMonsterModel.MonsterInstanceInfo;
 import lombok.Getter;
@@ -16,8 +17,7 @@ import lombok.extern.slf4j.Slf4j;
  * Created on 2022/04/16
  */
 @Slf4j
-public class GameDataBuilder {
-    public static final String TEMPLATE_REPLACE_START_PLACEHOLD = "$";
+public class GameDataBuilder extends AbstractGameDataBuilder {
     
     @Getter
     private StringBuilder mapPartBuilder = new StringBuilder();
@@ -31,8 +31,7 @@ public class GameDataBuilder {
     private StringBuilder itemPartBuilder = new StringBuilder();
     @Getter
     private List<String> varDefinePartBuilder = new ArrayList<>();
-    @Setter
-    private String gameDataTemplate;
+    
 
     
     private List<TowerBitsyMapModel> mapModels = new ArrayList<>();
@@ -44,8 +43,7 @@ public class GameDataBuilder {
     private Map<Integer, TowerBitsyMonsterModel> monsterModels = new HashMap<>();
     @Getter
     private Map<Integer, List<MonsterInstanceInfo>> monsterInstancesMap = new HashMap<>();
-    @Setter
-    private Map<String, String> globalInlineValues;
+    
     
     public void registerMonsterModel(TowerBitsyMonsterModel monsterModel) {
         monsterModels.put(monsterModel.getTowerId(), monsterModel);
@@ -133,14 +131,6 @@ public class GameDataBuilder {
                 ;
     }
     
-    public static String handleInlineReplace(String gameDataTemplate, Map<String, String> inlineValues) {
-        if (inlineValues != null) {
-            for (var entry : inlineValues.entrySet()) {
-                String realKey = GameDataBuilder.TEMPLATE_REPLACE_START_PLACEHOLD + entry.getKey();
-                gameDataTemplate = gameDataTemplate.replace(realKey, entry.getValue());
-            }
-        }
-        return gameDataTemplate;
-    }
+    
 
 }
