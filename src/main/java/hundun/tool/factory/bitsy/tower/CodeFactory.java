@@ -18,6 +18,7 @@ import com.mymt.data.MonsterData;
 
 import hundun.tool.factory.bitsy.tower.TowerConfig.ItemConfig;
 import hundun.tool.factory.bitsy.tower.TowerConfig.MonsterConfig;
+import hundun.tool.factory.bitsy.tower.TowerConfig.NpcConfig;
 import hundun.tool.factory.bitsy.util.Utils;
 import lombok.extern.slf4j.Slf4j;
 
@@ -29,7 +30,7 @@ public class CodeFactory {
         initFromYml(gameDataBuilder);
 //        initInstance(gameDataBuilder);
 //        initMap(gameDataBuilder);
-        System.out.println(gameDataBuilder.buildGameData());
+        System.out.println(gameDataBuilder.build());
         //log.info("done");
     }
     
@@ -45,21 +46,11 @@ public class CodeFactory {
         Path templatePath = Path.of("data/tower/GameDataTemplate.txt");
         String template = Files.readString(templatePath);
         
-        
-//        log.info("towerConfig = {}", towerConfig);
-//        gameDataBuilder.setHeadConstPart(yamlMap.getString("headConstPart"));
-//        gameDataBuilder.setTailConstPart(yamlMap.getString("tailConstPart"));
-//        
-//        YamlMap monsterNameToConfig = (YamlMap) yamlMap.getElement("monsterChineseNameToConfig");
-//        monsterNameToConfig.forEach((k, v) -> {
-//            String englishName = (String) k.getContent();
-//            YamlMap config = (YamlMap) v;
-//            String chineseName = config.getString("chineseName");
-//            String frameCode = config.getString("frameCode");
-//            System.out.println(chineseName + "'s frameCode = " + frameCode);
-//        });
         gameDataBuilder.setGameDataTemplate(template);
-        gameDataBuilder.setGlobalInlineValues(towerConfig.getGlobalInlineValues());
+        gameDataBuilder.setGlobalInlineMap(towerConfig.getGlobalInlineValues());
+        gameDataBuilder.loadInlinePartsFolder("data/tower/constInlineParts");
+        
+        
         for (var entry : towerConfig.getMonsterConfigMap().entrySet()) {
             var englishName = entry.getKey();
             MonsterConfig monsterConfig = entry.getValue();

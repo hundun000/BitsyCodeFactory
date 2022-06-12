@@ -3,16 +3,25 @@ package hundun.tool.factory.bitsy.tower;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import hundun.tool.factory.bitsy.IBitsyCodeProvider;
 import hundun.tool.factory.bitsy.tower.TowerConfig.TradeConfig;
+import lombok.Setter;
 
 /**
  * @author hundun
  * Created on 2022/05/10
  */
-public class TowerBitsyNpcModel {
+public class TowerBitsyNpcModel implements IBitsyCodeProvider<GameDataBuilder>{
     static String letVarTradeConfirmed = "let_trade_confirmed";
     static String letVarTradeCanAfford = "let_trade_can_afford";
     //static String checkComfirmedNormalTradeDialogId = "fun_checkComfirmedNormalTrade";
+    
+    public enum NpcType {
+        NO_TRADE_ONCE_TALK,
+        ONCE_TRADE,
+        ALWAYS_TRADE,
+        ;
+    }
     
     /**
      *  e.g. 
@@ -51,19 +60,19 @@ public class TowerBitsyNpcModel {
         """
         NAME dlg_tradeFaeryStart
      */
-    static String normalTradeStartDialogTemplate = ""
-            + "DLG #normalTradeStartDialogId#\n"
+    static String onceTradeStartDialogTemplate = ""
+            + "DLG #onceTradeStartDialogId#\n"
             + "\"\"\"\n"
             + "#talks#"
             + "#calculateIsCanAfford#"
             + "{\n"
             + "  - #letVarTradeCanAfford# ?\n"
-            + "    Do you want to pay #costText# for #gainText#?(jump \"#normalTradeAskDialogId#\")\n"
+            + "    Do you want to pay #costText# for #gainText#?(jump \"#onceTradeAskDialogId#\")\n"
             + "  - else\n"
             + "    You can't afford the cost #costText# for #gainText#.\n"
             + "}\n"
             + "\"\"\"\n"
-            + "NAME #normalTradeStartDialogId#"
+            + "NAME #onceTradeStartDialogId#"
             ;
     
     /**
@@ -79,8 +88,8 @@ public class TowerBitsyNpcModel {
         """
         NAME dlg_tradeFaeryAsk
      */
-    static String normalTradeAskDialogTemplate = ""
-            + "DLG #normalTradeAskDialogId#\n"
+    static String onceTradeAskDialogTemplate = ""
+            + "DLG #onceTradeAskDialogId#\n"
             + "\"\"\"\n"
             + "{choice\n"
             + "  - Yes\n"
@@ -89,7 +98,7 @@ public class TowerBitsyNpcModel {
             + "    {#letVarConfirmd# = 0}\n"
             + "}(jump \"#checkComfirmedNormalTradeDialogId#\")"
             + "\"\"\"\n"
-            + "NAME #normalTradeAskDialogId#"
+            + "NAME #onceTradeAskDialogId#"
             ; 
     
     /**
@@ -108,8 +117,8 @@ public class TowerBitsyNpcModel {
         """
         NAME dlg_tradeFaeryCheckComfirmed
      */
-    static String normalTradeCheckComfirmedDialogTemplate = ""
-            + "DLG #normalTradeCheckComfirmedDialogId#\n"
+    static String onceTradeCheckComfirmedDialogTemplate = ""
+            + "DLG #onceTradeCheckComfirmedDialogId#\n"
             + "\"\"\"\n"
             + "{\n"
             + "  - #letVarConfirmd# == 1 ?\n"
@@ -119,16 +128,29 @@ public class TowerBitsyNpcModel {
             + "    You choose not to trade.\n"
             + "}\n"
             + "\"\"\"\n"
-            + "NAME #normalTradeCheckComfirmedDialogId#"
+            + "NAME #onceTradeCheckComfirmedDialogId#"
             ;
     
-    
-    int towerId;
+    @Setter
     String bitsyIdBase;
-    String towerName;
+    @Setter
+    String roomId;
+    @Setter
     String frameCode;
+    @Setter
     List<String> talks;
+    @Setter
     TradeConfig tradeConfig;
+    @Setter
+    NpcType type;
+    
+    private String getSprId() {
+        return "spr_" + bitsyIdBase;
+    }
+    
+    private String getLeaveControlCode() {
+        return String.format("{eraseAllNow \"SPR, %s, %s\"}", getSprId(), roomId);
+    }
     
     private String getTalkCode() {
         return talks.stream().collect(Collectors.joining("\n"));
@@ -153,11 +175,16 @@ public class TowerBitsyNpcModel {
     }
     
     public void appendNoTradeDialog(GameDataBuilder gameDataBuilder) {
-        
-        
+        var dlgId = "dlg_" + bitsyIdBase;
+        var text = noTradeDialogTemplate
+                .replace("#dlgId#", dlgId)
+                .replace("#talks#", getTalkCode())
+                .replace("#leaveControl#", getLeaveControlCode())
+                ;
+        gameDataBuilder.getDialogPartBuilder().append(providerComment()).append(text);
     }
     
-    
+    @Override
     public void appendAsBitsyCode(GameDataBuilder gameDataBuilder) {
         
         

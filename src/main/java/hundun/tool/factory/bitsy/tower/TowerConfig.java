@@ -4,7 +4,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import hundun.tool.factory.bitsy.tower.TowerBitsyNpcModel.NpcType;
 import lombok.Data;
+import lombok.Setter;
 
 /**
  * @author hundun
@@ -35,6 +37,7 @@ public class TowerConfig {
         String frameCode;
         List<String> talks;
         TradeConfig tradeConfig;
+        NpcType type;
     }
     
     @Data

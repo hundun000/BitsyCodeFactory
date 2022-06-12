@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.Map;
 
 import hundun.tool.factory.bitsy.AbstractGameDataBuilder;
-import hundun.tool.factory.bitsy.farm.WildSlotModel.WildSlotInstanceInfo;
+import hundun.tool.factory.bitsy.farm.model.NewDayLogic;
+import hundun.tool.factory.bitsy.farm.model.WildSlotModel;
+import hundun.tool.factory.bitsy.farm.model.WildSlotModel.WildSlotInstanceInfo;
 import hundun.tool.factory.bitsy.farm.room.BaseRoom;
 import hundun.tool.factory.bitsy.farm.room.ForestRoom;
 import hundun.tool.factory.bitsy.tower.TowerBitsyItemModel;
@@ -23,67 +25,57 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class GameDataBuilder extends AbstractGameDataBuilder {
-    
-    @Getter
-    private StringBuilder mapPartBuilder = new StringBuilder();
-    @Getter
-    private StringBuilder mapDialogPartBuilder = new StringBuilder();
-    @Getter
-    private StringBuilder wildSlotSpritePartBuilder = new StringBuilder();
-    @Getter
-    private StringBuilder wildSlotDialogPartBuilder = new StringBuilder();
-    @Getter
-    private List<String> varDefinePartBuilder = new ArrayList<>();
 
-    private List<BaseRoom> roomModels = new ArrayList<>();
+
+    private Map<String, BaseRoom> roomModels = new HashMap<>();
+    @Getter
     private Map<String, WildSlotModel> wildSlotModels = new HashMap<>();
     @Getter
     private Map<String, List<WildSlotInstanceInfo>> wildSlotInstancesMap = new HashMap<>();
-    
-    
+    private NewDayLogic newDayLogic;
     
     public void registerWildSlotModel(WildSlotModel model) {
         wildSlotModels.put(model.getGameId(), model);
         wildSlotInstancesMap.put(model.getGameId(), new ArrayList<>());
     }
     
-//    public void registerMap(int floor, int[][] rawFloorData) {
-//        
-//        
-//        ForestRoom forestRoom = new ForestRoom("rm_forest", "forest");
-//        tryAddWildSlotInstance(0, forestRoom, 4, 3);
-//        tryAddWildSlotInstance(0, forestRoom, 10, 3);
-//        tryAddWildSlotInstance(0, forestRoom, 13, 3);
-//        tryAddWildSlotInstance(0, forestRoom, 3, 6);
-//        tryAddWildSlotInstance(0, forestRoom, 12, 9);
-//        roomModels.add(forestRoom);
-//        
-//    }
+    public void registerMap() {
+        
+        
+        ForestRoom forestRoom = new ForestRoom();
+        forestRoom.setRoomId("rm_forest");
+        forestRoom.setGameId("forest");
+        
+        roomModels.put(forestRoom.getGameId(), forestRoom);
+        
+        // FIXME temp hardcode
+        
+    }
     
-    private void tryAddWildSlotInstance(String gameId, ForestRoom mapModel, int x, int y) {
-        var monsterInstances = wildSlotInstancesMap.get(gameId);
-        if (monsterInstances == null) {
+    public void tryAddWildSlotInstance(String gameId, String roomGameId, int x, int y) {
+        var wildSlotInstances = wildSlotInstancesMap.get(gameId);
+        if (wildSlotInstances == null) {
             log.warn("towerId = {} not found wildSlotInstance", gameId);
             return;
         }
-        monsterInstances.add(new WildSlotInstanceInfo(mapModel.getRoomId(),mapModel.getRoomDisplayName(),  x, y));
+        var mapModel = roomModels.get(roomGameId);
+        if (mapModel == null) {
+            log.warn("roomGameId = {} not found mapModel", roomGameId);
+            return;
+        }
+        wildSlotInstances.add(new WildSlotInstanceInfo(mapModel.getRoomId(),mapModel.getGameId(), x, y));
     }
     
-    public String buildGameData() {
+    public void appendAll() {
         wildSlotModels.values().forEach(model -> model.appendAsBitsyCode(this));
-
-        String modifiedGameDataTemplate = gameDataTemplate;
-
-        modifiedGameDataTemplate = handleInlineReplace(modifiedGameDataTemplate, globalInlineValues);
-        
-        
-        return modifiedGameDataTemplate
-                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "mapPart", mapPartBuilder.toString())
-                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "wildSlotSpritePart", wildSlotSpritePartBuilder.toString())
-                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "mapDialogPart", mapDialogPartBuilder.toString())
-                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "monsterDialogPart", wildSlotDialogPartBuilder.toString())
-                ;
+        newDayLogic.appendAsBitsyCode(this);
     }
+
+    public void registerNewDayLogic() {
+        this.newDayLogic = new NewDayLogic();
+    }
+
+    
     
     
 

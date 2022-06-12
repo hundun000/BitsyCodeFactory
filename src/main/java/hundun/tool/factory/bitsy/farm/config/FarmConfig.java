@@ -1,4 +1,4 @@
-package hundun.tool.factory.bitsy.farm;
+package hundun.tool.factory.bitsy.farm.config;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,6 +27,9 @@ public class FarmConfig {
         private String gameId;
         //private String name = "forestWildSlot";
         private String gainItemId;
+        private String emptyFrameCode;
+        private String harvestFrameCode;
+        private Map<String, List<List<Integer>>> instanceListOfRoomMap;
     }
 
 }

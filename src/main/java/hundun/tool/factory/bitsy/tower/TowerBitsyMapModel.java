@@ -8,13 +8,14 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import hundun.tool.factory.bitsy.IBitsyCodeProvider;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-public class TowerBitsyMapModel {
+public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
     
     public static final int MAP_WIDTH = 11;
     public static final int MAP_HEIGHT = 11;
@@ -41,16 +42,16 @@ public class TowerBitsyMapModel {
     static final String cellSplit = ",";
     static String wallCode = "block";
     static List<String> defaultTopBoardCodes = Arrays.asList(
-            "source_icon_floor,0,0,0,0,0,0,0,source_icon_HP,UI_playerHP_bit_6,UI_playerHP_bit_5,UI_playerHP_bit_4,UI_playerHP_bit_3,UI_playerHP_bit_2,UI_playerHP_bit_1,UI_playerHP_bit_0",
-            "source_icon_level,0,0,0,0,0,0,0,source_icon_ATK,0,0,0,0,0,0,0",
-            "source_icon_money,0,0,0,0,0,0,0,source_icon_DEF,0,0,0,0,0,0,0",
+            "icon_floor,0,0,0,0,0,0,0,icon_HP,UI_playerHP_bit_6,UI_playerHP_bit_5,UI_playerHP_bit_4,UI_playerHP_bit_3,UI_playerHP_bit_2,UI_playerHP_bit_1,UI_playerHP_bit_0",
+            "icon_level,0,0,0,0,0,0,0,icon_ATK,0,0,0,0,0,0,0",
+            "icon_money,0,0,0,0,0,0,0,icon_DEF,0,0,0,0,0,0,0",
             "0,0,0,block,block,block,block,block,block,block,block,block,block,block,block,block"
     );
     
     static List<String> defaultLeftBoardCodes = Arrays.asList(
-            "source_icon_key_a,0,0",
-            "source_icon_key_b,0,0",
-            "source_icon_key_c,0,0",
+            "icon_key_a,0,0",
+            "icon_key_b,0,0",
+            "icon_key_c,0,0",
             "0,0,0",
             "0,0,0",
             "0,0,0",
@@ -172,6 +173,7 @@ public class TowerBitsyMapModel {
         return builder.toString();
     }
 
+    @Override
     public void appendAsBitsyCode(GameDataBuilder gameDataBuilder) {
         var nextBaseId = "floor" + (floor + 1);
         var nextRoomId = "room_" + nextBaseId;
@@ -180,8 +182,8 @@ public class TowerBitsyMapModel {
                 .flatMap(list -> list.stream())
                 .filter(info -> info.getRoomId().equals(this.roomId))
                 .collect(Collectors.toList());
-        appendMapPart(gameDataBuilder.getMapPartBuilder(), itemInstanceInfos);
-        appendExitDlgPart(gameDataBuilder.getMapDialogPartBuilder(), exitDlgId, nextRoomId);
+        appendMapPart(gameDataBuilder.getRoomPartBuilder(), itemInstanceInfos);
+        appendExitDlgPart(gameDataBuilder.getDialogPartBuilder(), exitDlgId, nextRoomId);
     }
     
 }

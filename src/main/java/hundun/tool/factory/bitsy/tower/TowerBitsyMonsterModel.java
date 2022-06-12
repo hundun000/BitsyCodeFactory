@@ -3,6 +3,7 @@ package hundun.tool.factory.bitsy.tower;
 import java.util.ArrayList;
 import java.util.List;
 
+import hundun.tool.factory.bitsy.IBitsyCodeProvider;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
@@ -12,7 +13,7 @@ import lombok.Setter;
  * @author hundun
  * Created on 2022/04/16
  */
-public class TowerBitsyMonsterModel {
+public class TowerBitsyMonsterModel implements IBitsyCodeProvider<GameDataBuilder>{
     
     static String instanceSpriteTemplate = ""
             + "SPR #sprId#\n"
@@ -131,6 +132,7 @@ public class TowerBitsyMonsterModel {
         builder.append(code).append("\n");
     }
     
+    @Override
     public void appendAsBitsyCode(GameDataBuilder gameDataBuilder) {
         List<MonsterInstanceInfo> monsterInstanceInfos = gameDataBuilder.getMonsterInstancesMap().get(this.towerId);
         var prototypeDlgId = "fun_" + name + "_intoBattle";
@@ -138,10 +140,10 @@ public class TowerBitsyMonsterModel {
             var baseId = name + "_" + instanceInfo.getFloor() + "_" + instanceInfo.getX() + "_" + instanceInfo.getY();
             var sprId = "spr_" + baseId;
             var instanceDlgId = "dlg_" + baseId + "_intoBattle";
-            appendInstanceSpritePart(gameDataBuilder.getMonsterSpritePartBuilder(), instanceInfo, sprId, instanceDlgId);
-            appendInstanceDialogPart(gameDataBuilder.getMonsterDialogPartBuilder(), instanceInfo, sprId, prototypeDlgId, instanceDlgId);
+            appendInstanceSpritePart(gameDataBuilder.getSpritePartBuilder(), instanceInfo, sprId, instanceDlgId);
+            appendInstanceDialogPart(gameDataBuilder.getDialogPartBuilder(), instanceInfo, sprId, prototypeDlgId, instanceDlgId);
         }
-        appendPrototypeDialogPart(gameDataBuilder.getMonsterDialogPartBuilder(), prototypeDlgId);
+        appendPrototypeDialogPart(gameDataBuilder.getDialogPartBuilder(), prototypeDlgId);
     }
 
     

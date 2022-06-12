@@ -1,32 +1,102 @@
 package hundun.tool.factory.bitsy;
 
+import java.io.File;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import hundun.tool.factory.bitsy.tower.GameDataBuilder;
+import lombok.Getter;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author hundun
  * Created on 2022/05/24
  */
+@Slf4j
 public abstract class AbstractGameDataBuilder {
     public static final String TEMPLATE_REPLACE_START_PLACEHOLD = "$";
     
     @Setter
     protected String gameDataTemplate;
+    protected boolean skipConstPart = false;
     
+    @Getter
+    protected StringBuilder roomPartBuilder = new StringBuilder();
+    @Getter
+    protected StringBuilder dialogPartBuilder = new StringBuilder();
+    @Getter
+    protected StringBuilder spritePartBuilder = new StringBuilder();
+    @Getter
+    protected StringBuilder itemPartBuilder = new StringBuilder();
+    
+    @Getter
     @Setter
-    protected Map<String, String> globalInlineValues;
+    protected Map<String, String> templatePartInlineMap = new HashMap<>();
+    @Getter
+    @Setter
+    protected Map<String, String> globalInlineMap = new HashMap<>();
+    @Getter
+    protected List<String> varDefines = new ArrayList<>();
     
-    public abstract String buildGameData();
+    protected abstract void appendAll();
     
-    protected static String handleInlineReplace(String gameDataTemplate, Map<String, String> inlineValues) {
-        if (inlineValues != null) {
-            for (var entry : inlineValues.entrySet()) {
+    public String build() {
+        appendAll();
+        
+        String modifiedGameDataTemplate = gameDataTemplate;
+        
+        modifiedGameDataTemplate = handleGlobalAndTemplatePartInlineReplace(modifiedGameDataTemplate);
+        
+        return modifiedGameDataTemplate
+                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_roomPart", roomPartBuilder.toString())
+                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_itemPart", itemPartBuilder.toString())
+                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_spritePart", spritePartBuilder.toString())
+                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_dialogPart", dialogPartBuilder.toString())
+                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_VarDefinePart", buildVarDefinePartCode())
+                ;
+    }
+    
+    public static String handleInlineReplace(String gameDataTemplate, Map<String, String> map) {
+        if (map != null) {
+            for (var entry : map.entrySet()) {
                 String realKey = GameDataBuilder.TEMPLATE_REPLACE_START_PLACEHOLD + entry.getKey();
                 gameDataTemplate = gameDataTemplate.replace(realKey, entry.getValue());
             }
         }
         return gameDataTemplate;
     }
+    
+    protected String handleGlobalAndTemplatePartInlineReplace(String gameDataTemplate) {
+        gameDataTemplate = handleInlineReplace(gameDataTemplate, templatePartInlineMap);
+        gameDataTemplate = handleInlineReplace(gameDataTemplate, globalInlineMap);
+        return gameDataTemplate;
+    }
+    
+    protected String buildVarDefinePartCode() {
+        StringBuilder varDefinePartBuilder = new StringBuilder();
+        varDefines.forEach(varId -> varDefinePartBuilder.append("VAR ").append(varId).append("\n-1\n\n"));
+        return varDefinePartBuilder.toString();
+    }
+    
+    public void loadInlinePartsFolder(String folder) {
+        if (!skipConstPart) {
+            try {
+                File inlinePartsFolder = new File(folder);
+                for (var inlineFile : inlinePartsFolder.listFiles()) {
+                    String inlinePart = Files.readString(inlineFile.toPath());
+                    inlinePart = "# ------ file " + inlineFile.getName() + " ------\n\n" + inlinePart;
+                    templatePartInlineMap.put(inlineFile.getName(), inlinePart);
+                }
+            } catch (Exception e) {
+                log.error("loadInlinePartsFolder error: ", e);
+            }
+        }
+        
+    }
+            
+            
 }

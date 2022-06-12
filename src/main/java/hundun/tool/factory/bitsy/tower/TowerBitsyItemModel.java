@@ -3,6 +3,7 @@ package hundun.tool.factory.bitsy.tower;
 import java.util.List;
 import java.util.Map;
 
+import hundun.tool.factory.bitsy.IBitsyCodeProvider;
 import hundun.tool.factory.bitsy.tower.TowerBitsyMonsterModel.MonsterInstanceInfo;
 import lombok.Getter;
 import lombok.Setter;
@@ -11,7 +12,7 @@ import lombok.Setter;
  * @author hundun
  * Created on 2022/04/16
  */
-public class TowerBitsyItemModel {
+public class TowerBitsyItemModel  implements IBitsyCodeProvider<GameDataBuilder>{
 
     static String itemCodeTemplate = ""
             + "ITM #itemId#\n"
@@ -56,6 +57,7 @@ public class TowerBitsyItemModel {
         builder.append(code).append("\n");
     }
     
+    @Override
     public void appendAsBitsyCode(GameDataBuilder gameDataBuilder) {
         appendPrototypePart(gameDataBuilder.getItemPartBuilder());
     }

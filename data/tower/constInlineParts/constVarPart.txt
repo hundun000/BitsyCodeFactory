@@ -1,0 +1,77 @@
+VAR member_player_HP
+$PLAYER_START_HP
+
+VAR member_player_ATK
+$PLAYER_START_ATK
+
+VAR member_player_DEF
+$PLAYER_START_DEF
+
+VAR member_player_money
+0
+
+VAR member_info_HP_0
+-1
+
+VAR member_info_HP_1
+-1
+
+VAR member_info_HP_2
+-1
+
+VAR member_info_HP_3
+-1
+
+VAR member_info_HP_4
+-1
+
+VAR member_info_HP_5
+-1
+
+VAR arg_calculateBattle_ememyATK
+-1
+
+VAR arg_calculateBattle_ememyDEF
+-1
+
+VAR arg_calculateBattle_ememyHP
+-1
+
+VAR pointer_currentEmenySprId
+-1
+
+VAR arg_calculateBattle_ememyReward
+-1
+
+VAR arg_calculateBattle_ememyName
+[default-text]
+
+VAR var_calculateBattle_playerCostHP
+-1
+
+VAR let_calculateBattle_playerDamagePerTurn
+-1
+
+VAR let_calculateBattle_ememyDamagePerTurn
+-1
+
+VAR let_calculateBattle_playerWinTurn
+-1
+
+VAR let_calculateBattle_ememyWinTurn
+-1
+
+VAR arg_checkComfirmBattle_comfirmed
+-1
+
+VAR let_enhance_before
+-1
+
+VAR let_trade_can_afford
+-1
+
+VAR var_pointer_eraseTargetId
+[default-pointer]
+
+VAR var_pointer_eraseSpriteRoomId
+[default-pointer]

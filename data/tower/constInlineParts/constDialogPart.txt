@@ -1,0 +1,148 @@
+DLG dlg_healBottle
+"""
+{let_enhance_before = member_player_HP}
+{member_player_HP = member_player_HP + $HEAL_BOTTLE_AMOUT}
+Heal: {printTile "icon_HP"} {print let_enhance_before} -> {print member_player_HP}
+"""
+NAME healBottle
+
+DLG dlg_bigHealBottle
+"""
+{let_enhance_before = member_player_HP}
+{member_player_HP = member_player_HP + $BIG_HEAL_BOTTLE_AMOUT}
+Heal: {printTile "icon_HP"} {print let_enhance_before} -> {print member_player_HP}
+"""
+NAME dlg_bigHealBottle
+
+DLG dlg_ATKGem
+"""
+{let_enhance_before = member_player_ATK}
+{member_player_ATK = member_player_ATK + $ATK_GEM_AMOUNT}
+Enhance: {printTile "icon_ATK"} {print let_enhance_before} -> {print member_player_ATK}
+"""
+NAME ATKGem
+
+DLG dlg_DEFGem
+"""
+{let_enhance_before = member_player_DEF}
+{member_player_DEF = member_player_DEF + $DEF_GEM_AMOUNT}
+Enhance: {printTile "icon_DEF"} {print let_enhance_before} -> {print member_player_DEF}
+"""
+NAME dlg_DEFGem
+
+DLG dlg_starterFaery
+"""
+Hi, see you later.
+{eraseAllNow "SPR, spr_starterFaery, room_floor1"}
+"""
+NAME dlg_starterFaery
+
+DLG dlg_tradeFaeryStart
+"""
+I'm finding [money_icon]x1, can you help me? Give it to me and I will improve your power.
+{
+  - member_player_money >= 1 ?
+    {let_trade_can_afford = 1}
+  - else   
+    {let_trade_can_afford = 0}
+}{
+  - let_trade_can_afford == 1 ?
+    Do you want to pay [money_icon]x1 for [ATK_icon]x100 & [DEF_icon]x100?(jump "dlg_tradeFaeryAsk")
+  - else
+    You can't afford [money_icon]x1 for [ATK_icon]x100 & [DEF_icon]x100.
+}
+"""
+NAME dlg_tradeFaeryStart
+
+DLG dlg_tradeFaeryAsk
+"""
+{choice
+  - Yes
+    {let_trade_confirmed = 1}
+  - No
+    {let_trade_confirmed = 0}
+}(jump "dlg_tradeFaeryCheckComfirmed")
+"""
+NAME dlg_tradeFaeryAsk
+        
+DLG dlg_tradeFaeryCheckComfirmed
+"""
+{
+  - let_trade_confirmed == 1 ?
+    {member_player_money = member_player_money - 1}
+    {member_player_ATK = member_player_ATK + 100}
+    {member_player_DEF = member_player_DEF + 100}
+    Trade done.{eraseAllNow "SPR, spr_tradeFaery, room_floor1"}
+  - else?
+    You choose not to trade.
+}
+"""
+NAME dlg_tradeFaeryCheckComfirmed  
+
+
+
+
+DLG dlg_end
+The demo is end. 
+NAME dlg_end
+
+DLG fun_updateUI_playerHP
+"""
+(updateNumberImagesNow "TIL, UI_playerHP_bit_, source_char_, source_char_empty, 6, member_player_HP")
+"""
+NAME fun_updateUI_playerHP
+
+DLG fun_updateUI_all
+"""
+(updateNumberImagesNow "TIL, UI_playerHP_bit_, source_char_, source_char_empty, 6, member_player_HP")
+"""
+NAME fun_updateUI_all
+
+DLG fun_calculateBattle
+"""
+{print arg_calculateBattle_ememyName}: {printTile "icon_HP"} {print arg_calculateBattle_ememyHP}, {printTile "icon_ATK"} {print arg_calculateBattle_ememyATK}, {printTile "icon_DEF"} {print arg_calculateBattle_ememyDEF}, {printTile "icon_money"} {print arg_calculateBattle_ememyReward};
+You: {printTile "icon_HP"} {print member_player_HP}, {printTile "icon_ATK"} {print member_player_ATK}, {printTile "icon_DEF"} {print member_player_DEF}, {printTile "icon_money"} {print member_player_money};
+{let_calculateBattle_playerDamagePerTurn = member_player_ATK - arg_calculateBattle_ememyDEF}
+{let_calculateBattle_ememyDamagePerTurn = arg_calculateBattle_ememyATK - member_player_DEF}
+{
+  - let_calculateBattle_playerDamagePerTurn > 0 ?
+    {arg_calculateBattle_ememyHP = arg_calculateBattle_ememyHP - let_calculateBattle_playerDamagePerTurn}
+    {let_calculateBattle_playerWinTurn = arg_calculateBattle_ememyHP / let_calculateBattle_playerDamagePerTurn}
+  - else
+    {let_calculateBattle_playerDamagePerTurn = 0}
+    {let_calculateBattle_playerWinTurn = 100000}
+}{let_calculateBattle_playerWinTurn = (jsNow "Math.ceil(scriptInterpreter.GetVariable('let_calculateBattle_playerWinTurn'))")}{
+  - let_calculateBattle_ememyDamagePerTurn > 0 ?
+    {let_calculateBattle_ememyWinTurn = member_player_HP / let_calculateBattle_ememyDamagePerTurn}
+  - else
+    {let_calculateBattle_ememyDamagePerTurn = 0}
+    {let_calculateBattle_ememyWinTurn = 100000}
+}{let_calculateBattle_ememyWinTurn = (jsNow "Math.ceil(scriptInterpreter.GetVariable('let_calculateBattle_ememyWinTurn'))")}{
+  - let_calculateBattle_ememyWinTurn > let_calculateBattle_playerWinTurn ?
+    {arg_checkComfirmBattle_comfirmed = -1}
+    {var_calculateBattle_playerCostHP = let_calculateBattle_playerWinTurn * let_calculateBattle_ememyDamagePerTurn}
+    The battle will cost {print var_calculateBattle_playerCostHP} {printTile "icon_HP"}. {choice
+      - Yes
+        {arg_checkComfirmBattle_comfirmed = 1}
+      - No
+        {arg_checkComfirmBattle_comfirmed = 0}
+    }(jump "fun_afterBattle")
+  - else
+    {arg_checkComfirmBattle_comfirmed = 0}
+    You will not win.
+}
+"""
+NAME fun_calculateBattle
+
+DLG fun_afterBattle
+"""
+{
+  - arg_checkComfirmBattle_comfirmed == 1 ?
+    {member_player_HP = member_player_HP - var_calculateBattle_playerCostHP}
+    {member_player_money = member_player_money + arg_calculateBattle_ememyReward}
+    After battle, you: {printTile "icon_HP"} {print member_player_HP}, {printTile "icon_money"} {print member_player_money}(eraseAllByPointerNow "SPR, var_pointer_eraseTargetId, var_pointer_eraseSpriteRoomId")(jump "fun_updateUI_playerHP")
+  - else
+    You choose not to fight.
+}
+"""
+NAME fun_afterBattle

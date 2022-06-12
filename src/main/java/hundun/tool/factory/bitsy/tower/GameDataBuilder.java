@@ -1,6 +1,7 @@
 package hundun.tool.factory.bitsy.tower;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,21 +19,10 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class GameDataBuilder extends AbstractGameDataBuilder {
-    
-    @Getter
-    private StringBuilder mapPartBuilder = new StringBuilder();
-    @Getter
-    private StringBuilder mapDialogPartBuilder = new StringBuilder();
-    @Getter
-    private StringBuilder monsterSpritePartBuilder = new StringBuilder();
-    @Getter
-    private StringBuilder monsterDialogPartBuilder = new StringBuilder();
-    @Getter
-    private StringBuilder itemPartBuilder = new StringBuilder();
-    @Getter
-    private List<String> varDefinePartBuilder = new ArrayList<>();
-    
 
+    public GameDataBuilder() {
+        skipConstPart = false;
+    }
     
     private List<TowerBitsyMapModel> mapModels = new ArrayList<>();
     
@@ -53,6 +43,9 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
     public void registerItemModel(TowerBitsyItemModel itemModel) {
         itemModels.put(itemModel.getTowerId(), itemModel);
         itemInstancesMap.put(itemModel.getTowerId(), new ArrayList<>());
+        if (itemModel.getInlineValues() != null) {
+            globalInlineMap.putAll(itemModel.getInlineValues());
+        }
     }
     
     public void registerMap(int floor, int[][] rawFloorData) {
@@ -110,25 +103,11 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
         itemInstances.add(new ItemInstanceInfo(itemModel.getItemId(), mapModel.getRoomId(), x, y));
     }
     
-    public String buildGameData() {
+    @Override
+    public void appendAll() {
         mapModels.forEach(model -> model.appendAsBitsyCode(this));
         monsterModels.values().forEach(model -> model.appendAsBitsyCode(this));
         itemModels.values().forEach(model -> model.appendAsBitsyCode(this));
-        
-        String modifiedGameDataTemplate = gameDataTemplate;
-        for (var itemModel : itemModels.values()) {
-            modifiedGameDataTemplate = handleInlineReplace(modifiedGameDataTemplate, itemModel.getInlineValues());
-        }
-        modifiedGameDataTemplate = handleInlineReplace(modifiedGameDataTemplate, globalInlineValues);
-        
-        
-        return modifiedGameDataTemplate
-                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "mapPart", mapPartBuilder.toString())
-                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "itemPart", itemPartBuilder.toString())
-                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "monsterPart", monsterSpritePartBuilder.toString())
-                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "mapDialogPart", mapDialogPartBuilder.toString())
-                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "monsterDialogPart", monsterDialogPartBuilder.toString())
-                ;
     }
     
     
