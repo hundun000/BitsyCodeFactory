@@ -25,6 +25,8 @@ public abstract class AbstractGameDataBuilder {
     protected boolean skipConstPart = false;
     
     @Getter
+    protected StringBuilder tilePartBuilder = new StringBuilder();
+    @Getter
     protected StringBuilder roomPartBuilder = new StringBuilder();
     @Getter
     protected StringBuilder dialogPartBuilder = new StringBuilder();
@@ -52,11 +54,12 @@ public abstract class AbstractGameDataBuilder {
         modifiedGameDataTemplate = handleGlobalAndTemplatePartInlineReplace(modifiedGameDataTemplate);
         
         return modifiedGameDataTemplate
+                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_tilePart", tilePartBuilder.toString())
                 .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_roomPart", roomPartBuilder.toString())
                 .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_itemPart", itemPartBuilder.toString())
                 .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_spritePart", spritePartBuilder.toString())
                 .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_dialogPart", dialogPartBuilder.toString())
-                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_VarDefinePart", buildVarDefinePartCode())
+                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_varPart", buildVarDefinePartCode())
                 ;
     }
     
@@ -78,6 +81,7 @@ public abstract class AbstractGameDataBuilder {
     
     protected String buildVarDefinePartCode() {
         StringBuilder varDefinePartBuilder = new StringBuilder();
+        varDefinePartBuilder.append(IBitsyCodeProvider.providerComment(this.getClass())).append("# --------------------\n\n");
         varDefines.forEach(varId -> varDefinePartBuilder.append("VAR ").append(varId).append("\n-1\n\n"));
         return varDefinePartBuilder.toString();
     }

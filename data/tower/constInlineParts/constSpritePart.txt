@@ -40,4 +40,4 @@ SPR spr_tradeFaery
 00100100
 00110110
 POS room_floor1 5,11
-DLG 
+DLG spr_tradeFaery

@@ -12,6 +12,8 @@ NAME blueprint
 
 $dynamic_roomPart
 
+$dynamic_tilePart
+
 $constTilePart.txt
 
 $dynamic_itemPart
@@ -26,4 +28,4 @@ $dynamic_dialogPart
 
 $constVarPart.txt
 
-$dynamic_VarDefinePart
+$dynamic_varPart

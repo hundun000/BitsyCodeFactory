@@ -3,15 +3,25 @@ globalInlineValues:
     PLAYER_START_HP: 1000
     PLAYER_START_ATK: 10
     PLAYER_START_DEF: 10
-monsterConfigMap:
-    green-slime:
+playerMemberConfigMap:
+    PLAYER_HP:
+        bit: 6
+        varIdStart: member_playerHp_
+        uiTileIdStart: UI_playerHp_
+    PLAYER_ATK:
+        bit: 3
+        varIdStart: member_playerAtk_
+        uiTileIdStart: UI_playerAtk_
+monsterConfigs:
+    -
+        bitsyBaseId: greenSlime
         towerId: 40
         hp: 50
         attack: 20
         defend: 1
         money: 1
         exp: 1
-        towerName: "绿头怪"
+        towerName: "green-slime"#绿头怪
         frameCode: |
             00000000
             00000000
@@ -30,14 +40,15 @@ monsterConfigMap:
             01010101
             01000001
             00111110
-    red-slime:
+    -
+        bitsyBaseId: redSlime
         towerId: 41
         hp: 70
         attack: 15
         defend: 2
         money: 2
         exp: 2
-        towerName: "红头怪"
+        towerName: "red-slime"#红头怪
         frameCode: |
             00111100
             01000010
@@ -56,14 +67,15 @@ monsterConfigMap:
             10100101
             10000001
             01111110
-    small-bat:
+    -
+        bitsyBaseId: smallBat
         towerId: 42
         hp: 100
         attack: 20
         defend: 5
         money: 3
         exp: 3
-        towerName: "小蝙蝠"
+        towerName: "small-bat"#小蝙蝠
         frameCode: |
             00000000
             11100110
@@ -73,14 +85,15 @@ monsterConfigMap:
             11000110
             10101001
             11000110
-    black-slime:
+    -
+        bitsyBaseId: blackSlime
         towerId: 43
         hp: 200
         attack: 35
         defend: 10
         money: 5
         exp: 5
-        towerName: "青头怪"
+        towerName: "black-slime"#青头怪
         frameCode: |
             00000000
             11100110
@@ -90,14 +103,15 @@ monsterConfigMap:
             11000110
             10101001
             11000110
-    small-skeleton:
+    -
+        bitsyBaseId: smallSkeleton
         towerId: 44
         hp: 110
         attack: 25
         defend: 5
         money: 5
         exp: 4
-        towerName: "骷髅人"
+        towerName: "small-skeleton"#骷髅人
         frameCode: |
             00000000
             11100110
@@ -107,14 +121,15 @@ monsterConfigMap:
             11000110
             10101001
             11000110
-    soldier-skeleton:
+    -
+        bitsyBaseId: soldierSkeleton
         towerId: 45
         hp: 150
         attack: 40
         defend: 20
         money: 8
         exp: 6
-        towerName: "骷髅士兵"
+        towerName: "soldier-skeleton"#骷髅士兵
         frameCode: |
             00000000
             11100110
@@ -124,14 +139,15 @@ monsterConfigMap:
             11000110
             10101001
             11000110
-    beast-face-man:
+    -
+        bitsyBaseId: beastFaceMan
         towerId: 46
         hp: 300
         attack: 75
         defend: 45
         money: 13
         exp: 10
-        towerName: "兽面人"
+        towerName: "beast-face-man"#兽面人
         frameCode: |
             00000000
             11100110
@@ -141,8 +157,9 @@ monsterConfigMap:
             11000110
             10101001
             11000110
-itemConfigMap:
-    DEFGem: 
+itemConfigs:
+    -
+        bitsyBaseId: DefGem
         towerId: 10
         inlineValues:
             DEF_GEM_AMOUNT: 3
@@ -155,7 +172,8 @@ itemConfigMap:
             10000010
             10000010
             01111100
-    ATKGem: 
+    -
+        bitsyBaseId: AtkGem
         towerId: 10
         inlineValues:
             ATK_GEM_AMOUNT: 3
@@ -168,7 +186,8 @@ itemConfigMap:
             01000100
             00101000
             00010000
-    healBottle:
+    -
+        bitsyBaseId: healBottle
         towerId: 11
         inlineValues:
             HEAL_BOTTLE_AMOUT: 200
@@ -181,7 +200,8 @@ itemConfigMap:
             01000010
             01111110
             01111110
-    bigHealBottle:
+    -
+        bitsyBaseId: bigHealBottle
         towerId: 12
         inlineValues:
             BIG_HEAL_BOTTLE_AMOUT: 500
@@ -194,36 +214,25 @@ itemConfigMap:
             11111111
             11111111
             01111110
-npcConfigs:
-    -
-        towerId: 24 
-        bitsyIdBase: "starterFaery"
-        towerName: "仙子（初始）"
-        frameCode: |
-            00000000
-            11100110
-            01001001
-            01000110
-            00000000
-            11000110
-            10101001
-            11000110
-        talks:
-            - "aaa"
-            - "bbb"
-        tradeConfig:
-            costs:
-                -
-                    bitsyVarId: ""
-                    bitsyIconId: ""
-                    amount: 1
-            gains:
-                -
-                    bitsyVarId: ""
-                    bitsyIconId: ""
-                    amount: 1
 roomConfigs:
     - 
+        bitsyBaseId: floor0
+        nextRoomBitsyBaseId: floor1
+        roomData: |
+            5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5
+            5, 0, 0, 0, 0, 13, 0, 0, 0, 0, 5
+            5, 0, 0, 0, 0, 130, 0, 0, 0, 0, 5
+            5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5
+            5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5
+            5, 5, 5, 5, 5, 0, 5, 5, 5, 5, 5
+            0, 0, 0, 0, 5, 0, 5, 0, 0, 0, 0
+            0, 0, 0, 0, 5, 0, 5, 0, 0, 0, 0
+            0, 0, 0, 0, 5, 0, 5, 0, 0, 0, 0
+            0, 0, 0, 0, 5, 0, 5, 0, 0, 0, 0
+            0, 0, 0, 0, 5, 0, 5, 0, 0, 0, 0
+    - 
+        bitsyBaseId: floor1
+        nextRoomBitsyBaseId: floor2
         roomData: |
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
@@ -231,7 +240,22 @@ roomConfigs:
             0, 0, 40, 10, 0, 0, 40, 11, 0, 0, 0
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-            0, 0, 0, 0, 5, 5, 5, 0, 0, 0, 0
+            0, 0, 0, 0, 5, 5, 5, 0, 0, 130, 13
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            0, 0, 0, 0, 0, 140, 0, 0, 0, 0, 0
+            0, 0, 0, 0, 0, 14, 0, 0, 0, 0, 0
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    - 
+        bitsyBaseId: floor2
+        nextRoomBitsyBaseId: null
+        roomData: |
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            0, 0, 5, 5, 5, 5, 5, 5, 0, 0, 0
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            14, 140, 0, 0, 5, 5, 5, 0, 0, 0, 0
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0

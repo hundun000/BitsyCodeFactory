@@ -5,10 +5,14 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+
+import javax.management.RuntimeErrorException;
 
 import hundun.tool.factory.bitsy.AbstractGameDataBuilder;
 import hundun.tool.factory.bitsy.tower.TowerBitsyMapModel.ItemInstanceInfo;
 import hundun.tool.factory.bitsy.tower.TowerBitsyMonsterModel.MonsterInstanceInfo;
+import hundun.tool.factory.bitsy.tower.TowerConfig.RoomConfig;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +28,7 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
         skipConstPart = false;
     }
     
-    private List<TowerBitsyMapModel> mapModels = new ArrayList<>();
+    private Map<String, TowerBitsyMapModel> mapModels = new HashMap<>();
     
     private Map<Integer, TowerBitsyItemModel> itemModels = new HashMap<>();
     @Getter
@@ -34,6 +38,8 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
     @Getter
     private Map<Integer, List<MonsterInstanceInfo>> monsterInstancesMap = new HashMap<>();
     
+    @Getter
+    private Map<PlayerMemberType, TowerUiModel> uiModelMap = new HashMap<>();
     
     public void registerMonsterModel(TowerBitsyMonsterModel monsterModel) {
         monsterModels.put(monsterModel.getTowerId(), monsterModel);
@@ -48,17 +54,46 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
         }
     }
     
-    public void registerMap(int floor, int[][] rawFloorData) {
+    public void registerMap(RoomConfig roomConfig) {
+        String roomBaseId = roomConfig.getBitsyBaseId();
+        String nextRoomBaseId = roomConfig.getNextRoomBitsyBaseId();
+        
+        
+        if (roomConfig.getInlineValues() != null) {
+            globalInlineMap.putAll(roomConfig.getInlineValues());
+        }
+        
+        TowerBitsyMapModel mapModel = new TowerBitsyMapModel(roomBaseId, nextRoomBaseId);
+        
+        var rawFloorData = new int[TowerBitsyMapModel.MAP_WIDTH][TowerBitsyMapModel.MAP_HEIGHT];
+        String[] lines = roomConfig.getRoomData().split("\n");
+        for (int i = 0; i < lines.length; i++) {
+            String[] cells = lines[i].split(", ");
+            for (int j = 0; j < cells.length; j++) {
+                rawFloorData[j][i] = Integer.valueOf(cells[j]);
+            }
+        }
         
         TowerTile[][] towerTiles = new TowerTile[TowerBitsyMapModel.MAP_WIDTH][TowerBitsyMapModel.MAP_HEIGHT];
-        TowerBitsyMapModel mapModel = new TowerBitsyMapModel(floor);
         for (int row = 0; row < TowerBitsyMapModel.MAP_HEIGHT; row++) {
             for (int col = 0; col < TowerBitsyMapModel.MAP_WIDTH; col++) {
                 int towerId = rawFloorData[col][row];
                 switch (towerId) {
                     case 1: 
                     case 5:
-                        towerTiles[col][row] = TowerTile.WALL;
+                        towerTiles[col][row] = TowerTile.WALL_INNER;
+                        break;
+                    case 13:
+                        towerTiles[col][row] = TowerTile.UPSTAIR;
+                        break;
+                    case 14:
+                        towerTiles[col][row] = TowerTile.DOWNSTAIR;
+                        break;
+                    case 130:
+                        towerTiles[col][row] = TowerTile.UPSTAIR_READY;
+                        break;
+                    case 140:
+                        towerTiles[col][row] = TowerTile.DOWNSTAIR_READY;
                         break;
                     default:
                         towerTiles[col][row] = TowerTile.EMPTY;
@@ -78,10 +113,30 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
                 }
             }
         }
-        mapModel.lazyInit(towerTiles);
-        mapModels.add(mapModel);
         
+        mapModel.initTiles(towerTiles);
+
+        mapModels.put(mapModel.getRoomId(), mapModel);
     }
+    
+    public void lazyInitAllMap() {
+        for (var mapModel : mapModels.values()) {
+            if (mapModel.getNextRoomId() == null) { 
+                continue;
+            }
+            var nextRoom = mapModels.get(mapModel.getNextRoomId());
+            if (nextRoom == null) {
+                String msg = "not found NextRoomId = " + mapModel.getNextRoomId() + " for " + mapModel.getRoomId();
+                throw new RuntimeException(msg);
+            }
+            
+            mapModel.lazyInitNext(nextRoom);
+            nextRoom.lazyInitPre(mapModel);
+            log.info("lazyInitPre between {} -> {}", mapModel.getBitsyBaseId(), nextRoom.getBitsyBaseId());
+        }
+    }
+    
+    
     
     private void tryAddMonsterInstance(int towerId, TowerBitsyMapModel mapModel, int x, int y) {
         var monsterInstances = monsterInstancesMap.get(towerId);
@@ -89,7 +144,7 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
             log.warn("towerId = {} not found monsterInstances", towerId);
             return;
         }
-        monsterInstances.add(new MonsterInstanceInfo(mapModel.getRoomId(), mapModel.getFloor(), x, y));
+        monsterInstances.add(new MonsterInstanceInfo(mapModel.getRoomId(), mapModel.getBitsyBaseId(), x, y));
     }
     
     private void tryAddItemInstance(int towerId, TowerBitsyMapModel mapModel, int x, int y) {
@@ -100,14 +155,19 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
             log.warn("towerId = {} not found itemInstances/itemModel", towerId);
             return;
         }
-        itemInstances.add(new ItemInstanceInfo(itemModel.getItemId(), mapModel.getRoomId(), x, y));
+        itemInstances.add(new ItemInstanceInfo(itemModel.getItemId(), mapModel.getBitsyBaseId(), x, y));
     }
     
     @Override
     public void appendAll() {
-        mapModels.forEach(model -> model.appendAsBitsyCode(this));
+        mapModels.values().forEach(model -> model.appendAsBitsyCode(this));
         monsterModels.values().forEach(model -> model.appendAsBitsyCode(this));
         itemModels.values().forEach(model -> model.appendAsBitsyCode(this));
+        uiModelMap.values().forEach(model -> model.appendAsBitsyCode(this));
+    }
+
+    public void registerUiModel(PlayerMemberType key, TowerUiModel model) {
+        uiModelMap.put(key, model);
     }
     
     

@@ -15,10 +15,10 @@ import org.yaml.snakeyaml.Yaml;
 
 import com.mymt.bean.MonsterBean;
 import com.mymt.data.MonsterData;
-
 import hundun.tool.factory.bitsy.tower.TowerConfig.ItemConfig;
 import hundun.tool.factory.bitsy.tower.TowerConfig.MonsterConfig;
-import hundun.tool.factory.bitsy.tower.TowerConfig.NpcConfig;
+import hundun.tool.factory.bitsy.tower.TowerConfig.PlayerMemberConfig;
+import hundun.tool.factory.bitsy.tower.TowerConfig.RoomConfig;
 import hundun.tool.factory.bitsy.util.Utils;
 import lombok.extern.slf4j.Slf4j;
 
@@ -49,97 +49,41 @@ public class CodeFactory {
         gameDataBuilder.setGameDataTemplate(template);
         gameDataBuilder.setGlobalInlineMap(towerConfig.getGlobalInlineValues());
         gameDataBuilder.loadInlinePartsFolder("data/tower/constInlineParts");
+
+        for (var entry : towerConfig.getPlayerMemberConfigMap().entrySet()) {
+            PlayerMemberConfig config = entry.getValue();
+            var model = new TowerUiModel(config.getBit(), config.getVarIdStart(), config.getUiTileIdStart());
+            gameDataBuilder.registerUiModel(entry.getKey(), model);
+        }
         
-        
-        for (var entry : towerConfig.getMonsterConfigMap().entrySet()) {
-            var englishName = entry.getKey();
-            MonsterConfig monsterConfig = entry.getValue();
+        for (var monsterConfig : towerConfig.getMonsterConfigs()) {
             MonsterBean monsterBean = MonsterData.monsterMap.get(monsterConfig.getTowerId());
-            var model = new TowerBitsyMonsterModel();
+            var model = new TowerBitsyMonsterModel(monsterConfig.getBitsyBaseId());
             model.setAtk(monsterBean.getAttack());
             model.setDef(monsterBean.getDefend());
             model.setHp(monsterBean.getHp());
             model.setTowerId(monsterConfig.getTowerId());
-            model.setName(englishName);
+            model.setName(monsterConfig.getTowerName());
             model.setFrameCode(monsterConfig.getFrameCode());
             gameDataBuilder.registerMonsterModel(model);
         }
         
-        for (var entry : towerConfig.getItemConfigMap().entrySet()) {
-            var englishName = entry.getKey();
-            ItemConfig itemConfig = entry.getValue();
+        for (var itemConfig : towerConfig.getItemConfigs()) {
             var model = new TowerBitsyItemModel();
-            model.setItemId("item_" + englishName);
+            model.setBitsyBaseId(itemConfig.getBitsyBaseId());
             model.setTowerId(itemConfig.getTowerId());
-            model.setName(englishName);
             model.setFrameCode(itemConfig.getFrameCode());
             model.setInlineValues(itemConfig.getInlineValues());
             gameDataBuilder.registerItemModel(model);
         }
         
         for (int k = 0; k < towerConfig.getRoomConfigs().size(); k++) {
-            var roomConfig = towerConfig.getRoomConfigs().get(k);
-            var mapData = new int[TowerBitsyMapModel.MAP_WIDTH][TowerBitsyMapModel.MAP_HEIGHT];
-            String[] lines = roomConfig.getRoomData().split("\n");
-            for (int i = 0; i < lines.length; i++) {
-                String[] cells = lines[i].split(", ");
-                for (int j = 0; j < cells.length; j++) {
-                    mapData[j][i] = Integer.valueOf(cells[j]);
-                }
-            }
-            int floor = k + 1;
-            gameDataBuilder.registerMap(floor, mapData);
+            RoomConfig roomConfig = towerConfig.getRoomConfigs().get(k);
+            gameDataBuilder.registerMap(roomConfig);
         }
+        gameDataBuilder.lazyInitAllMap();
         
     }
-    
-    @SuppressWarnings("unused")
-    private static void hardcodeMap(GameDataBuilder gameDataBuilder) {
-        var demoMapData = new int[][]{
-            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-            {0, 0, 40, 0, 0, 0, 40, 0, 0, 0, 0},
-            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-            {0, 0, 0, 0, 5, 5, 5, 0, 0, 0, 0},
-            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-        };
-        gameDataBuilder.registerMap(1, demoMapData);
-    }
-    
-    @SuppressWarnings("unused")
-    private static void hardcodeInstance(GameDataBuilder gameDataBuilder) {
-        var demoMonster = new TowerBitsyMonsterModel();
-        demoMonster.setAtk(1);
-        demoMonster.setDef(2);
-        demoMonster.setHp(10);
-        demoMonster.setTowerId(40);
-        demoMonster.setName("slime");
-        demoMonster.setFrameCode(""
-                + "00000000\n"
-                + "00000000\n"
-                + "00111000\n"
-                + "01000100\n"
-                + "10000010\n"
-                + "10101010\n"
-                + "10000010\n"
-                + "01111100\n"
-                + ">\n"
-                + "00000000\n"
-                + "00000000\n"
-                + "00011100\n"
-                + "00100010\n"
-                + "01000001\n"
-                + "01010101\n"
-                + "01000001\n"
-                + "00111110"
-                + "");
 
-        gameDataBuilder.registerMonsterModel(demoMonster);
-    }
 
 }

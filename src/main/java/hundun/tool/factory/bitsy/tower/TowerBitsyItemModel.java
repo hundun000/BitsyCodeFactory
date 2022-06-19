@@ -22,13 +22,12 @@ public class TowerBitsyItemModel  implements IBitsyCodeProvider<GameDataBuilder>
             ;
     @Setter
     @Getter
+    String bitsyBaseId;    
+    @Setter
+    @Getter
     int towerId;
-    @Getter
-    @Setter
-    String itemId;
-    @Getter
-    @Setter
-    String name;
+
+
     /**
      * e.g. 
         00010000
@@ -46,11 +45,15 @@ public class TowerBitsyItemModel  implements IBitsyCodeProvider<GameDataBuilder>
     @Setter
     Map<String, String> inlineValues;
     
+    public String getItemId() {
+        return "item_" + bitsyBaseId;
+    }
+    
     private void appendPrototypePart(StringBuilder builder) {
         
-        var itemDlgId = "dlg_" + name;
+        var itemDlgId = "dlg_" + bitsyBaseId;
         var code = itemCodeTemplate
-                .replace("#itemId#", itemId)
+                .replace("#itemId#", getItemId())
                 .replace("#frameCode#", frameCode)
                 .replace("#itemDlgId#", itemDlgId)
                 ;

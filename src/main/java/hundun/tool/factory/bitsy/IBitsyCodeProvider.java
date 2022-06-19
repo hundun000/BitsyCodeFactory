@@ -9,6 +9,9 @@ import hundun.tool.factory.bitsy.farm.GameDataBuilder;
 public interface IBitsyCodeProvider<T extends AbstractGameDataBuilder> {
     public void appendAsBitsyCode(T gameDataBuilder);
     public default String providerComment() {
-        return "# from " + getClass().getName() + "\n";
+        return providerComment(getClass());
+    }
+    public static String providerComment(Class<?> clazz) {
+        return "# from " + clazz.getName() + "\n";
     }
 }

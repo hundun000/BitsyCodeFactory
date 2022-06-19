@@ -1,13 +1,13 @@
-VAR member_player_HP
+VAR member_playerHp
 $PLAYER_START_HP
 
-VAR member_player_ATK
+VAR member_playerAtk
 $PLAYER_START_ATK
 
-VAR member_player_DEF
+VAR member_playerDef
 $PLAYER_START_DEF
 
-VAR member_player_money
+VAR member_playerMoney
 0
 
 VAR member_info_HP_0

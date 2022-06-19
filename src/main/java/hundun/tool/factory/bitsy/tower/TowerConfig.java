@@ -4,7 +4,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import hundun.tool.factory.bitsy.tower.TowerBitsyNpcModel.NpcType;
 import lombok.Data;
 import lombok.Setter;
 
@@ -15,29 +14,25 @@ import lombok.Setter;
 @Data
 public class TowerConfig {
     
-    LinkedHashMap<String, MonsterConfig> monsterConfigMap;
-    LinkedHashMap<String, ItemConfig> itemConfigMap;
-    List<NpcConfig> npcConfigs;
+    List<MonsterConfig> monsterConfigs;
+    List<ItemConfig> itemConfigs;
     List<RoomConfig> roomConfigs;
     Map<String, String> globalInlineValues;
-    
+    Map<PlayerMemberType, PlayerMemberConfig> playerMemberConfigMap;
     
     @Data
-    public static class ItemConfig {
-        int towerId;
-        String frameCode;
-        Map<String, String> inlineValues;
+    public static class PlayerMemberConfig {
+        int bit;
+        String varIdStart;
+        String uiTileIdStart;
     }
     
     @Data
-    public static class NpcConfig {
+    public static class ItemConfig {
+        String bitsyBaseId;
         int towerId;
-        String bitsyIdBase;
-        String towerName;
         String frameCode;
-        List<String> talks;
-        TradeConfig tradeConfig;
-        NpcType type;
+        Map<String, String> inlineValues;
     }
     
     @Data
@@ -55,6 +50,7 @@ public class TowerConfig {
     
     @Data
     public static class MonsterConfig {
+        String bitsyBaseId;
         int towerId;
         private int hp;         // 生命值
         private int attack;     // 攻击力
@@ -67,6 +63,9 @@ public class TowerConfig {
     
     @Data
     public static class RoomConfig {
+        String bitsyBaseId;
+        String nextRoomBitsyBaseId;
         String roomData;
+        Map<String, String> inlineValues;
     }
 }

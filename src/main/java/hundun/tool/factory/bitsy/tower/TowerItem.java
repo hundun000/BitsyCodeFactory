@@ -4,10 +4,7 @@ package hundun.tool.factory.bitsy.tower;
  * Created on 2022/04/20
  */
 public enum TowerItem {
-    YELLOW_DOOR,
-    RED_DOOR
-    
-    
+
     
     /*
      * switch (id) {

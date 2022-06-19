@@ -7,6 +7,10 @@ public enum TowerTile {
     
     EMPTY,
     WALL,
-    
-
+    WALL_INNER,
+    UPSTAIR,
+    UPSTAIR_READY,
+    DOWNSTAIR,
+    DOWNSTAIR_READY,
+    ;
 }
