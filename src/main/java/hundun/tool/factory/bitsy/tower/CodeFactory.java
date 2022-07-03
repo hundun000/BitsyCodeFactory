@@ -77,11 +77,20 @@ public class CodeFactory {
             gameDataBuilder.registerItemModel(model);
         }
         
+        for (var doorConfig : towerConfig.getDoorConfigs()) {
+            var model = new TowerBitsyDoorModel(doorConfig.getBitsyBaseId());
+            model.setTowerId(doorConfig.getTowerId());
+            model.setFrameCode(doorConfig.getFrameCode());
+            gameDataBuilder.registerDoorModel(model, doorConfig.getKeyBitsyBaseId());
+        }
+        
+        gameDataBuilder.registerPlayerExtraInfo(towerConfig.getPlayerStarterItemBitsyBaseIdToAmountMap());
+        
         for (int k = 0; k < towerConfig.getRoomConfigs().size(); k++) {
             RoomConfig roomConfig = towerConfig.getRoomConfigs().get(k);
             gameDataBuilder.registerMap(roomConfig);
         }
-        gameDataBuilder.lazyInitAllMap();
+        gameDataBuilder.lazyInitAll();
         
     }
 

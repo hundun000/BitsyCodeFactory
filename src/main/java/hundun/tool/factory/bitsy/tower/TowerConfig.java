@@ -17,7 +17,9 @@ public class TowerConfig {
     List<MonsterConfig> monsterConfigs;
     List<ItemConfig> itemConfigs;
     List<RoomConfig> roomConfigs;
+    List<DoorConfig> doorConfigs;
     Map<String, String> globalInlineValues;
+    Map<String, Integer> playerStarterItemBitsyBaseIdToAmountMap;
     Map<PlayerMemberType, PlayerMemberConfig> playerMemberConfigMap;
     
     @Data
@@ -58,6 +60,14 @@ public class TowerConfig {
         private int money;      // 金钱
         private int exp;        // 经验
         String towerName;
+        String frameCode;
+    }
+    
+    @Data
+    public static class DoorConfig {
+        String bitsyBaseId;
+        int towerId;
+        private String keyBitsyBaseId;
         String frameCode;
     }
     

@@ -27,5 +27,3 @@ $constDialogPart.txt
 $dynamic_dialogPart
 
 $constVarPart.txt
-
-$dynamic_varPart

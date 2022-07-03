@@ -20,8 +20,8 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
     
     public static final int MAP_WIDTH = 11;
     public static final int MAP_HEIGHT = 11;
-    public static final int playArea_X_offset = 16 - MAP_WIDTH;
-    public static final int playArea_Y_offset = 16 - MAP_HEIGHT;
+    public static final int playArea_X_offset = 16 - 1 - MAP_WIDTH;
+    public static final int playArea_Y_offset = 16 - 1 - MAP_HEIGHT;
     
     static String itemInstanceTemplate = "ITM #itemId# #x#,#y#\n";
     
@@ -36,7 +36,7 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
     
     static String preExtLineTemplate = "EXT #downstairX#,#downstairY# #preRoomId# #toPreX#,#toPreY#\n";
     static String nextExtLineTemplate = "EXT #upstairX#,#upstairY# #nextRoomId# #toNextX#,#toNextY#\n";
-    static String endLineTemplate = "EXT dlg_end";
+    static String endLineTemplate = "END dlg_end #endX#,#endY#\n";
     
     static String exitDlgTemplate= ""
             + "DLG dlg_end\n"
@@ -46,19 +46,19 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
     
     
     static final String cellSplit = ",";
-    static String wallCode = "block";
+    static String wallCode = "tile_block";
 
     static List<String> defaultTopBoardCodes = Arrays.asList(
-            "icon_floor,0,0,0,0,0,0,0,icon_Hp,#hp#,#hp#,#hp#,#hp#,#hp#,#hp#,0",
-            "icon_level,0,0,0,0,0,0,0,icon_Atk,#atk#,#atk#,#atk#,0,0,0,0",
-            "icon_money,0,0,0,0,0,0,0,icon_Def,0,0,0,0,0,0,0",
-            "0,0,0,block,block,block,block,block,block,block,block,block,block,block,block,block"
+            "UI_floor,0,0,0,0,0,0,0,UI_Hp,#PLAYER_HP#,#PLAYER_HP#,#PLAYER_HP#,#PLAYER_HP#,#PLAYER_HP#,#PLAYER_HP#,0",
+            "UI_level,0,0,0,0,0,0,0,UI_Atk,#PLAYER_ATK#,#PLAYER_ATK#,#PLAYER_ATK#,0,0,0,0",
+            "UI_money,0,0,0,0,0,0,0,UI_Def,#PLAYER_DEF#,#PLAYER_DEF#,#PLAYER_DEF#,0,0,0,0",
+            "0,0,0,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block"
     );
     
     static List<String> defaultLeftBoardCodes = Arrays.asList(
-            "icon_key_a,0,0",
-            "icon_key_b,0,0",
-            "icon_key_c,0,0",
+            "item_yellowKey,#PLAYER_YELLOW_KEY#,#PLAYER_YELLOW_KEY#",
+            "item_bluewKey,#PLAYER_BLUE_KEY#,#PLAYER_BLUE_KEY#",
+            "item_redKey,#PLAYER_RED_KEY#,#PLAYER_RED_KEY#",
             "0,0,0",
             "0,0,0",
             "0,0,0",
@@ -72,16 +72,19 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
     
     static Map<TowerTile, String> tileCodeMap = new HashMap<>();
     
-    static String defaultBottomBoardCode = "0,0,0,block,block,block,block,block,block,block,block,block,block,block,block,block";
+    static String defaultBottomBoardCode = "0,0,0,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block";
     
     static {
         tileCodeMap.put(TowerTile.EMPTY, "0");
         tileCodeMap.put(TowerTile.WALL, wallCode);
-        tileCodeMap.put(TowerTile.WALL_INNER, "til_blockInner");
-        tileCodeMap.put(TowerTile.DOWNSTAIR, "til_downstair");
-        tileCodeMap.put(TowerTile.UPSTAIR, "til_upstair");
+        tileCodeMap.put(TowerTile.WALL_INNER, "tile_blockInner");
+        tileCodeMap.put(TowerTile.DOWNSTAIR, "tile_downstair");
+        tileCodeMap.put(TowerTile.UPSTAIR, "tile_upstair");
         tileCodeMap.put(TowerTile.DOWNSTAIR_READY, "0");
         tileCodeMap.put(TowerTile.UPSTAIR_READY, "0");
+        tileCodeMap.put(TowerTile.NPC, "0");
+        
+        
     }
     @Getter
     private String bitsyBaseId;
@@ -156,11 +159,14 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
                             } else if (tile == TowerTile.UPSTAIR_READY) {
                                 this.upstairReadyX = col;
                                 this.upstairReadyY = row;
+                            } else if (tile == TowerTile.NPC) {
+                                this.upstairReadyX = col;
+                                this.upstairReadyY = row;
                             }
                             String code = tileCodeMap.get(tile);
                             if (code == null) {
-                                code = "TILE_CODE_NOT_FOUND";
-                                log.warn("tile = {} not found code", tile);
+                                code = "ERROR";
+                                log.warn("tile = {} not found code, col = {}, row = {}", tile, col, row);
                             }
                             return code;
                         })
@@ -220,7 +226,11 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
                     .replace("#toNextY#", String.valueOf(toNextY + playArea_Y_offset))
                     ;
         } else {
-            optionalNextExtLine = endLineTemplate;
+            optionalNextExtLine = endLineTemplate
+                    .replace("#endX#", String.valueOf(upstairX + playArea_X_offset))
+                    .replace("#endY#", String.valueOf(upstairY + playArea_Y_offset))
+                    
+                    ;
         }
         
         gameDataBuilder.getRoomPartBuilder()
@@ -235,35 +245,37 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
                 .append("\n");
     }
     
-    private List<String> getTopBoardCodes(GameDataBuilder gameDataBuilder) {
-        var hpVarIds = gameDataBuilder.getUiModelMap().get(PlayerMemberType.PLAYER_HP).getVarIdList();
-        var atkVarIds = gameDataBuilder.getUiModelMap().get(PlayerMemberType.PLAYER_ATK).getVarIdList();
-        
-        List<String> result = defaultTopBoardCodes.stream()
-                .map(line -> {
-                    for (int i = hpVarIds.size() - 1; i >= 0; i--) {
-                        line = line.replaceFirst("#hp#", hpVarIds.get(i));
-                    }
-                    for (int i = atkVarIds.size() - 1; i >= 0; i--) {
-                        line = line.replaceFirst("#atk#", atkVarIds.get(i));
-                    }
-                    return line;
-                })
-                .collect(Collectors.toList());
-                ;
+    private List<String> getTopBoardCodes(GameDataBuilder gameDataBuilder, List<String> templateLines) {
+        List<String> result = new ArrayList<>(templateLines);
+        for (var type : PlayerMemberType.values()) {
+            var uiModel = gameDataBuilder.getUiModelMap().get(type);
+            if (uiModel != null) {
+                var uiTileIds = uiModel.getUiTileIdList();
+                result = result.stream()
+                        .map(line -> {
+                            for (int i = uiTileIds.size() - 1; i >= 0; i--) {
+                                line = line.replaceFirst("#" + type.name() + "#", uiTileIds.get(i));
+                            }
+                            return line;
+                        })
+                        .collect(Collectors.toList());
+                        ;
+            }
+        }
         return result;
     }
     
     private String dataToCode(GameDataBuilder gameDataBuilder) {
         StringBuilder builder = new StringBuilder();
         
-        List<String> topBoardCodes = getTopBoardCodes(gameDataBuilder);
-        topBoardCodes.forEach(line -> builder.append(line).append("\n"));
+        List<String> modifiedTopBoardCodes = getTopBoardCodes(gameDataBuilder, defaultTopBoardCodes);
+        List<String> modifiedLeftBoardCodes = getTopBoardCodes(gameDataBuilder, defaultLeftBoardCodes);
+        modifiedTopBoardCodes.forEach(line -> builder.append(line).append("\n"));
         
         IntStream
                 .range(0, MAP_HEIGHT)
                 .forEach(index -> {
-                    builder.append(defaultLeftBoardCodes.get(index));
+                    builder.append(modifiedLeftBoardCodes.get(index));
                     builder.append(",").append(wallCode).append(",");
                     builder.append(playAreaCodes.get(index));
                     builder.append(",").append(wallCode).append("\n");

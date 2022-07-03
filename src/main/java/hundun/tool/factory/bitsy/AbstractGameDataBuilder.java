@@ -59,7 +59,7 @@ public abstract class AbstractGameDataBuilder {
                 .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_itemPart", itemPartBuilder.toString())
                 .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_spritePart", spritePartBuilder.toString())
                 .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_dialogPart", dialogPartBuilder.toString())
-                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_varPart", buildVarDefinePartCode())
+                //.replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_varPart", buildVarDefinePartCode())
                 ;
     }
     
@@ -78,7 +78,10 @@ public abstract class AbstractGameDataBuilder {
         gameDataTemplate = handleInlineReplace(gameDataTemplate, globalInlineMap);
         return gameDataTemplate;
     }
-    
+    /**
+     * @Deprecated useless
+     */
+    @Deprecated
     protected String buildVarDefinePartCode() {
         StringBuilder varDefinePartBuilder = new StringBuilder();
         varDefinePartBuilder.append(IBitsyCodeProvider.providerComment(this.getClass())).append("# --------------------\n\n");

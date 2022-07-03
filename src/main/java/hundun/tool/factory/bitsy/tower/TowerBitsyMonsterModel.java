@@ -53,7 +53,7 @@ public class TowerBitsyMonsterModel implements IBitsyCodeProvider<GameDataBuilde
     
     public TowerBitsyMonsterModel(String bitsyBaseId) {
         this.bitsyBaseId = bitsyBaseId;
-        this.prototypeDlgId = "fun_" + bitsyBaseId + "_intoBattle";
+        this.prototypeDlgId = "dlg_" + bitsyBaseId + "_prototype";
     }
     
     
@@ -118,7 +118,7 @@ public class TowerBitsyMonsterModel implements IBitsyCodeProvider<GameDataBuilde
                 .replace("#x#", String.valueOf(monsterInstanceInfo.getX() + TowerBitsyMapModel.playArea_X_offset))
                 .replace("#y#", String.valueOf(monsterInstanceInfo.getY() + TowerBitsyMapModel.playArea_Y_offset))
                 ;
-        builder.append(code).append("\n");
+        builder.append(providerComment()).append(code).append("\n");
     }
     
     private void appendInstanceDialogPart(StringBuilder builder, MonsterInstanceInfo monsterInstanceInfo, String sprId, String prototypeDlgId, String instanceDlgId) {
@@ -128,7 +128,7 @@ public class TowerBitsyMonsterModel implements IBitsyCodeProvider<GameDataBuilde
                 .replace("#instanceFloorId#", monsterInstanceInfo.getRoomId())
                 .replace("#prototypeDlgId#", prototypeDlgId)
                 ;
-        builder.append(code).append("\n");
+        builder.append(providerComment()).append(code).append("\n");
     }
     
     private void appendPrototypeDialogPart(StringBuilder builder) {
@@ -140,7 +140,7 @@ public class TowerBitsyMonsterModel implements IBitsyCodeProvider<GameDataBuilde
                 .replace("#reward#", String.valueOf(reward))
                 .replace("#name#", name)
                 ;
-        builder.append(providerComment()).append(code).append("\n");
+        builder.append(providerComment()).append(providerComment()).append(code).append("\n");
     }
     
     @Override
@@ -149,7 +149,7 @@ public class TowerBitsyMonsterModel implements IBitsyCodeProvider<GameDataBuilde
         for (var instanceInfo : monsterInstanceInfos) {
             var instanceBaseId = bitsyBaseId + "_" + instanceInfo.getRoomBaseId() + "_" + instanceInfo.getX() + "_" + instanceInfo.getY();
             var sprId = "spr_" + instanceBaseId;
-            var instanceDlgId = "dlg_" + instanceBaseId + "_intoBattle";
+            var instanceDlgId = "dlg_" + instanceBaseId + "_instance";
             appendInstanceSpritePart(gameDataBuilder.getSpritePartBuilder(), instanceInfo, sprId, instanceDlgId);
             appendInstanceDialogPart(gameDataBuilder.getDialogPartBuilder(), instanceInfo, sprId, prototypeDlgId, instanceDlgId);
         }

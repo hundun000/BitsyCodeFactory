@@ -12,6 +12,6 @@ public interface IBitsyCodeProvider<T extends AbstractGameDataBuilder> {
         return providerComment(getClass());
     }
     public static String providerComment(Class<?> clazz) {
-        return "# from " + clazz.getName() + "\n";
+        return "# generated from " + clazz.getSimpleName() + "\n";
     }
 }

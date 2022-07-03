@@ -16,7 +16,8 @@ SPR A
 10111101
 00100100
 00110110
-POS room_floor1 5,9
+POS $A_roomId $A_x,$A_y
+$A_item
 
 SPR spr_starterFaery
 00011000
@@ -27,7 +28,7 @@ SPR spr_starterFaery
 10111101
 00100100
 01101100
-POS room_floor1 5,10
+POS $starterFaery_roomId $starterFaery_x,$starterFaery_y
 DLG dlg_starterFaery
 
 SPR spr_tradeFaery

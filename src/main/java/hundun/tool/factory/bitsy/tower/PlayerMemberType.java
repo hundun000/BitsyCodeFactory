@@ -7,5 +7,8 @@ public enum PlayerMemberType {
     PLAYER_HP,
     PLAYER_ATK,
     PLAYER_DEF,
+    PLAYER_YELLOW_KEY,
+    PLAYER_BLUE_KEY,
+    PLAYER_RED_KEY,
     ;
 }

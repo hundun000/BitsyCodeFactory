@@ -39,7 +39,9 @@ public class TowerUiModel implements IBitsyCodeProvider<GameDataBuilder>{
         //this.varIdStart = varIdStart;
         
         for (int i = 0; i < bit; i++) {
-            varIdList.add(varIdStart + i);
+            if (varIdStart != null) {
+                varIdList.add(varIdStart + i);
+            }
             uiTileIdList.add(uiTileIdStart + i);
         }
     }

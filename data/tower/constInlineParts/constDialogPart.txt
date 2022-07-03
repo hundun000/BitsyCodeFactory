@@ -4,7 +4,7 @@ DLG dlg_healBottle
 {member_playerHp = member_playerHp + $HEAL_BOTTLE_AMOUT}
 Heal: {printTile "icon_Hp"} {print let_enhance_before} -> {print member_playerHp}
 """
-NAME healBottle
+NAME dlg_healBottle
 
 DLG dlg_bigHealBottle
 """
@@ -20,7 +20,7 @@ DLG dlg_AtkGem
 {member_playerAtk = member_playerAtk + $ATK_GEM_AMOUNT}
 Enhance: {printTile "icon_Atk"} {print let_enhance_before} -> {print member_playerAtk}
 """
-NAME AtkGem
+NAME dlg_AtkGem
 
 DLG dlg_DefGem
 """
@@ -33,7 +33,7 @@ NAME dlg_DefGem
 DLG dlg_starterFaery
 """
 Hi, see you later.
-{eraseAllNow "SPR, spr_starterFaery, room_floor1"}(jump "fun_updateUI_all")
+{eraseAllNow "SPR, spr_starterFaery, room_floor0"}(jump "fun_updateUI_all")
 """
 NAME dlg_starterFaery
 
@@ -88,8 +88,18 @@ NAME dlg_end
 
 DLG fun_updateUI_all
 """
+{let_drawingNumber = member_playerHp}
 (updateNumberImagesNow "TIL, UI_playerHp_, source_char_, source_char_empty, 6, member_playerHp")
+{let_drawingNumber = member_playerAtk}
 (updateNumberImagesNow "TIL, UI_playerAtk_, source_char_, source_char_empty, 3, member_playerAtk")
+{let_drawingNumber = member_playerDef}
+(updateNumberImagesNow "TIL, UI_playerDef_, source_char_, source_char_empty, 3, member_playerDef")
+{let_drawingNumber = {item "item_yellowKey"}}
+(updateNumberImagesNow "TIL, UI_playerYellowKey_, source_char_, source_char_empty, 2, let_drawingNumber")
+{let_drawingNumber = {item "item_blueKey"}}
+(updateNumberImagesNow "TIL, UI_playerBlueKey_, source_char_, source_char_empty, 2, let_drawingNumber")
+{let_drawingNumber = {item "item_redKey"}}
+(updateNumberImagesNow "TIL, UI_playerRedKey_, source_char_, source_char_empty, 2, let_drawingNumber")
 """
 NAME fun_updateUI_all
 
@@ -141,3 +151,15 @@ DLG fun_afterBattle
 }
 """
 NAME fun_afterBattle
+
+DLG dlg_yellowDoor_prototype
+"""
+{
+  - {item "item_yellowKey"} > 0 ?
+    {item "item_yellowKey" {{item "item_yellowKey"} - 1}}
+    You open it.(eraseAllByPointerNow "SPR, var_pointer_eraseTargetId, var_pointer_eraseSpriteRoomId")(jump "fun_updateUI_all")
+  - else
+    {printTile "icon_yellowDoor"} need {printItem "item_yellowKey"}, You can't open it.
+}
+"""
+NAME dlg_yellowDoor_prototype
