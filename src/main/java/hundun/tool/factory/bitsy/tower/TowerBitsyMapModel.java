@@ -122,7 +122,8 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
     public TowerBitsyMapModel(String bitsyBaseId, String nextRoomBitsyBaseId) {
         this.bitsyBaseId = bitsyBaseId;
         this.roomId = "room_" + bitsyBaseId;
-        this.nextRoomId = nextRoomBitsyBaseId != null ? "room_" + nextRoomBitsyBaseId : null;
+        // lazyInitNext will reassign
+        this.nextRoomId = null;
     }
     
     public void lazyInitPre(TowerBitsyMapModel preRoom) {
@@ -135,6 +136,7 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
     public void lazyInitNext(TowerBitsyMapModel nextRoom) {
         this.toNextX = nextRoom.getDownstairReadyX();
         this.toNextY = nextRoom.getDownstairReadyY();
+        this.nextRoomId = nextRoom.getRoomId();
         //log.info("{} lazyInit toNextX, toNextY", this.getBitsyBaseId());
     }
     
@@ -288,7 +290,7 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
     public void appendAsBitsyCode(GameDataBuilder gameDataBuilder) {
         var itemInstanceInfos = gameDataBuilder.getItemInstancesMap().values().stream()
                 .flatMap(list -> list.stream())
-                .filter(info -> info.getRoomBaseId().equals(this.roomId))
+                .filter(info -> info.getRoomBaseId().equals(this.bitsyBaseId))
                 .collect(Collectors.toList());
         appendMapPart(gameDataBuilder, itemInstanceInfos);
     }
