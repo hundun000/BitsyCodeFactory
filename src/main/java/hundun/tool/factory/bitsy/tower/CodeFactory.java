@@ -30,8 +30,14 @@ public class CodeFactory {
         initFromYml(gameDataBuilder);
 //        initInstance(gameDataBuilder);
 //        initMap(gameDataBuilder);
-        System.out.println(gameDataBuilder.build());
-        //log.info("done");
+        writeToFile(gameDataBuilder);
+        log.info("done");
+    }
+    
+    private static void writeToFile(GameDataBuilder gameDataBuilder) throws IOException  {
+        String text = gameDataBuilder.build();
+        Path filePath = Path.of("data/tower/output/gamedata.bitsy");
+        Files.writeString(filePath, text);
     }
     
     

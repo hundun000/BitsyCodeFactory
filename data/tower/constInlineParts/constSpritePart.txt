@@ -16,8 +16,8 @@ SPR A
 10111101
 00100100
 00110110
-POS $A_roomId $A_x,$A_y
-$A_item
+POS ▷A_roomId◁ ▷A_x◁,▷A_y◁
+▷A_starterItemText◁
 
 SPR spr_starterFaery
 00011000
@@ -28,7 +28,7 @@ SPR spr_starterFaery
 10111101
 00100100
 01101100
-POS $starterFaery_roomId $starterFaery_x,$starterFaery_y
+POS ▷starterFaery_roomId◁ ▷starterFaery_x◁,▷starterFaery_y◁
 DLG dlg_starterFaery
 
 SPR spr_tradeFaery
@@ -40,5 +40,41 @@ SPR spr_tradeFaery
 10111101
 00100100
 00110110
-POS room_floor1 5,11
-DLG spr_tradeFaery
+POS ▷tradeFaery_roomId◁ ▷tradeFaery_x◁,▷tradeFaery_y◁
+DLG dlg_tradeFaery
+
+SPR spr_the3FShopL
+00000000
+00001111
+00011111
+00111111
+01111111
+00100000
+00100000
+00111111
+POS ▷the3FShopL_roomId◁ ▷the3FShopL_x◁,▷the3FShopL_y◁
+DLG spr_the3FShop
+
+SPR spr_the3FShopM
+00000000
+11111111
+11111111
+11111111
+11111111
+00100100
+00100100
+11111111
+POS ▷the3FShopM_roomId◁ ▷the3FShopM_x◁,▷the3FShopM_y◁
+DLG spr_the3FShop
+
+SPR spr_the3FShopR
+00000000
+11110000
+11111000
+11111100
+11111110
+00000100
+00000100
+11111100
+POS ▷the3FShopR_roomId◁ ▷the3FShopR_x◁,▷the3FShopR_y◁
+DLG spr_the3FShop

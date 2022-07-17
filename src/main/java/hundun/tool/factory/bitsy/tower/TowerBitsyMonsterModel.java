@@ -16,34 +16,34 @@ import lombok.Setter;
 public class TowerBitsyMonsterModel implements IBitsyCodeProvider<GameDataBuilder>{
     
     static String instanceSpriteTemplate = ""
-            + "SPR #sprId#\n"
-            + "#frameCode#"
-            + "NAME #sprId#\n"
-            + "DLG #instanceDlgId#\n"
-            + "POS #instanceFloorId# #x#,#y#\n"
+            + "SPR ▷sprId◁\n"
+            + "▷frameCode◁"
+            + "NAME ▷sprId◁\n"
+            + "DLG ▷instanceDlgId◁\n"
+            + "POS ▷instanceFloorId◁ ▷x◁,▷y◁\n"
             ;
-
+     
     static String instanceDialogCodeTemplate = ""
-            + "DLG #instanceDlgId#\n"
+            + "DLG ▷instanceDlgId◁\n"
             + "\"\"\"\n"
-            + "{var_pointer_eraseTargetId = \"#sprId#\"}\n"
-            + "{var_pointer_eraseSpriteRoomId = \"#instanceFloorId#\"}\n"
-            + "(jump \"#prototypeDlgId#\")\n"
+            + "{var_pointer_eraseTargetId = \"▷sprId◁\"}\n"
+            + "{var_pointer_eraseSpriteRoomId = \"▷instanceFloorId◁\"}\n"
+            + "(jump \"▷prototypeDlgId◁\")\n"
             + "\"\"\"\n"
-            + "NAME #instanceDlgId#\n"
+            + "NAME ▷instanceDlgId◁\n"
             ;
 
     static String prototypeDialogTemplate = ""
-            + "DLG #prototypeDlgId#\n"
+            + "DLG ▷prototypeDlgId◁\n"
             + "\"\"\"\n"
-            + "{arg_calculateBattle_ememyATK = #atk#}\n"
-            + "{arg_calculateBattle_ememyDEF = #def#}\n"
-            + "{arg_calculateBattle_ememyHP = #hp#}\n"
-            + "{arg_calculateBattle_ememyReward = #reward#}\n"
-            + "{arg_calculateBattle_ememyName = \"#name#\"}\n"
+            + "{arg_calculateBattle_ememyATK = ▷atk◁}\n"
+            + "{arg_calculateBattle_ememyDEF = ▷def◁}\n"
+            + "{arg_calculateBattle_ememyHP = ▷hp◁}\n"
+            + "{arg_calculateBattle_ememyReward = ▷reward◁}\n"
+            + "{arg_calculateBattle_ememyName = \"▷name◁\"}\n"
             + "(jump \"fun_calculateBattle\")\n"
             + "\"\"\"\n"
-            + "NAME #prototypeDlgId#\n"
+            + "NAME ▷prototypeDlgId◁\n"
             ;
     /**
      * e.g. smallSlime
@@ -111,36 +111,36 @@ public class TowerBitsyMonsterModel implements IBitsyCodeProvider<GameDataBuilde
     
     private void appendInstanceSpritePart(StringBuilder builder, MonsterInstanceInfo monsterInstanceInfo, String sprId, String instanceDlgId) {
         var code = instanceSpriteTemplate
-                .replace("#sprId#", sprId)
-                .replace("#frameCode#", frameCode)
-                .replace("#instanceDlgId#", instanceDlgId)
-                .replace("#instanceFloorId#", monsterInstanceInfo.getRoomId())
-                .replace("#x#", String.valueOf(monsterInstanceInfo.getX() + TowerBitsyMapModel.playArea_X_offset))
-                .replace("#y#", String.valueOf(monsterInstanceInfo.getY() + TowerBitsyMapModel.playArea_Y_offset))
+                .replace("▷sprId◁", sprId)
+                .replace("▷frameCode◁", frameCode)
+                .replace("▷instanceDlgId◁", instanceDlgId)
+                .replace("▷instanceFloorId◁", monsterInstanceInfo.getRoomId())
+                .replace("▷x◁", String.valueOf(monsterInstanceInfo.getX() + TowerBitsyMapModel.playArea_X_offset))
+                .replace("▷y◁", String.valueOf(monsterInstanceInfo.getY() + TowerBitsyMapModel.playArea_Y_offset))
                 ;
         builder.append(providerComment()).append(code).append("\n");
     }
     
     private void appendInstanceDialogPart(StringBuilder builder, MonsterInstanceInfo monsterInstanceInfo, String sprId, String prototypeDlgId, String instanceDlgId) {
         var code = instanceDialogCodeTemplate
-                .replace("#instanceDlgId#", instanceDlgId)
-                .replace("#sprId#", sprId)
-                .replace("#instanceFloorId#", monsterInstanceInfo.getRoomId())
-                .replace("#prototypeDlgId#", prototypeDlgId)
+                .replace("▷instanceDlgId◁", instanceDlgId)
+                .replace("▷sprId◁", sprId)
+                .replace("▷instanceFloorId◁", monsterInstanceInfo.getRoomId())
+                .replace("▷prototypeDlgId◁", prototypeDlgId)
                 ;
         builder.append(providerComment()).append(code).append("\n");
     }
     
     private void appendPrototypeDialogPart(StringBuilder builder) {
         var code = prototypeDialogTemplate
-                .replace("#prototypeDlgId#", prototypeDlgId)
-                .replace("#atk#", String.valueOf(atk))
-                .replace("#def#", String.valueOf(def))
-                .replace("#hp#", String.valueOf(hp))
-                .replace("#reward#", String.valueOf(reward))
-                .replace("#name#", name)
+                .replace("▷prototypeDlgId◁", prototypeDlgId)
+                .replace("▷atk◁", String.valueOf(atk))
+                .replace("▷def◁", String.valueOf(def))
+                .replace("▷hp◁", String.valueOf(hp))
+                .replace("▷reward◁", String.valueOf(reward))
+                .replace("▷name◁", name)
                 ;
-        builder.append(providerComment()).append(providerComment()).append(code).append("\n");
+        builder.append(providerComment()).append(code).append("\n");
     }
     
     @Override

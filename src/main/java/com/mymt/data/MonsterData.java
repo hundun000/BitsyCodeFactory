@@ -54,6 +54,7 @@ public class MonsterData {
         monsterMap.put(68, new MonsterBean(28, 1250, 500, 400, 55, 55, "冥卫兵"));
         monsterMap.put(69, new MonsterBean(29, 1500, 560, 460, 60, 60, "高级卫兵"));
         monsterMap.put(70, new MonsterBean(30, 3100, 1150, 1050, 92, 80, "影子战士"));
+        
         monsterMap.put(188, new MonsterBean(31, 99999, 5000, 4000, 0, 0, "血影"));
         monsterMap.put(198, new MonsterBean(32, 99999, 9999, 5000, 0, 0, "魔龙"));
     }

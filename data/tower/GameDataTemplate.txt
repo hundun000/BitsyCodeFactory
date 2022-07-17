@@ -10,20 +10,20 @@ NAME blueprint
 128,159,255
 255,255,255
 
-$dynamic_roomPart
+▷dynamic_roomPart◁
 
-$dynamic_tilePart
+▷dynamic_tilePart◁
 
-$constTilePart.txt
+▷constTilePart.txt◁
 
-$dynamic_itemPart
+▷dynamic_itemPart◁
 
-$constSpritePart.txt
+▷constSpritePart.txt◁
 
-$dynamic_spritePart
+▷dynamic_spritePart◁
 
-$constDialogPart.txt
+▷constDialogPart.txt◁
 
-$dynamic_dialogPart
+▷dynamic_dialogPart◁
 
-$constVarPart.txt
+▷constVarPart.txt◁

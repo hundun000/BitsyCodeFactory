@@ -1,11 +1,23 @@
 VAR member_playerHp
-$PLAYER_START_HP
+▷PLAYER_START_HP◁
 
 VAR member_playerAtk
-$PLAYER_START_ATK
+▷PLAYER_START_ATK◁
 
 VAR member_playerDef
-$PLAYER_START_DEF
+▷PLAYER_START_DEF◁
+
+VAR const_the3FShopPrice
+25
+
+VAR const_the3FShopHpAmount
+800
+
+VAR const_the3FShopAtkAmount
+4
+
+VAR const_the3FShopDefAmount
+4
 
 VAR member_playerMoney
 0

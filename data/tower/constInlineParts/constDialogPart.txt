@@ -1,7 +1,7 @@
 DLG dlg_healBottle
 """
 {let_enhance_before = member_playerHp}
-{member_playerHp = member_playerHp + $HEAL_BOTTLE_AMOUT}
+{member_playerHp = member_playerHp + ▷HEAL_BOTTLE_AMOUNT◁
 Heal: {printTile "icon_Hp"} {print let_enhance_before} -> {print member_playerHp}
 """
 NAME dlg_healBottle
@@ -9,7 +9,7 @@ NAME dlg_healBottle
 DLG dlg_bigHealBottle
 """
 {let_enhance_before = member_playerHp}
-{member_playerHp = member_playerHp + $BIG_HEAL_BOTTLE_AMOUT}
+{member_playerHp = member_playerHp + ▷BIG_HEAL_BOTTLE_AMOUNT◁
 Heal: {printTile "icon_Hp"} {print let_enhance_before} -> {print member_playerHp}
 """
 NAME dlg_bigHealBottle
@@ -17,7 +17,7 @@ NAME dlg_bigHealBottle
 DLG dlg_AtkGem
 """
 {let_enhance_before = member_playerAtk}
-{member_playerAtk = member_playerAtk + $ATK_GEM_AMOUNT}
+{member_playerAtk = member_playerAtk + ▷ATK_GEM_AMOUNT◁
 Enhance: {printTile "icon_Atk"} {print let_enhance_before} -> {print member_playerAtk}
 """
 NAME dlg_AtkGem
@@ -25,7 +25,7 @@ NAME dlg_AtkGem
 DLG dlg_DefGem
 """
 {let_enhance_before = member_playerDef}
-{member_playerDef = member_playerDef + $DEF_GEM_AMOUNT}
+{member_playerDef = member_playerDef + ▷DEF_GEM_AMOUNT◁
 Enhance: {printTile "icon_Def"} {print let_enhance_before} -> {print member_playerDef}
 """
 NAME dlg_DefGem
@@ -33,11 +33,11 @@ NAME dlg_DefGem
 DLG dlg_starterFaery
 """
 Hi, see you later.
-{eraseAllNow "SPR, spr_starterFaery, room_floor0"}(jump "fun_updateUI_all")
+{eraseAllNow "SPR, spr_starterFaery, ▷starterFaery_roomId◁"}{drawNow "SPR, spr_tradeFaery, ▷tradeFaery_x◁, ▷tradeFaery_y◁, ▷tradeFaery_roomId◁"}(jump "fun_updateUI_all")
 """
 NAME dlg_starterFaery
 
-DLG dlg_tradeFaeryStart
+DLG dlg_tradeFaery
 """
 I'm finding [money_icon]x1, can you help me? Give it to me and I will improve your power.
 {
@@ -47,37 +47,101 @@ I'm finding [money_icon]x1, can you help me? Give it to me and I will improve yo
     {let_trade_can_afford = 0}
 }{
   - let_trade_can_afford == 1 ?
-    Do you want to pay [money_icon]x1 for [ATK_icon]x100 & [DEF_icon]x100?(jump "dlg_tradeFaeryAsk")
+    Do you want to pay for {printTile "icon_Atk"}x100 & {printTile "icon_Def"}x100?(jump "dlg_tradeFaery_ask")
   - else
-    You can't afford [money_icon]x1 for [ATK_icon]x100 & [DEF_icon]x100.
+    You can't afford it.
 }
 """
-NAME dlg_tradeFaeryStart
+NAME dlg_tradeFaery
 
-DLG dlg_tradeFaeryAsk
+DLG dlg_tradeFaery_ask
 """
 {choice
   - Yes
     {let_trade_confirmed = 1}
   - No
     {let_trade_confirmed = 0}
-}(jump "dlg_tradeFaeryCheckComfirmed")
+}(jump "dlg_tradeFaery_checkComfirmed")
 """
-NAME dlg_tradeFaeryAsk
+NAME dlg_tradeFaery_ask
         
-DLG dlg_tradeFaeryCheckComfirmed
+DLG dlg_tradeFaery_checkComfirmed
 """
 {
   - let_trade_confirmed == 1 ?
     {member_playerMoney = member_playerMoney - 1}
     {member_playerAtk = member_playerAtk + 100}
     {member_playerDef = member_playerDef + 100}
-    Trade done.{eraseAllNow "SPR, spr_tradeFaery, room_floor1"}
+    Trade done.{eraseAllNow "SPR, spr_tradeFaery, ▷tradeFaery_roomId◁"}(jump "fun_updateUI_all")
   - else?
     You choose not to trade.
 }
 """
-NAME dlg_tradeFaeryCheckComfirmed  
+NAME dlg_tradeFaery_checkComfirmed  
+
+
+DLG dlg_the3FShop
+"""
+{arg_currentShopPrice = const_the3FShopPrice}
+{arg_currentShopHpAmount = const_the3FShopHpAmount}
+{arg_currentShopAtkAmount = const_the3FShopAtkAmount}
+{arg_currentShopDefAmount = const_the3FShopDefAmount}
+(jump "dlg_currentShop")
+"""
+NAME dlg_the3FShop
+
+DLG dlg_currentShop
+"""
+The price is [money_icon]x{print arg_currentShopPrice}.
+{
+  - member_playerMoney >= arg_currentShopPrice ?
+    {let_trade_can_afford = 1}
+  - else   
+    {let_trade_can_afford = 0}
+}{
+  - let_trade_can_afford == 1 ?
+    Do you want to pay?(jump "dlg_currentShop_ask")
+  - else
+    You can't afford it.
+}
+"""
+NAME dlg_currentShop
+
+DLG dlg_currentShop_ask
+"""
+{choice
+  - {printTile "icon_Hp"}x{print arg_currentShopHpAmount}
+    {let_trade_confirmed = 1}
+  - {printTile "icon_Atk"}x{print arg_currentShopAtkAmount}
+    {let_trade_confirmed = 2}
+  - {printTile "icon_Def"}x{print arg_currentShopDefAmount}
+    {let_trade_confirmed = 3}
+  - No
+    {let_trade_confirmed = 0}
+}(jump "dlg_currentShop_checkComfirmed")
+"""
+NAME dlg_currentShop_ask
+        
+DLG dlg_currentShop_checkComfirmed
+"""
+{
+  - let_trade_confirmed == 1 ?
+    {member_playerMoney = member_playerMoney - arg_currentShopPrice}
+    {member_playerHp = member_playerHp + arg_currentShopHpAmount}
+    Trade hp done.(jump "fun_updateUI_all")
+  - let_trade_confirmed == 2 ?
+    {member_playerMoney = member_playerMoney - arg_currentShopPrice}
+    {member_playerAtk = member_playerAtk + arg_currentShopAtkAmount}
+    Trade atk done.(jump "fun_updateUI_all")
+  - let_trade_confirmed == 3 ?
+    {member_playerMoney = member_playerMoney - arg_currentShopPrice}
+    {member_playerDef = member_playerDef+ arg_currentShopDefAmount}
+    Trade def done.(jump "fun_updateUI_all")
+  - else?
+    You choose not to trade.
+}
+"""
+NAME dlg_currentShop_checkComfirmed  
 
 
 
@@ -151,15 +215,3 @@ DLG fun_afterBattle
 }
 """
 NAME fun_afterBattle
-
-DLG dlg_yellowDoor_prototype
-"""
-{
-  - {item "item_yellowKey"} > 0 ?
-    {item "item_yellowKey" {{item "item_yellowKey"} - 1}}
-    You open it.(eraseAllByPointerNow "SPR, var_pointer_eraseTargetId, var_pointer_eraseSpriteRoomId")(jump "fun_updateUI_all")
-  - else
-    {printTile "icon_yellowDoor"} need {printItem "item_yellowKey"}, You can't open it.
-}
-"""
-NAME dlg_yellowDoor_prototype

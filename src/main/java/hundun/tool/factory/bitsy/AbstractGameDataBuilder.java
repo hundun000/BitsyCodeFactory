@@ -18,7 +18,8 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public abstract class AbstractGameDataBuilder {
-    public static final String TEMPLATE_REPLACE_START_PLACEHOLD = "$";
+    public static final String TEMPLATE_REPLACE_START_PLACEHOLD = "▷";
+    public static final String TEMPLATE_REPLACE_END_PLACEHOLD = "◁";
     
     @Setter
     protected String gameDataTemplate;
@@ -54,19 +55,23 @@ public abstract class AbstractGameDataBuilder {
         modifiedGameDataTemplate = handleGlobalAndTemplatePartInlineReplace(modifiedGameDataTemplate);
         
         return modifiedGameDataTemplate
-                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_tilePart", tilePartBuilder.toString())
-                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_roomPart", roomPartBuilder.toString())
-                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_itemPart", itemPartBuilder.toString())
-                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_spritePart", spritePartBuilder.toString())
-                .replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_dialogPart", dialogPartBuilder.toString())
+                .replace(toKey("dynamic_tilePart"), tilePartBuilder.toString())
+                .replace(toKey("dynamic_roomPart"), roomPartBuilder.toString())
+                .replace(toKey("dynamic_itemPart"), itemPartBuilder.toString())
+                .replace(toKey("dynamic_spritePart"), spritePartBuilder.toString())
+                .replace(toKey("dynamic_dialogPart"), dialogPartBuilder.toString())
                 //.replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_varPart", buildVarDefinePartCode())
                 ;
+    }
+    
+    private static String toKey(String id) {
+        return TEMPLATE_REPLACE_START_PLACEHOLD + id + TEMPLATE_REPLACE_END_PLACEHOLD;
     }
     
     public static String handleInlineReplace(String gameDataTemplate, Map<String, String> map) {
         if (map != null) {
             for (var entry : map.entrySet()) {
-                String realKey = GameDataBuilder.TEMPLATE_REPLACE_START_PLACEHOLD + entry.getKey();
+                String realKey = toKey(entry.getKey());
                 gameDataTemplate = gameDataTemplate.replace(realKey, entry.getValue());
             }
         }

@@ -16,35 +16,35 @@ import lombok.Setter;
 public class TowerBitsyDoorModel implements IBitsyCodeProvider<GameDataBuilder>{
     
     static String instanceSpriteTemplate = ""
-            + "SPR #sprId#\n"
-            + "#frameCode#"
-            + "NAME #sprId#\n"
-            + "DLG #instanceDlgId#\n"
-            + "POS #instanceFloorId# #x#,#y#\n"
+            + "SPR ▷sprId◁\n"
+            + "▷frameCode◁"
+            + "NAME ▷sprId◁\n"
+            + "DLG ▷instanceDlgId◁\n"
+            + "POS ▷instanceFloorId◁ ▷x◁,▷y◁\n"
             ;
 
     static String instanceDialogCodeTemplate = ""
-            + "DLG #instanceDlgId#\n"
+            + "DLG ▷instanceDlgId◁\n"
             + "\"\"\"\n"
-            + "{var_pointer_eraseTargetId = \"#sprId#\"}\n"
-            + "{var_pointer_eraseSpriteRoomId = \"#instanceFloorId#\"}\n"
-            + "(jump \"#prototypeDlgId#\")\n"
+            + "{var_pointer_eraseTargetId = \"▷sprId◁\"}\n"
+            + "{var_pointer_eraseSpriteRoomId = \"▷instanceFloorId◁\"}\n"
+            + "(jump \"▷prototypeDlgId◁\")\n"
             + "\"\"\"\n"
-            + "NAME #instanceDlgId#\n"
+            + "NAME ▷instanceDlgId◁\n"
             ;
 
     static String prototypeDialogTemplate = ""
-            + "DLG #prototypeDlgId#\n"
+            + "DLG ▷prototypeDlgId◁\n"
             + "\"\"\"\n"
             + "{\n" + 
-            "  - {item \"#keyItemId#\"} > 0 ?\n" + 
-            "    {item \"#keyItemId#\" {{item \"#keyItemId#\"} - 1}}\n" + 
+            "  - {item \"▷keyItemId◁\"} > 0 ?\n" + 
+            "    {item \"▷keyItemId◁\" {{item \"▷keyItemId◁\"} - 1}}\n" + 
             "    You open it.(eraseAllByPointerNow \"SPR, var_pointer_eraseTargetId, var_pointer_eraseSpriteRoomId\")(jump \"fun_updateUI_all\")\n" + 
             "  - else\n" + 
-            "    The door need {printItem \"#keyItemId#\"}, You can't open it.\n" + 
+            "    The door need {printItem \"▷keyItemId◁\"}, You can't open it.\n" + 
             "}\n"
             + "\"\"\"\n"
-            + "NAME #prototypeDlgId#\n"
+            + "NAME ▷prototypeDlgId◁\n"
             ;
     /**
      * e.g. yellowDoor
@@ -84,30 +84,30 @@ public class TowerBitsyDoorModel implements IBitsyCodeProvider<GameDataBuilder>{
     
     private void appendInstanceSpritePart(StringBuilder builder, DoorInstanceInfo instanceInfo, String sprId, String instanceDlgId) {
         var code = instanceSpriteTemplate
-                .replace("#sprId#", sprId)
-                .replace("#frameCode#", frameCode)
-                .replace("#instanceDlgId#", instanceDlgId)
-                .replace("#instanceFloorId#", instanceInfo.getRoomId())
-                .replace("#x#", String.valueOf(instanceInfo.getX() + TowerBitsyMapModel.playArea_X_offset))
-                .replace("#y#", String.valueOf(instanceInfo.getY() + TowerBitsyMapModel.playArea_Y_offset))
+                .replace("▷sprId◁", sprId)
+                .replace("▷frameCode◁", frameCode)
+                .replace("▷instanceDlgId◁", instanceDlgId)
+                .replace("▷instanceFloorId◁", instanceInfo.getRoomId())
+                .replace("▷x◁", String.valueOf(instanceInfo.getX() + TowerBitsyMapModel.playArea_X_offset))
+                .replace("▷y◁", String.valueOf(instanceInfo.getY() + TowerBitsyMapModel.playArea_Y_offset))
                 ;
         builder.append(providerComment()).append(code).append("\n");
     }
     
     private void appendInstanceDialogPart(StringBuilder builder, DoorInstanceInfo instanceInfo, String sprId, String instanceDlgId) {
         var code = instanceDialogCodeTemplate
-                .replace("#instanceDlgId#", instanceDlgId)
-                .replace("#sprId#", sprId)
-                .replace("#instanceFloorId#", instanceInfo.getRoomId())
-                .replace("#prototypeDlgId#", prototypeDlgId)
+                .replace("▷instanceDlgId◁", instanceDlgId)
+                .replace("▷sprId◁", sprId)
+                .replace("▷instanceFloorId◁", instanceInfo.getRoomId())
+                .replace("▷prototypeDlgId◁", prototypeDlgId)
                 ;
         builder.append(providerComment()).append(code).append("\n");
     }
     
     private void appendPrototypeDialogPart(StringBuilder builder) {
         var code = prototypeDialogTemplate
-                .replace("#prototypeDlgId#", prototypeDlgId)
-                .replace("#keyItemId#", keyItemId)
+                .replace("▷prototypeDlgId◁", prototypeDlgId)
+                .replace("▷keyItemId◁", keyItemId)
                 ;
         builder.append(providerComment()).append(code).append("\n");
     }

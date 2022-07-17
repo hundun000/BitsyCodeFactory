@@ -87,11 +87,11 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
         
     }
     @Getter
-    private String bitsyBaseId;
+    private final String bitsyBaseId;
     @Getter
-    private String roomId;
+    private final String roomId;
     @Getter
-    private String nextRoomId;
+    private final String nextRoomBaseId;
     
     
     // --- lazy 1---
@@ -117,13 +117,13 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
     private Integer toPreY;
     private Integer toNextX;
     private Integer toNextY;
-    
+    private String nextRoomId;
     
     public TowerBitsyMapModel(String bitsyBaseId, String nextRoomBitsyBaseId) {
         this.bitsyBaseId = bitsyBaseId;
         this.roomId = "room_" + bitsyBaseId;
         // lazyInitNext will reassign
-        this.nextRoomId = null;
+        this.nextRoomBaseId = nextRoomBitsyBaseId;
     }
     
     public void lazyInitPre(TowerBitsyMapModel preRoom) {
@@ -134,9 +134,9 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
     }
     
     public void lazyInitNext(TowerBitsyMapModel nextRoom) {
+        this.nextRoomId = nextRoom.getRoomId();
         this.toNextX = nextRoom.getDownstairReadyX();
         this.toNextY = nextRoom.getDownstairReadyY();
-        this.nextRoomId = nextRoom.getRoomId();
         //log.info("{} lazyInit toNextX, toNextY", this.getBitsyBaseId());
     }
     
