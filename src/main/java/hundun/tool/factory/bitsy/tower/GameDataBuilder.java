@@ -48,22 +48,22 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
     @Getter
     private Map<PlayerMemberType, TowerUiModel> uiModelMap = new HashMap<>();
     
-    static Map<Integer, String> npcGameIdToBitsyBaseIdMap = new HashMap<>();
+    static Map<Integer, List<String>> npcGameIdToBitsyBaseIdMap = new HashMap<>();
 //    @Getter
 //    List<NpcSimpleInfo> npcInstances = new ArrayList<>();
     
     private StringBuilder playerStarterItemText;
     
     static {
-        npcGameIdToBitsyBaseIdMap.put(1000, "A");
-        npcGameIdToBitsyBaseIdMap.put(1021, "the3FShopR");
-        npcGameIdToBitsyBaseIdMap.put(1022, "the3FShopM");
-        npcGameIdToBitsyBaseIdMap.put(1023, "the3FShopL");
-        npcGameIdToBitsyBaseIdMap.put(1024, "starterFaery");
-        npcGameIdToBitsyBaseIdMap.put(1121, "the11FShopR");
-        npcGameIdToBitsyBaseIdMap.put(1122, "the11FShopM");
-        npcGameIdToBitsyBaseIdMap.put(1123, "the11FShopL");
-        npcGameIdToBitsyBaseIdMap.put(1124, "tradeFaery");
+        npcGameIdToBitsyBaseIdMap.put(1000, Arrays.asList("A"));
+        npcGameIdToBitsyBaseIdMap.put(1021, Arrays.asList("the3FShopR"));
+        npcGameIdToBitsyBaseIdMap.put(1022, Arrays.asList("the3FShopM"));
+        npcGameIdToBitsyBaseIdMap.put(1023, Arrays.asList("the3FShopL"));
+        npcGameIdToBitsyBaseIdMap.put(1024, Arrays.asList("starterFaery"));
+        npcGameIdToBitsyBaseIdMap.put(1121, Arrays.asList("the11FShopR"));
+        npcGameIdToBitsyBaseIdMap.put(1122, Arrays.asList("the11FShopM"));
+        npcGameIdToBitsyBaseIdMap.put(1123, Arrays.asList("the11FShopL"));
+        npcGameIdToBitsyBaseIdMap.put(1124, Arrays.asList("tradeFaery"));
     }
     
     @Data
@@ -365,17 +365,20 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
     }
     
     private void tryAddNpcOrPlayerInstance(int towerId, TowerBitsyMapModel mapModel, int x, int y, boolean isPlayer) {
-        String bitsyBaseId = npcGameIdToBitsyBaseIdMap.get(towerId);
-        if (bitsyBaseId == null) {
+        List<String> bitsyBaseIds = npcGameIdToBitsyBaseIdMap.get(towerId);
+        if (bitsyBaseIds == null) {
             log.warn("towerId = {} not found npc", towerId);
             return;
         }
-        globalInlineMap.put(bitsyBaseId + "_roomId", mapModel.getRoomId());
-        globalInlineMap.put(bitsyBaseId + "_x", TowerBitsyMapModel.playArea_X_offset + x + "");
-        globalInlineMap.put(bitsyBaseId + "_y", TowerBitsyMapModel.playArea_Y_offset + y + "");
-        if (isPlayer) {
-            globalInlineMap.put(bitsyBaseId + "_starterItemText", playerStarterItemText.toString());
-        }
+        bitsyBaseIds.forEach(bitsyBaseId -> {
+            globalInlineMap.put(bitsyBaseId + "_roomId", mapModel.getRoomId());
+            globalInlineMap.put(bitsyBaseId + "_x", TowerBitsyMapModel.playArea_X_offset + x + "");
+            globalInlineMap.put(bitsyBaseId + "_y", TowerBitsyMapModel.playArea_Y_offset + y + "");
+            if (isPlayer) {
+                globalInlineMap.put(bitsyBaseId + "_starterItemText", playerStarterItemText.toString());
+            }
+        });
+        
         //npcInstances.add(new NpcSimpleInfo(bitsyBaseId, mapModel.getRoomId(), x, y));
     }
     

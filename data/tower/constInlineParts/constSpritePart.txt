@@ -40,7 +40,8 @@ SPR spr_tradeFaery
 10111101
 00100100
 00110110
-POS ▷tradeFaery_roomId◁ ▷tradeFaery_x◁,▷tradeFaery_y◁
+# lazy draw
+# POS ▷tradeFaery_roomId◁ ▷tradeFaery_x◁,▷tradeFaery_y◁
 DLG dlg_tradeFaery
 
 SPR spr_the3FShopL

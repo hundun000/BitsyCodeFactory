@@ -2,6 +2,8 @@ Bitsy Tower
 
 # BITSY VERSION 7.12
 
+# check "▷" and "◁" not in output gamedata
+
 ! ROOM_FORMAT 1
 
 PAL 0
