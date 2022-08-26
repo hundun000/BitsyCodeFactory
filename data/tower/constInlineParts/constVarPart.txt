@@ -7,6 +7,12 @@ VAR member_playerAtk
 VAR member_playerDef
 ▷PLAYER_START_DEF◁
 
+VAR member_playerMoney
+0
+
+VAR member_playerLevel
+0
+
 VAR const_the3FShopPrice
 25
 
@@ -19,5 +25,5 @@ VAR const_the3FShopAtkAmount
 VAR const_the3FShopDefAmount
 4
 
-VAR member_playerMoney
-0
+VAR globalVar_saveState
+-1

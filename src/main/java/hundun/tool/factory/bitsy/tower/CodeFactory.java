@@ -68,6 +68,7 @@ public class CodeFactory {
             model.setAtk(monsterBean.getAttack());
             model.setDef(monsterBean.getDefend());
             model.setHp(monsterBean.getHp());
+            model.setReward(monsterBean.getMoney());
             model.setTowerId(monsterConfig.getTowerId());
             model.setName(monsterConfig.getTowerName());
             model.setFrameCode(monsterConfig.getFrameCode());

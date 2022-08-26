@@ -20,6 +20,14 @@ playerMemberConfigMap:
         bit: 3
         varIdStart: member_playerDef_
         uiTileIdStart: UI_playerDef_
+    PLAYER_MONEY:
+        bit: 6
+        varIdStart: member_playerMoney_
+        uiTileIdStart: UI_playerMoney_
+    PLAYER_LEVEL:
+        bit: 3
+        varIdStart: member_playerLevel_
+        uiTileIdStart: UI_playerLevel_
     PLAYER_YELLOW_KEY:
         bit: 2
         varIdStart: null

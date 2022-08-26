@@ -1,50 +1,50 @@
 DLG dlg_yellowKey
 """
-(jump "fun_updateUI_all")
+You pick up a yellowKey.(jump "fun_updateUI_all")
 """
 NAME dlg_yellowKey
 
 DLG dlg_blueKey
 """
-(jump "fun_updateUI_all")
+You pick up a blueKey.(jump "fun_updateUI_all")
 """
 NAME dlg_blueKey
 
 DLG dlg_redKey
 """
-(jump "fun_updateUI_all")
+You pick up a redKey.(jump "fun_updateUI_all")
 """
 NAME dlg_redKey
 
 DLG dlg_healBottle
 """
 {let_enhance_before = member_playerHp}
-{member_playerHp = member_playerHp + ▷HEAL_BOTTLE_AMOUNT◁
-Heal: {printTile "UI_Hp"} {print let_enhance_before} -> {print member_playerHp}
+{member_playerHp = member_playerHp + ▷HEAL_BOTTLE_AMOUNT◁}
+Heal: {printTile "UI_Hp"} {print let_enhance_before} -> {print member_playerHp}(jump "fun_updateUI_all")
 """
 NAME dlg_healBottle
 
 DLG dlg_bigHealBottle
 """
 {let_enhance_before = member_playerHp}
-{member_playerHp = member_playerHp + ▷BIG_HEAL_BOTTLE_AMOUNT◁
-Heal: {printTile "UI_Hp"} {print let_enhance_before} -> {print member_playerHp}
+{member_playerHp = member_playerHp + ▷BIG_HEAL_BOTTLE_AMOUNT◁}
+Heal: {printTile "UI_Hp"} {print let_enhance_before} -> {print member_playerHp}(jump "fun_updateUI_all")
 """
 NAME dlg_bigHealBottle
 
 DLG dlg_AtkGem
 """
 {let_enhance_before = member_playerAtk}
-{member_playerAtk = member_playerAtk + ▷ATK_GEM_AMOUNT◁
-Enhance: {printTile "UI_Atk"} {print let_enhance_before} -> {print member_playerAtk}
+{member_playerAtk = member_playerAtk + ▷ATK_GEM_AMOUNT◁}
+Enhance: {printTile "UI_Atk"} {print let_enhance_before} -> {print member_playerAtk}(jump "fun_updateUI_all")
 """
 NAME dlg_AtkGem
 
 DLG dlg_DefGem
 """
 {let_enhance_before = member_playerDef}
-{member_playerDef = member_playerDef + ▷DEF_GEM_AMOUNT◁
-Enhance: {printTile "UI_Def"} {print let_enhance_before} -> {print member_playerDef}
+{member_playerDef = member_playerDef + ▷DEF_GEM_AMOUNT◁}
+Enhance: {printTile "UI_Def"} {print let_enhance_before} -> {print member_playerDef}(jump "fun_updateUI_all")
 """
 NAME dlg_DefGem
 
@@ -162,6 +162,44 @@ DLG dlg_currentShop_checkComfirmed
 NAME dlg_currentShop_checkComfirmed  
 
 
+DLG fun_towerSave
+"""
+{globalVar_saveState = 2}
+save happen.(save)
+"""
+NAME fun_towerSave
+
+
+DLG fun_onStart
+"""
+(jumpNow "fun_updateUI_all"){
+  - globalVar_saveState == -1 ?
+    {globalVar_saveState = (hasSaveNow)}
+}{
+  - globalVar_saveState == 1 ?
+    Has save.{choice
+        - load
+          (loadAndJump "fun_postLoad")
+        - new
+          Start as new game.
+    }
+  - globalVar_saveState == 0 ?
+    Start as new game.
+  - globalVar_saveState == 2 ?
+    Game from load.
+  - else
+    Cannot handle globalVar_saveState = {print globalVar_saveState}
+}
+"""
+NAME fun_onStart
+
+
+DLG fun_postLoad
+"""
+Load done.
+(jump "fun_updateUI_all")
+"""
+NAME fun_postLoad
 
 
 DLG dlg_end
@@ -176,6 +214,10 @@ DLG fun_updateUI_all
 (updateNumberImagesNow "TIL, UI_playerAtk_, source_char_, source_char_empty, 3, member_playerAtk")
 {let_drawingNumber = member_playerDef}
 (updateNumberImagesNow "TIL, UI_playerDef_, source_char_, source_char_empty, 3, member_playerDef")
+{let_drawingNumber = member_playerMoney}
+(updateNumberImagesNow "TIL, UI_playerMoney_, source_char_, source_char_empty, 6, member_playerMoney")
+{let_drawingNumber = member_playerLevel}
+(updateNumberImagesNow "TIL, UI_playerLevel_, source_char_, source_char_empty, 3, member_playerLevel")
 {let_drawingNumber = {item "item_yellowKey"}}
 (updateNumberImagesNow "TIL, UI_playerYellowKey_, source_char_, source_char_empty, 2, let_drawingNumber")
 {let_drawingNumber = {item "item_blueKey"}}
@@ -187,8 +229,8 @@ NAME fun_updateUI_all
 
 DLG fun_calculateBattle
 """
-{print arg_calculateBattle_ememyName}: {printTile "UI_Hp"} {print arg_calculateBattle_ememyHP}, {printTile "UI_Atk"} {print arg_calculateBattle_ememyATK}, {printTile "UI_Def"} {print arg_calculateBattle_ememyDEF}, {printTile "icon_money"} {print arg_calculateBattle_ememyReward};
-You: {printTile "UI_Hp"} {print member_playerHp}, {printTile "UI_Atk"} {print member_playerAtk}, {printTile "UI_Def"} {print member_playerDef}, {printTile "icon_money"} {print member_playerMoney};
+{print arg_calculateBattle_ememyName}: {printTile "UI_Hp"} {print arg_calculateBattle_ememyHP}, {printTile "UI_Atk"} {print arg_calculateBattle_ememyATK}, {printTile "UI_Def"} {print arg_calculateBattle_ememyDEF}, {printTile "UI_money"} {print arg_calculateBattle_ememyReward};
+You: {printTile "UI_Hp"} {print member_playerHp}, {printTile "UI_Atk"} {print member_playerAtk}, {printTile "UI_Def"} {print member_playerDef}, {printTile "UI_money"} {print member_playerMoney};
 {let_calculateBattle_playerDamagePerTurn = member_playerAtk - arg_calculateBattle_ememyDEF}
 {let_calculateBattle_ememyDamagePerTurn = arg_calculateBattle_ememyATK - member_playerDef}
 {
@@ -227,7 +269,7 @@ DLG fun_afterBattle
   - arg_checkComfirmBattle_comfirmed == 1 ?
     {member_playerHp = member_playerHp - var_calculateBattle_playerCostHP}
     {member_playerMoney = member_playerMoney + arg_calculateBattle_ememyReward}
-    After battle, you: {printTile "UI_Hp"} {print member_playerHp}, {printTile "icon_money"} {print member_playerMoney}(eraseAllByPointerNow "SPR, var_pointer_eraseTargetId, var_pointer_eraseSpriteRoomId")(jump "fun_updateUI_all")
+    After battle, you: {printTile "UI_Hp"} {print member_playerHp}, {printTile "UI_money"} {print member_playerMoney}(eraseAllByPointerNow "SPR, var_pointer_eraseTargetId, var_pointer_eraseSpriteRoomId")(jump "fun_updateUI_all")
   - else
     You choose not to fight.
 }

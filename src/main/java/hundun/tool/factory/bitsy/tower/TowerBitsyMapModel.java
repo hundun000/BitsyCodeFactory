@@ -34,8 +34,9 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
             "#optionalNextExtLine#" +
             "PAL 0\n";
     
-    static String preExtLineTemplate = "EXT #downstairX#,#downstairY# #preRoomId# #toPreX#,#toPreY#\n";
-    static String nextExtLineTemplate = "EXT #upstairX#,#upstairY# #nextRoomId# #toNextX#,#toNextY#\n";
+    static String dlgExtId = "fun_towerSave";
+    static String preExtLineTemplate = "EXT #downstairX#,#downstairY# #preRoomId# #toPreX#,#toPreY# DLG " + dlgExtId + "\n";
+    static String nextExtLineTemplate = "EXT #upstairX#,#upstairY# #nextRoomId# #toNextX#,#toNextY# DLG " + dlgExtId + "\n";
     static String endLineTemplate = "END dlg_end #endX#,#endY#\n";
     
     static String exitDlgTemplate= ""
@@ -47,12 +48,25 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
     
     static final String cellSplit = ",";
     static String wallCode = "tile_block";
-
+    
+    static String defaultBottomBoardCode = String.format("0,0,0,%s",
+            (wallCode + ",").repeat(12) + wallCode
+            );
+    
     static List<String> defaultTopBoardCodes = Arrays.asList(
-            "UI_floor,0,0,0,0,0,0,0,UI_Hp,#PLAYER_HP#,#PLAYER_HP#,#PLAYER_HP#,#PLAYER_HP#,#PLAYER_HP#,#PLAYER_HP#,0",
-            "UI_level,0,0,0,0,0,0,0,UI_Atk,#PLAYER_ATK#,#PLAYER_ATK#,#PLAYER_ATK#,0,0,0,0",
-            "UI_money,0,0,0,0,0,0,0,UI_Def,#PLAYER_DEF#,#PLAYER_DEF#,#PLAYER_DEF#,0,0,0,0",
-            "0,0,0,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block"
+            String.format("UI_floor,%s0,UI_Hp,%s0",
+                    "0,".repeat(6),
+                    "#PLAYER_HP#,".repeat(6)
+                    ),
+            String.format("UI_level,%s0,UI_Atk,%s0",
+                    "#PLAYER_LEVEL#,".repeat(3) + "0,".repeat(3),
+                    "#PLAYER_ATK#,".repeat(3) + "0,".repeat(3)
+                    ),
+            String.format("UI_money,%s0,UI_Def,%s0",
+                    "#PLAYER_MONEY#,".repeat(6),
+                    "#PLAYER_DEF#,".repeat(3) + "0,".repeat(3)
+                    ),
+            defaultBottomBoardCode
     );
     
     static List<String> defaultLeftBoardCodes = Arrays.asList(
@@ -72,7 +86,6 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
     
     static Map<TowerTile, String> tileCodeMap = new HashMap<>();
     
-    static String defaultBottomBoardCode = "0,0,0,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block,tile_block";
     
     static {
         tileCodeMap.put(TowerTile.EMPTY, "0");
@@ -255,6 +268,9 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
                 var uiTileIds = uiModel.getUiTileIdList();
                 result = result.stream()
                         .map(line -> {
+//                            if (line.endsWith(",")) {
+//                                line = line.substring(0, line.length() - 1);
+//                            }
                             for (int i = uiTileIds.size() - 1; i >= 0; i--) {
                                 line = line.replaceFirst("#" + type.name() + "#", uiTileIds.get(i));
                             }
