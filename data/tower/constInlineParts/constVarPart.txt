@@ -7,11 +7,14 @@ VAR member_playerAtk
 VAR member_playerDef
 ▷PLAYER_START_DEF◁
 
+VAR member_playerFloor
+▷PLAYER_START_FLOOR◁
+
 VAR member_playerMoney
-0
+▷PLAYER_START_MONEY◁
 
 VAR member_playerLevel
-0
+▷PLAYER_START_LEVEL◁
 
 VAR const_the3FShopPrice
 25

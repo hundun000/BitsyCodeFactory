@@ -3,6 +3,9 @@ globalInlineValues:
     PLAYER_START_HP: 1000
     PLAYER_START_ATK: 10
     PLAYER_START_DEF: 10
+    PLAYER_START_MONEY: 0
+    PLAYER_START_FLOOR: 0
+    PLAYER_START_LEVEL: 0
 playerStarterItemBitsyBaseIdToAmountMap:
     yellowKey: 1
     blueKey: 1
@@ -28,6 +31,10 @@ playerMemberConfigMap:
         bit: 3
         varIdStart: member_playerLevel_
         uiTileIdStart: UI_playerLevel_
+    PLAYER_FLOOR:
+        bit: 3
+        varIdStart: member_playerFloor_
+        uiTileIdStart: UI_playerFloor_
     PLAYER_YELLOW_KEY:
         bit: 2
         varIdStart: null

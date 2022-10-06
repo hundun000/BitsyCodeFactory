@@ -39,7 +39,7 @@ public class TowerBitsyDoorModel implements IBitsyCodeProvider<GameDataBuilder>{
             + "{\n" + 
             "  - {item \"▷keyItemId◁\"} > 0 ?\n" + 
             "    {item \"▷keyItemId◁\" {{item \"▷keyItemId◁\"} - 1}}\n" + 
-            "    You open it.(eraseAllByPointerNow \"SPR, var_pointer_eraseTargetId, var_pointer_eraseSpriteRoomId\")(jump \"fun_updateUI_all\")\n" + 
+            "    You use {printItem \"▷keyItemId◁\"} open it.(eraseAllByPointerNow \"SPR, var_pointer_eraseTargetId, var_pointer_eraseSpriteRoomId\")(jump \"fun_updateUI_all\")\n" + 
             "  - else\n" + 
             "    The door need {printItem \"▷keyItemId◁\"}, You can't open it.\n" + 
             "}\n"

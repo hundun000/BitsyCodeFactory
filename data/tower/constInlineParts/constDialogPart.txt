@@ -1,18 +1,18 @@
 DLG dlg_yellowKey
 """
-You pick up a yellowKey.(jump "fun_updateUI_all")
+You pick up a {printItem "item_yellowKey"}.(jump "fun_updateUI_all")
 """
 NAME dlg_yellowKey
 
 DLG dlg_blueKey
 """
-You pick up a blueKey.(jump "fun_updateUI_all")
+You pick up a {printItem "item_blueKey"}.(jump "fun_updateUI_all")
 """
 NAME dlg_blueKey
 
 DLG dlg_redKey
 """
-You pick up a redKey.(jump "fun_updateUI_all")
+You pick up a {printItem "item_redKey"}.(jump "fun_updateUI_all")
 """
 NAME dlg_redKey
 
@@ -165,7 +165,7 @@ NAME dlg_currentShop_checkComfirmed
 DLG fun_towerSave
 """
 {globalVar_saveState = 2}
-save happen.(save)
+(save)
 """
 NAME fun_towerSave
 
@@ -208,15 +208,13 @@ NAME dlg_end
 
 DLG fun_updateUI_all
 """
-{let_drawingNumber = member_playerHp}
+(updateNumberImagesNow "TIL, UI_playerFloor_, source_char_, source_char_empty, 3, member_playerFloor")
+(updateNumberImagesNow "TIL, UI_playerLevel_, source_char_, source_char_empty, 3, member_playerHp")
 (updateNumberImagesNow "TIL, UI_playerHp_, source_char_, source_char_empty, 6, member_playerHp")
-{let_drawingNumber = member_playerAtk}
+(updateNumberImagesNow "TIL, UI_playerHp_, source_char_, source_char_empty, 6, member_playerHp")
 (updateNumberImagesNow "TIL, UI_playerAtk_, source_char_, source_char_empty, 3, member_playerAtk")
-{let_drawingNumber = member_playerDef}
 (updateNumberImagesNow "TIL, UI_playerDef_, source_char_, source_char_empty, 3, member_playerDef")
-{let_drawingNumber = member_playerMoney}
 (updateNumberImagesNow "TIL, UI_playerMoney_, source_char_, source_char_empty, 6, member_playerMoney")
-{let_drawingNumber = member_playerLevel}
 (updateNumberImagesNow "TIL, UI_playerLevel_, source_char_, source_char_empty, 3, member_playerLevel")
 {let_drawingNumber = {item "item_yellowKey"}}
 (updateNumberImagesNow "TIL, UI_playerYellowKey_, source_char_, source_char_empty, 2, let_drawingNumber")
@@ -230,7 +228,6 @@ NAME fun_updateUI_all
 DLG fun_calculateBattle
 """
 {print arg_calculateBattle_ememyName}: {printTile "UI_Hp"} {print arg_calculateBattle_ememyHP}, {printTile "UI_Atk"} {print arg_calculateBattle_ememyATK}, {printTile "UI_Def"} {print arg_calculateBattle_ememyDEF}, {printTile "UI_money"} {print arg_calculateBattle_ememyReward};
-You: {printTile "UI_Hp"} {print member_playerHp}, {printTile "UI_Atk"} {print member_playerAtk}, {printTile "UI_Def"} {print member_playerDef}, {printTile "UI_money"} {print member_playerMoney};
 {let_calculateBattle_playerDamagePerTurn = member_playerAtk - arg_calculateBattle_ememyDEF}
 {let_calculateBattle_ememyDamagePerTurn = arg_calculateBattle_ememyATK - member_playerDef}
 {
