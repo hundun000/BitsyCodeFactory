@@ -13,20 +13,14 @@ VAR member_playerFloor
 VAR member_playerMoney
 ▷PLAYER_START_MONEY◁
 
+VAR member_playerExp
+▷PLAYER_START_EXP◁
+
 VAR member_playerLevel
 ▷PLAYER_START_LEVEL◁
 
-VAR const_the3FShopPrice
-25
-
-VAR const_the3FShopHpAmount
-800
-
-VAR const_the3FShopAtkAmount
-4
-
-VAR const_the3FShopDefAmount
-4
+VAR member_playerHasFaeryCross
+0
 
 VAR globalVar_saveState
 -1

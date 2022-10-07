@@ -1,5 +1,7 @@
 package hundun.tool.factory.bitsy.tower;
 
+import static com.mymt.data.MapData.LvMap;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -58,11 +60,15 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
         npcGameIdToBitsyBaseIdMap.put(1000, Arrays.asList("A"));
         npcGameIdToBitsyBaseIdMap.put(1021, Arrays.asList("the3FShopR"));
         npcGameIdToBitsyBaseIdMap.put(1022, Arrays.asList("the3FShopM"));
-        npcGameIdToBitsyBaseIdMap.put(1023, Arrays.asList("the3FShopL"));
+        npcGameIdToBitsyBaseIdMap.put(1023, Arrays.asList("the3FShopL")); 
+        npcGameIdToBitsyBaseIdMap.put(1027, Arrays.asList("the5FMerchant"));
+        npcGameIdToBitsyBaseIdMap.put(1026, Arrays.asList("the5FElder"));
         npcGameIdToBitsyBaseIdMap.put(1024, Arrays.asList("starterFaery"));
         npcGameIdToBitsyBaseIdMap.put(1121, Arrays.asList("the11FShopR"));
         npcGameIdToBitsyBaseIdMap.put(1122, Arrays.asList("the11FShopM"));
         npcGameIdToBitsyBaseIdMap.put(1123, Arrays.asList("the11FShopL"));
+        npcGameIdToBitsyBaseIdMap.put(1127, Arrays.asList("the12FMerchant"));
+        npcGameIdToBitsyBaseIdMap.put(1126, Arrays.asList("the13FElder"));
         npcGameIdToBitsyBaseIdMap.put(1124, Arrays.asList("tradeFaery"));
     }
     
@@ -131,44 +137,33 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
                     case 0:     // 玩家移动
 
                     case 25:    // [对话] 小偷
-                    case 26:    // [对话] 老人
                     case 27:    // [对话] 商人
                     case 28:    // [对话] 公主
+                        
                     case 30:    // [道具] 小飞羽
+                        MsgUtil.displayMessage("得到 小飞羽 等级提升一级 ！");
                     case 31:    // [道具] 大飞羽
+                        MsgUtil.displayMessage("得到 大飞羽 等级提升三级 ！");
                     case 32:    // [宝物] 幸运十字架
+                        MsgUtil.displayMessage("【幸运十字架】 把它交给序章中的仙子，可以将自身的所有能力提升一些（攻击、防御和生命值）。");
                     case 33:    // [宝物] 圣水瓶
+                        MsgUtil.displayMessage("【圣水瓶】 它可以将你的体质增加一倍（生命值加倍）。");
                     case 34:    // [宝物] 圣光徽
+                        MsgUtil.displayMessage("【圣光徽】 按 L 键使用 查看怪物的基本情况。");
                     case 35:    // [宝物] 风之罗盘
+                        MsgUtil.displayMessage("【风之罗盘】 按 J 键使用 在已经走过的楼层间进行跳跃。");
                     case 36:    // [道具] 钥匙盒
+                        MsgUtil.displayMessage("得到 钥匙盒 各种钥匙数加 1 ！");
                     case 38:    // [宝物] 星光神榔
+                        MsgUtil.displayMessage("【星光神榔】 把它交给第四层的小偷，小偷便会用它打开第十八层的隐藏地面（你就可以救出公主了）。");
                     case 39:    // [道具] 金块
-
-                    
-                    case 73:    // [宝物] 钢剑
-                    case 75:    // [宝物] 圣光剑
-                        LvMap[currentFloor][y][x] = 0;
-                        playerBean_1.move(x, y);
-                        MTGame.playerBean_1.setAttack(MTGame.playerBean_1.getAttack() + 120);
-                        MsgUtil.displayMessage("得到 圣光剑 攻击加 120 ！");
+                        MsgUtil.displayMessage("得到 金块 金币数加 300 ！");
                         break;
-                    case 76:    // [宝物]
+                    
                         LvMap[currentFloor][y][x] = 0;
                         playerBean_1.move(x, y);
                         MTGame.playerBean_1.setDefend(MTGame.playerBean_1.getDefend() + 10);
-                        MsgUtil.displayMessage("得到 铁盾 防御加 10 ！");
-                        break;
-                    case 78:    // [宝物] 钢盾
-                        LvMap[currentFloor][y][x] = 0;
-                        playerBean_1.move(x, y);
-                        MTGame.playerBean_1.setDefend(MTGame.playerBean_1.getDefend() + 30);
-                        MsgUtil.displayMessage("得到 钢盾 防御加 30 ！");
-                        break;
-                    case 80:    // [宝物] 星光盾
-                        LvMap[currentFloor][y][x] = 0;
-                        playerBean_1.move(x, y);
-                        MTGame.playerBean_1.setDefend(MTGame.playerBean_1.getDefend() + 120);
-                        MsgUtil.displayMessage("得到 星光盾 防御加 120 ！");
+                        MsgUtil.displayMessage("");
                         break;
                     case 115:   // 可通过的护栏
                         LvMap[currentFloor][y][x] = 0;
@@ -252,10 +247,12 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
                     case 1022:    // 商店-M(3F)
                     case 1023:    // 商店-L(3F)
                     case 1024:    // [对话] 仙子(初始)
+                    case 1026:    // [对话] 老人(5F)
                     case 1121:    // 商店-R(11F)
                     case 1122:    // 商店-M(11F)
                     case 1123:    // 商店-L(11F)
                     case 1124:    // [对话] 仙子(任务)
+                    case 1126:    // [对话] 老人(13F)
                         tryAddNpcOrPlayerInstance(towerId, mapModel, col, row, false);
                         break;
                     case 1000:
@@ -273,7 +270,13 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
                     case 10:    // [道具] 红宝石
                     case 11:    // [道具] 红药水
                     case 12:    // [道具] 蓝药水
-                    case 71:    // [宝物] 铁剑
+                    case 71:    // [宝物] 铁剑 得到 铁剑 攻击加 10 ！
+                    case 73:    // [宝物] 钢剑 得到 钢剑 攻击加 30 ！
+                    case 75:    // [宝物] 圣光剑 得到 圣光剑 攻击加 120 ！
+                    case 76:    // [宝物] 铁盾 得到 铁盾 防御加 10 ！
+                    case 78:    // [宝物] 钢盾 得到 钢盾 防御加 30 ！
+                    case 80:    // [宝物] 星光盾 防御加 120 ！
+                    case 32:    // [宝物] 幸运十字架
                         tryAddItemInstance(towerId, mapModel, col, row);
                         break;
                     case 40:    // [怪物 monster]

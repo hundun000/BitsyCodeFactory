@@ -1,0 +1,80 @@
+DLG dlg_yellowKey
+"""
+You pick up a {printItem "item_yellowKey"}.(jump "fun_updateUI_all")
+"""
+NAME dlg_yellowKey
+
+DLG dlg_blueKey
+"""
+You pick up a {printItem "item_blueKey"}.(jump "fun_updateUI_all")
+"""
+NAME dlg_blueKey
+
+DLG dlg_redKey
+"""
+You pick up a {printItem "item_redKey"}.(jump "fun_updateUI_all")
+"""
+NAME dlg_redKey
+
+DLG dlg_healBottle
+"""
+{let_enhance_before = member_playerHp}
+{member_playerHp = member_playerHp + ▷HEAL_BOTTLE_AMOUNT◁}
+Heal: {printTile "UI_Hp"} {print let_enhance_before} -> {print member_playerHp}(jump "fun_updateUI_all")
+"""
+NAME dlg_healBottle
+
+DLG dlg_bigHealBottle
+"""
+{let_enhance_before = member_playerHp}
+{member_playerHp = member_playerHp + ▷BIG_HEAL_BOTTLE_AMOUNT◁}
+Heal: {printTile "UI_Hp"} {print let_enhance_before} -> {print member_playerHp}(jump "fun_updateUI_all")
+"""
+NAME dlg_bigHealBottle
+
+DLG dlg_faeryCross
+"""
+{member_playerHasFaeryCross = 1}
+Give it to the faery.(jump "fun_updateUI_all")
+"""
+NAME dlg_faeryCross
+
+DLG dlg_ironSword
+"""
+{let_enhance_before = member_playerAtk}
+{member_playerAtk = member_playerAtk + ▷IRONSWORD_AMOUNT◁}
+You pick up the iron-sword, enhance: {printTile "UI_Atk"} {print let_enhance_before} -> {print member_playerAtk}(jump "fun_updateUI_all")
+"""
+NAME dlg_ironSword
+
+DLG dlg_steelSword
+"""
+{let_enhance_before = member_playerAtk}
+{member_playerAtk = member_playerAtk + ▷STEELSWORD_AMOUNT◁}
+You pick up the steel-sword, enhance: {printTile "UI_Atk"} {print let_enhance_before} -> {print member_playerAtk}(jump "fun_updateUI_all")
+"""
+NAME dlg_steelSword
+
+DLG dlg_holySword
+"""
+{let_enhance_before = member_playerAtk}
+{member_playerAtk = member_playerAtk + ▷HOLYSWORD_AMOUNT◁}
+You pick up the holy-sword, enhance: {printTile "UI_Atk"} {print let_enhance_before} -> {print member_playerAtk}(jump "fun_updateUI_all")
+"""
+NAME dlg_holySword
+
+DLG dlg_atkGem
+"""
+{let_enhance_before = member_playerAtk}
+{member_playerAtk = member_playerAtk + ▷ATK_GEM_AMOUNT◁}
+Enhance: {printTile "UI_Atk"} {print let_enhance_before} -> {print member_playerAtk}(jump "fun_updateUI_all")
+"""
+NAME dlg_atkGem
+
+DLG dlg_defGem
+"""
+{let_enhance_before = member_playerDef}
+{member_playerDef = member_playerDef + ▷DEF_GEM_AMOUNT◁}
+Enhance: {printTile "UI_Def"} {print let_enhance_before} -> {print member_playerDef}(jump "fun_updateUI_all")
+"""
+NAME dlg_defGem

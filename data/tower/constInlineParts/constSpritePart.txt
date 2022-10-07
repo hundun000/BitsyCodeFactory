@@ -44,6 +44,32 @@ SPR spr_tradeFaery
 # POS ▷tradeFaery_roomId◁ ▷tradeFaery_x◁,▷tradeFaery_y◁
 DLG dlg_tradeFaery
 
+SPR spr_the5FElder
+00011000
+00011000
+00011000
+00111100
+01111110
+10111101
+00100100
+00110110
+# lazy draw
+# POS ▷the5FElder_roomId◁ ▷the5FElder_x◁,▷the5FElder_y◁
+DLG dlg_the5FElder
+
+SPR spr_the5FMerchant
+00011000
+00011000
+00011000
+00111100
+01111110
+10111101
+00100100
+00110110
+# lazy draw
+# POS ▷the5FMerchant_roomId◁ ▷the5FMerchant_x◁,▷the5FMerchant_y◁
+DLG dlg_the5FMerchant
+
 SPR spr_the3FShopL
 00000000
 00001111

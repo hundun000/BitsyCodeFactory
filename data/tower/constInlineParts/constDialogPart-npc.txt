@@ -1,0 +1,215 @@
+DLG dlg_starterFaery
+"""
+I'm finding the FAERY CROSS {printItem "item_faeryCross"}, give it to me and I will improve your power. See you later.
+{eraseAllNow "SPR, spr_starterFaery, ▷starterFaery_roomId◁"}{drawNow "SPR, spr_tradeFaery, ▷tradeFaery_x◁, ▷tradeFaery_y◁, ▷tradeFaery_roomId◁"}(jump "fun_updateUI_all")
+"""
+NAME dlg_starterFaery
+
+DLG dlg_tradeFaery
+"""
+{
+  - member_playerHasFaeryCross > 0 ?
+    {let_trade_can_afford = 1}
+  - else   
+    {let_trade_can_afford = 0}
+}{
+  - let_trade_can_afford == 1 ?
+    Do you want to give the CROSS {printItem "item_faeryCross"} to me?(jump "dlg_tradeFaery_ask")
+  - else
+    Finding the CROSS {printItem "item_faeryCross"}.
+}
+"""
+NAME dlg_tradeFaery
+
+DLG dlg_tradeFaery_ask
+"""
+{choice
+  - Yes
+    {let_trade_confirmed = 1}
+  - No
+    {let_trade_confirmed = 0}
+}(jump "dlg_tradeFaery_checkComfirmed")
+"""
+NAME dlg_tradeFaery_ask
+        
+DLG dlg_tradeFaery_checkComfirmed
+"""
+{
+  - let_trade_confirmed == 1 ?
+    {member_playerHasFaeryCross = 0}
+    {let_enhance_atk_before = member_playerAtk}
+    {let_enhance_def_before = member_playerDef}
+    {member_playerAtk = member_playerAtk * 4.0 / 3.0}
+    {member_playerDef = member_playerDef * 4.0 / 3.0}
+    {member_playerAtk = (jsNow "Math.ceil(scriptInterpreter.GetVariable('member_playerAtk'))")}
+    {member_playerDef = (jsNow "Math.ceil(scriptInterpreter.GetVariable('member_playerDef'))")}
+    I improve your power: {printTile "UI_Atk"} {print let_enhance_atk_before} -> {print member_playerAtk}, {printTile "UI_Def"} {print let_enhance_def_before} -> {print member_playerDef}.{eraseAllNow "SPR, spr_tradeFaery, ▷tradeFaery_roomId◁"}(jump "fun_updateUI_all")
+  - else?
+    You can do it later.
+}
+"""
+NAME dlg_tradeFaery_checkComfirmed  
+
+DLG dlg_the5FElder
+"""
+{arg_currentElderPrice_1 = 100}
+{arg_currentElderLevelAmount = 1}
+{arg_currentElderPrice_2 = 30}
+{arg_currentElderAtkAmount = 5}
+{arg_currentElderPrice_3 = 30}
+{arg_currentElderDefAmount = 5}
+(jump "dlg_currentElder")
+"""
+NAME dlg_the5FElder
+
+DLG dlg_the13FElder
+"""
+{arg_currentElderPrice_1 = 270}
+{arg_currentElderLevelAmount = 3}
+{arg_currentElderPrice_2 = 95}
+{arg_currentElderAtkAmount = 17}
+{arg_currentElderPrice_3 = 95}
+{arg_currentElderDefAmount = 17}
+(jump "dlg_currentElder")
+"""
+NAME dlg_the13FElder
+
+DLG dlg_currentElder
+"""
+The price is ...{
+  - member_playerExp >= arg_currentElderPrice_1 ?
+    {let_trade_can_afford_1 = 1}
+  - else   
+    {let_trade_can_afford_1 = 0}
+}{
+  - member_playerExp >= arg_currentElderPrice_2 ?
+    {let_trade_can_afford_2 = 1}
+  - else   
+    {let_trade_can_afford_2 = 0}
+}{
+  - member_playerExp >= arg_currentElderPrice_3 ?
+    {let_trade_can_afford_3 = 1}
+  - else   
+    {let_trade_can_afford_3 = 0}
+}(jump "dlg_currentElder_ask")
+"""
+NAME dlg_currentElder
+
+DLG dlg_currentElder_ask
+"""
+{choice
+  - {printTile "UI_level"}x{print arg_currentElderLevelAmount}
+    {
+      - let_trade_can_afford_1 == 1 ?
+        {let_trade_confirmed = 1}
+      - else   
+        {let_trade_confirmed = -1}
+    }
+  - {printTile "UI_Atk"}x{print arg_currentElderAtkAmount}
+    {
+      - let_trade_can_afford_2 == 1 ?
+        {let_trade_confirmed = 2}
+      - else   
+        {let_trade_confirmed = -1}
+    }
+  - {printTile "UI_Def"}x{print arg_currentElderDefAmount}
+    {
+      - let_trade_can_afford_3 == 1 ?
+        {let_trade_confirmed = 3}
+      - else   
+        {let_trade_confirmed = -1}
+    }
+  - No
+    {let_trade_confirmed = 0}
+}(jump "dlg_currentElder_checkComfirmed")
+"""
+NAME dlg_currentElder_ask
+
+DLG dlg_currentElder_checkComfirmed
+"""
+{
+  - let_trade_confirmed == -1 ?
+    You can't afford it.
+  - let_trade_confirmed == 1 ?
+    {member_playerExp = member_playerExp - arg_currentElderPrice_1}
+    {member_playerLevel = member_playerLevel + arg_currentElderLevelAmount}
+    {member_playerHp = member_playerHp + 1000 * arg_currentElderLevelAmount}
+    {member_playerAtk = member_playerAtk + 7 * arg_currentElderLevelAmount}
+    {member_playerDef = member_playerDef + 7 * arg_currentElderLevelAmount}
+    Trade level done.(jump "fun_updateUI_all")
+  - let_trade_confirmed == 2 ?
+    {member_playerExp = member_playerExp - arg_currentElderPrice_2}
+    {member_playerAtk = member_playerAtk + arg_currentElderAtkAmount}
+    Trade atk done.(jump "fun_updateUI_all")
+  - let_trade_confirmed == 3 ?
+    {member_playerExp = member_playerExp - arg_currentElderPrice_3}
+    {member_playerDef = member_playerDef+ arg_currentElderDefAmount}
+    Trade def done.(jump "fun_updateUI_all")
+  - else?
+    You choose not to trade.
+}
+"""
+NAME dlg_currentElder_checkComfirmed  
+
+DLG dlg_the3FShop
+"""
+{arg_currentShopPrice = 25}
+{arg_currentShopHpAmount = 800}
+{arg_currentShopAtkAmount = 4}
+{arg_currentShopDefAmount = 4}
+(jump "dlg_currentShop")
+"""
+NAME dlg_the3FShop
+
+DLG dlg_currentShop
+"""
+The price is [money_icon]x{print arg_currentShopPrice}.
+{
+  - member_playerMoney >= arg_currentShopPrice ?
+    {let_trade_can_afford = 1}
+  - else   
+    {let_trade_can_afford = 0}
+}{
+  - let_trade_can_afford == 1 ?
+    Do you want to pay?(jump "dlg_currentShop_ask")
+  - else
+    You can't afford it.
+}
+"""
+NAME dlg_currentShop
+
+DLG dlg_currentShop_ask
+"""
+{choice
+  - {printTile "UI_Hp"}x{print arg_currentShopHpAmount}
+    {let_trade_confirmed = 1}
+  - {printTile "UI_Atk"}x{print arg_currentShopAtkAmount}
+    {let_trade_confirmed = 2}
+  - {printTile "UI_Def"}x{print arg_currentShopDefAmount}
+    {let_trade_confirmed = 3}
+  - No
+    {let_trade_confirmed = 0}
+}(jump "dlg_currentShop_checkComfirmed")
+"""
+NAME dlg_currentShop_ask
+        
+DLG dlg_currentShop_checkComfirmed
+"""
+{
+  - let_trade_confirmed == 1 ?
+    {member_playerMoney = member_playerMoney - arg_currentShopPrice}
+    {member_playerHp = member_playerHp + arg_currentShopHpAmount}
+    Trade hp done.(jump "fun_updateUI_all")
+  - let_trade_confirmed == 2 ?
+    {member_playerMoney = member_playerMoney - arg_currentShopPrice}
+    {member_playerAtk = member_playerAtk + arg_currentShopAtkAmount}
+    Trade atk done.(jump "fun_updateUI_all")
+  - let_trade_confirmed == 3 ?
+    {member_playerMoney = member_playerMoney - arg_currentShopPrice}
+    {member_playerDef = member_playerDef+ arg_currentShopDefAmount}
+    Trade def done.(jump "fun_updateUI_all")
+  - else?
+    You choose not to trade.
+}
+"""
+NAME dlg_currentShop_checkComfirmed  

@@ -24,6 +24,10 @@ NAME blueprint
 
 ▷dynamic_spritePart◁
 
+▷constDialogPart-item.txt◁
+
+▷constDialogPart-npc.txt◁
+
 ▷constDialogPart.txt◁
 
 ▷dynamic_dialogPart◁

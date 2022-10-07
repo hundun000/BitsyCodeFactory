@@ -34,9 +34,10 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
             "#optionalNextExtLine#" +
             "PAL 0\n";
     
-    static String dlgExtId = "fun_towerSave";
-    static String preExtLineTemplate = "EXT #downstairX#,#downstairY# #preRoomId# #toPreX#,#toPreY# DLG " + dlgExtId + "\n";
-    static String nextExtLineTemplate = "EXT #upstairX#,#upstairY# #nextRoomId# #toNextX#,#toNextY# DLG " + dlgExtId + "\n";
+    static String dlgPreExtId = "fun_downstair";
+    static String dlgNextExtId = "fun_upstair";
+    static String preExtLineTemplate = "EXT #downstairX#,#downstairY# #preRoomId# #toPreX#,#toPreY# DLG " + dlgPreExtId + "\n";
+    static String nextExtLineTemplate = "EXT #upstairX#,#upstairY# #nextRoomId# #toNextX#,#toNextY# DLG " + dlgNextExtId + "\n";
     static String endLineTemplate = "END dlg_end #endX#,#endY#\n";
     
     static String exitDlgTemplate= ""
@@ -73,7 +74,7 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
             "UI_yellowKey,#PLAYER_YELLOW_KEY#,#PLAYER_YELLOW_KEY#",
             "UI_blueKey,#PLAYER_BLUE_KEY#,#PLAYER_BLUE_KEY#",
             "UI_redKey,#PLAYER_RED_KEY#,#PLAYER_RED_KEY#",
-            "0,0,0",
+            "tile_playerFaeryCross,0,0",
             "0,0,0",
             "0,0,0",
             "0,0,0",
