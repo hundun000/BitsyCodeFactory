@@ -887,7 +887,7 @@ itemConfigs:
             00001000
             00111000
     -
-        bitsyBaseId: DefGem
+        bitsyBaseId: defGem
         towerId: 9
         inlineValues:
             DEF_GEM_AMOUNT: 3
@@ -901,7 +901,7 @@ itemConfigs:
             10000010
             01111100
     -
-        bitsyBaseId: AtkGem
+        bitsyBaseId: atkGem
         towerId: 10
         inlineValues:
             ATK_GEM_AMOUNT: 3
@@ -942,6 +942,20 @@ itemConfigs:
             01111110
             01111110
             00111100
+    -
+        bitsyBaseId: ironSword
+        towerId: 71
+        inlineValues:
+            IRONSWORD_AMOUNT: 10
+        frameCode: |    
+            00000000
+            00010000
+            00011000
+            00011000
+            00011000
+            00011000
+            01111110
+            00011000
 doorConfigs:
     - 
         bitsyBaseId: yellowDoor

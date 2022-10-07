@@ -32,21 +32,30 @@ Heal: {printTile "UI_Hp"} {print let_enhance_before} -> {print member_playerHp}(
 """
 NAME dlg_bigHealBottle
 
-DLG dlg_AtkGem
+
+DLG dlg_ironSword
+"""
+{let_enhance_before = member_playerAtk}
+{member_playerAtk = member_playerAtk + ▷IRONSWORD_AMOUNT◁}
+Enhance: {printTile "UI_Atk"} {print let_enhance_before} -> {print member_playerAtk}(jump "fun_updateUI_all")
+"""
+NAME dlg_ironSword
+
+DLG dlg_atkGem
 """
 {let_enhance_before = member_playerAtk}
 {member_playerAtk = member_playerAtk + ▷ATK_GEM_AMOUNT◁}
 Enhance: {printTile "UI_Atk"} {print let_enhance_before} -> {print member_playerAtk}(jump "fun_updateUI_all")
 """
-NAME dlg_AtkGem
+NAME dlg_atkGem
 
-DLG dlg_DefGem
+DLG dlg_defGem
 """
 {let_enhance_before = member_playerDef}
 {member_playerDef = member_playerDef + ▷DEF_GEM_AMOUNT◁}
 Enhance: {printTile "UI_Def"} {print let_enhance_before} -> {print member_playerDef}(jump "fun_updateUI_all")
 """
-NAME dlg_DefGem
+NAME dlg_defGem
 
 DLG dlg_starterFaery
 """
@@ -266,7 +275,7 @@ DLG fun_afterBattle
   - arg_checkComfirmBattle_comfirmed == 1 ?
     {member_playerHp = member_playerHp - var_calculateBattle_playerCostHP}
     {member_playerMoney = member_playerMoney + arg_calculateBattle_ememyReward}
-    After battle, you: {printTile "UI_Hp"} {print member_playerHp}, {printTile "UI_money"} {print member_playerMoney}(eraseAllByPointerNow "SPR, var_pointer_eraseTargetId, var_pointer_eraseSpriteRoomId")(jump "fun_updateUI_all")
+    (eraseAllByPointerNow "SPR, var_pointer_eraseTargetId, var_pointer_eraseSpriteRoomId")(jump "fun_updateUI_all")
   - else
     You choose not to fight.
 }

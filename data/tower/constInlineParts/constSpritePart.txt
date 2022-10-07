@@ -54,7 +54,7 @@ SPR spr_the3FShopL
 00100000
 00111111
 POS ▷the3FShopL_roomId◁ ▷the3FShopL_x◁,▷the3FShopL_y◁
-DLG spr_the3FShop
+DLG dlg_the3FShop
 
 SPR spr_the3FShopM
 00000000
@@ -66,7 +66,7 @@ SPR spr_the3FShopM
 00100100
 11111111
 POS ▷the3FShopM_roomId◁ ▷the3FShopM_x◁,▷the3FShopM_y◁
-DLG spr_the3FShop
+DLG dlg_the3FShop
 
 SPR spr_the3FShopR
 00000000
@@ -78,4 +78,4 @@ SPR spr_the3FShopR
 00000100
 11111100
 POS ▷the3FShopR_roomId◁ ▷the3FShopR_x◁,▷the3FShopR_y◁
-DLG spr_the3FShop
+DLG dlg_the3FShop

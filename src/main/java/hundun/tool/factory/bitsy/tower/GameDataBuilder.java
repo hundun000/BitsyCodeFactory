@@ -144,7 +144,7 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
                     case 38:    // [宝物] 星光神榔
                     case 39:    // [道具] 金块
 
-                    case 71:    // [宝物] 铁剑
+                    
                     case 73:    // [宝物] 钢剑
                     case 75:    // [宝物] 圣光剑
                         LvMap[currentFloor][y][x] = 0;
@@ -273,6 +273,7 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
                     case 10:    // [道具] 红宝石
                     case 11:    // [道具] 红药水
                     case 12:    // [道具] 蓝药水
+                    case 71:    // [宝物] 铁剑
                         tryAddItemInstance(towerId, mapModel, col, row);
                         break;
                     case 40:    // [怪物 monster]
