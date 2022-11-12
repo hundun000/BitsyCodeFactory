@@ -2,8 +2,8 @@
 globalInlineValues: {}
 wildSlotConfigs:
     -
-        gameId: "mushroomAWildSlot"
-        gainItemId: "mushroomA"
+        gameId: "snowYamWildSlot"
+        gainItemId: "itm_snowYam"
         harvestFrameCode: |
             00000000
             00000000
@@ -24,6 +24,14 @@ wildSlotConfigs:
             00100100
         instanceListOfRoomMap:
             forest: 
-                - [1,1]
-                - [2,2]
+                - [4,3]
+                - [10,3]
+                - [13,4]
+                - [3,6]
+                - [12,9]
+                - [4,10]
+                - [2,11]
+                - [5,14]
+                - [8,14]
+                - [13,12]
                     

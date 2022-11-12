@@ -90,7 +90,7 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
         itemModels.put(itemModel.getTowerId(), itemModel);
         itemInstancesMap.put(itemModel.getTowerId(), new ArrayList<>());
         if (itemModel.getInlineValues() != null) {
-            globalInlineMap.putAll(itemModel.getInlineValues());
+            globalReplaceMap.putAll(itemModel.getInlineValues());
         }
     }
     
@@ -119,7 +119,7 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
         
         
         if (roomConfig.getInlineValues() != null) {
-            globalInlineMap.putAll(roomConfig.getInlineValues());
+            globalReplaceMap.putAll(roomConfig.getInlineValues());
         }
         
         TowerBitsyMapModel mapModel = new TowerBitsyMapModel(roomBaseId, nextRoomBaseId);
@@ -375,11 +375,11 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
             return;
         }
         bitsyBaseIds.forEach(bitsyBaseId -> {
-            globalInlineMap.put(bitsyBaseId + "_roomId", mapModel.getRoomId());
-            globalInlineMap.put(bitsyBaseId + "_x", TowerBitsyMapModel.playArea_X_offset + x + "");
-            globalInlineMap.put(bitsyBaseId + "_y", TowerBitsyMapModel.playArea_Y_offset + y + "");
+            globalReplaceMap.put(bitsyBaseId + "_roomId", mapModel.getRoomId());
+            globalReplaceMap.put(bitsyBaseId + "_x", TowerBitsyMapModel.playArea_X_offset + x + "");
+            globalReplaceMap.put(bitsyBaseId + "_y", TowerBitsyMapModel.playArea_Y_offset + y + "");
             if (isPlayer) {
-                globalInlineMap.put(bitsyBaseId + "_starterItemText", playerStarterItemText.toString());
+                globalReplaceMap.put(bitsyBaseId + "_starterItemText", playerStarterItemText.toString());
             }
         });
         

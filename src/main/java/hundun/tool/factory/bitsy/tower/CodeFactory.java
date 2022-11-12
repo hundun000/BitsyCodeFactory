@@ -53,7 +53,7 @@ public class CodeFactory {
         String template = Files.readString(templatePath);
         
         gameDataBuilder.setGameDataTemplate(template);
-        gameDataBuilder.setGlobalInlineMap(towerConfig.getGlobalInlineValues());
+        gameDataBuilder.setGlobalReplaceMap(towerConfig.getGlobalInlineValues());
         gameDataBuilder.loadInlinePartsFolder("data/tower/constInlineParts");
 
         for (var entry : towerConfig.getPlayerMemberConfigMap().entrySet()) {

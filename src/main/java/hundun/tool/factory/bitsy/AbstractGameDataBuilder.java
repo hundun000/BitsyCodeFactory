@@ -41,7 +41,7 @@ public abstract class AbstractGameDataBuilder {
     protected Map<String, String> templatePartInlineMap = new HashMap<>();
     @Getter
     @Setter
-    protected Map<String, String> globalInlineMap = new HashMap<>();
+    protected Map<String, String> globalReplaceMap = new HashMap<>();
     @Getter
     protected List<String> varDefines = new ArrayList<>();
     
@@ -60,7 +60,7 @@ public abstract class AbstractGameDataBuilder {
                 .replace(toKey("dynamic_itemPart"), itemPartBuilder.toString())
                 .replace(toKey("dynamic_spritePart"), spritePartBuilder.toString())
                 .replace(toKey("dynamic_dialogPart"), dialogPartBuilder.toString())
-                //.replace(TEMPLATE_REPLACE_START_PLACEHOLD + "dynamic_varPart", buildVarDefinePartCode())
+                .replace(toKey("dynamic_varPart"), buildVarDefinePartCode())
                 ;
     }
     
@@ -68,7 +68,7 @@ public abstract class AbstractGameDataBuilder {
         return TEMPLATE_REPLACE_START_PLACEHOLD + id + TEMPLATE_REPLACE_END_PLACEHOLD;
     }
     
-    public static String handleInlineReplace(String gameDataTemplate, Map<String, String> map) {
+    private static String handleInlineReplace(String gameDataTemplate, Map<String, String> map) {
         if (map != null) {
             for (var entry : map.entrySet()) {
                 String realKey = toKey(entry.getKey());
@@ -78,15 +78,18 @@ public abstract class AbstractGameDataBuilder {
         return gameDataTemplate;
     }
     
+    public void addGlobalReplaceMap(Map<String, String> map) {
+        if (map != null) {
+            globalReplaceMap.putAll(map);
+        }
+    }
+    
     protected String handleGlobalAndTemplatePartInlineReplace(String gameDataTemplate) {
         gameDataTemplate = handleInlineReplace(gameDataTemplate, templatePartInlineMap);
-        gameDataTemplate = handleInlineReplace(gameDataTemplate, globalInlineMap);
+        gameDataTemplate = handleInlineReplace(gameDataTemplate, globalReplaceMap);
         return gameDataTemplate;
     }
-    /**
-     * @Deprecated useless
-     */
-    @Deprecated
+
     protected String buildVarDefinePartCode() {
         StringBuilder varDefinePartBuilder = new StringBuilder();
         varDefinePartBuilder.append(IBitsyCodeProvider.providerComment(this.getClass())).append("# --------------------\n\n");

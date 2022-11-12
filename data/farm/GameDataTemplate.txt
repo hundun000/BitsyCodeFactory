@@ -4,69 +4,30 @@ Harvest Mushroom
 
 ! ROOM_FORMAT 1
 
-$constRoomPart.txt
+▷dynamic_roomPart◁
 
-$constTilePart.txt
+▷constRoomPart.txt◁
 
-$constSpritePart.txt
+▷dynamic_tilePart◁
 
-$dynamic_wildSlotSpritePart
+▷constTilePart.txt◁
 
-$constItemPart.txt
+▷dynamic_itemPart◁
 
-$constDialogPart.txt
+▷constItemPart.txt◁
 
-$dynamic_mapDialogPart
+▷dynamic_spritePart◁
 
-$dynamic_newDayLogicDialogPart
+▷constSpritePart.txt◁
 
-$dynamic_wildSlotDialogPart
+▷dynamic_dialogPart◁
 
-$dynamic_varDefinePart
+▷constDialogPart-item.txt◁
 
-VAR var_temp_choiceResult
-1
+▷constDialogPart-npc.txt◁
 
-VAR var_temp
-0
+▷dynamic_varPart◁
 
-VAR const_harvestGrowState
-2
-
-VAR const_goalMoney
-100
-
-VAR const_goalLimitDate
-10
-
-VAR var_calendarDate
-0
-
-VAR var_mushroomShippingBinCount
-0
-
-VAR const_mushroomSellPrice
-5
-
-VAR const_fieldUnlockPrice
-25
-
-VAR var_fieldLevel_0
-0
-
-VAR var_fieldGrowState_0
-0
-
-VAR var_fieldLevel_1
-0
-
-VAR var_fieldGrowState_1
-0
-
-VAR const_fieldOutputAmount
-9
-
-VAR var_skipNewDayChoice
-1
+▷constVarPart.txt◁
 
 

@@ -1,5 +1,6 @@
 package hundun.tool.factory.bitsy.farm.config;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +19,7 @@ public class FarmConfig {
     @Data
     public static class WildSlotConfig {
         private String gameId;
+        private Map<String, String> globalReplaceMap;
         //private String name = "forestWildSlot";
         private String gainItemId;
         private String emptyFrameCode;

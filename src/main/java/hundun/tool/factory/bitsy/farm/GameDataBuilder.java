@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 
 import hundun.tool.factory.bitsy.AbstractGameDataBuilder;
-import hundun.tool.factory.bitsy.farm.model.NewDayLogic;
 import hundun.tool.factory.bitsy.farm.model.WildSlotModel;
 import hundun.tool.factory.bitsy.farm.model.WildSlotModel.WildSlotInstanceInfo;
 import hundun.tool.factory.bitsy.farm.room.BaseRoom;
@@ -32,11 +31,10 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
     private Map<String, WildSlotModel> wildSlotModels = new HashMap<>();
     @Getter
     private Map<String, List<WildSlotInstanceInfo>> wildSlotInstancesMap = new HashMap<>();
-    private NewDayLogic newDayLogic;
     
     public void registerWildSlotModel(WildSlotModel model) {
-        wildSlotModels.put(model.getGameId(), model);
-        wildSlotInstancesMap.put(model.getGameId(), new ArrayList<>());
+        wildSlotModels.put(model.getPrototypeId(), model);
+        wildSlotInstancesMap.put(model.getPrototypeId(), new ArrayList<>());
     }
     
     public void registerMap() {
@@ -52,7 +50,7 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
         
     }
     
-    public void tryAddWildSlotInstance(String gameId, String roomGameId, int x, int y) {
+    public void tryAddWildSlotInstance(WildSlotModel model, int index, String gameId, String roomGameId, int x, int y) {
         var wildSlotInstances = wildSlotInstancesMap.get(gameId);
         if (wildSlotInstances == null) {
             log.warn("towerId = {} not found wildSlotInstance", gameId);
@@ -63,17 +61,16 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
             log.warn("roomGameId = {} not found mapModel", roomGameId);
             return;
         }
-        wildSlotInstances.add(new WildSlotInstanceInfo(mapModel.getRoomId(),mapModel.getGameId(), x, y));
+        wildSlotInstances.add(new WildSlotInstanceInfo(model, index, mapModel.getRoomId(),mapModel.getGameId(), x, y));
     }
     
     public void appendAll() {
         wildSlotModels.values().forEach(model -> model.appendAsBitsyCode(this));
-        newDayLogic.appendAsBitsyCode(this);
+        
     }
 
-    public void registerNewDayLogic() {
-        this.newDayLogic = new NewDayLogic();
-    }
+    
+
 
     
     

@@ -1,0 +1,44 @@
+VAR var_temp_choiceResult
+1
+
+VAR var_temp
+0
+
+VAR const_harvestGrowState
+2
+
+VAR const_goalMoney
+100
+
+VAR const_goalLimitDate
+10
+
+VAR var_calendarDate
+0
+
+VAR var_mushroomShippingBinCount
+0
+
+VAR const_mushroomSellPrice
+5
+
+VAR const_fieldUnlockPrice
+25
+
+VAR var_fieldLevel_0
+0
+
+VAR var_fieldGrowState_0
+0
+
+VAR var_fieldLevel_1
+0
+
+VAR var_fieldGrowState_1
+0
+
+VAR const_fieldOutputAmount
+9
+
+VAR var_skipNewDayChoice
+1

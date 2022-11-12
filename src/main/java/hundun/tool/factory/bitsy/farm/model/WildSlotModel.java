@@ -3,6 +3,7 @@ package hundun.tool.factory.bitsy.farm.model;
 import java.util.List;
 import java.util.Map;
 
+import hundun.tool.factory.bitsy.AbstractModel;
 import hundun.tool.factory.bitsy.IBitsyCodeProvider;
 import hundun.tool.factory.bitsy.farm.GameDataBuilder;
 import hundun.tool.factory.bitsy.farm.room.BaseRoom;
@@ -18,22 +19,94 @@ import lombok.Setter;
  * @author hundun
  * Created on 2022/05/25
  */
-public class WildSlotModel implements IBitsyCodeProvider<GameDataBuilder>{
+public class WildSlotModel extends AbstractModel implements IBitsyCodeProvider<GameDataBuilder>{
     
+    @Getter
     @Setter
-    String emptyFrameCode;
+    private String prototypeId;
     @Setter
-    String harvestFrameCode;
+    String prototypeEmptySprFrameCode;
+    @Setter
+    String prototypeHarvestSprFrameCode;
+    @Getter
+    @Setter
+    private String gainItemId;
     
-    static String protytypeEmptyOrHarvestSpriteTemplate = ""
-            + "SPR #sprId#\n"
-            + "#frameCode#"
-            + "NAME #sprId#\n"
+    public WildSlotModel() {
+        codeReplaceActionMap.put("prototypeId", () -> prototypeId);
+        codeReplaceActionMap.put("prototypeEmptySprFrameCode", () -> prototypeEmptySprFrameCode);
+        codeReplaceActionMap.put("prototypeHarvestSprFrameCode", () -> prototypeHarvestSprFrameCode);
+        codeReplaceActionMap.put("gainItemId", () -> gainItemId);
+        
+        
+        codeReplaceActionMap.put("protytypeEmptySprId", () -> protytypeEmptySprId());
+        codeReplaceActionMap.put("protytypeHarvestSprId", () -> protytypeHarvestSprId());
+        codeReplaceActionMap.put("stateVarArrayId", () -> stateVarArrayId());
+        codeReplaceActionMap.put("prototypeDialogId", () -> prototypeDialogId());
+        codeReplaceActionMap.put("prototypeDialogArg0Id", () -> prototypeDialogArg0Id());
+        codeReplaceActionMap.put("instanceSprArrayId", () -> instanceSprArrayId());
+    }
+
+    public String protytypeEmptySprId() {
+        return "spr_" + prototypeId + "_protytypeEmpty";
+    }
+    
+    public String protytypeHarvestSprId() {
+        return "spr_" + prototypeId + "_protytypeHarvest";
+    }
+    
+    String stateVarArrayId() {
+        return String.format("var_%s_states", prototypeId);
+    }
+
+    String prototypeDialogId() {
+        return String.format("dlg_%s_general", prototypeId);
+    };
+    
+    String prototypeDialogArg0Id() {
+        return String.format("arg_dlg_%s_general_0", prototypeId);
+    };
+    
+    public String instanceSprArrayId() {
+        return String.format("spr_%s_instances",
+                this.prototypeId
+                );
+    }
+    
+    static String prototypeDialogCodeTemplate =
+            "# ###\n" + 
+            "# arg_0 means index\n" + 
+            "# ###\n" + 
+            "DLG ▷prototypeDialogId◁\n" + 
+            "\"\"\"\n" + 
+            "{let_arrayItemValue = (getVariableByArrayItemNow \"▷stateVarArrayId◁, *▷prototypeDialogArg0Id◁\")}\n" + 
+            "{\n" + 
+            "  - let_arrayItemValue == 1 ?\n" + 
+            "    You gather 1 wild {printItem \"▷gainItemId◁\"}.\n" + 
+            "    {item \"▷gainItemId◁\" {{item \"▷gainItemId◁\"} + 1}}\n" + 
+            "    (setVariableByArrayItemNow \"▷stateVarArrayId◁, *▷prototypeDialogArg0Id◁, 0\")\n" + 
+            "    (imageByVarArrayItem \"SPR, ▷instanceSprArrayId◁, *▷prototypeDialogArg0Id◁, ▷protytypeEmptySprId◁\")\n" + 
+            "  - else ?\n" + 
+            "    Here is empty!\n" + 
+            "}\n" + 
+            "\"\"\"\n" + 
+            "NAME ▷prototypeDialogId◁";
+    
+    
+    static String prototypeEmptySprCodeTemplate = ""
+            + "SPR ▷protytypeEmptySprId◁\n"
+            + "▷prototypeEmptySprFrameCode◁"
+            + "NAME ▷protytypeEmptySprId◁\n"
             ;
     
+    static String prototypeHarvestSprCodeTemplate = ""
+            + "SPR ▷protytypeHarvestSprId◁\n"
+            + "▷prototypeHarvestSprFrameCode◁"
+            + "NAME ▷protytypeHarvestSprId◁\n"
+            ;
     
-    static String instanceSpriteTemplate = ""
-            + "SPR #sprId#\n"
+    static String instanceSprCodeTemplate = ""
+            + "SPR ▷instanceSprId◁\n"
             + "00000000\n"
             + "00111000\n"
             + "01000100\n"
@@ -42,122 +115,112 @@ public class WildSlotModel implements IBitsyCodeProvider<GameDataBuilder>{
             + "00010000\n"
             + "00000000\n"
             + "00010000\n"
-            + "NAME #sprId#\n"
-            + "DLG #instanceDlgId#\n"
-            + "POS #instanceFloorId# #x#,#y#\n"
+            + "NAME ▷instanceSprId◁\n"
+            + "DLG ▷instanceDlgId◁\n"
+            + "POS ▷roomId◁ ▷x◁,▷y◁\n"
             ;
     
     static String instanceDialogCodeTemplate = ""
-            + "DLG #instanceDlgId#\n"
+            + "DLG ▷instanceDlgId◁\n"
             + "\"\"\"\n"
-            + "{\n"
-            + "  - #stateVarId# == 1 ?\n"
-            + "    You gather 1 wild {printItem \"#gainItemId#\"}.\n"
-            + "    {item \"#gainItemId#\" {{item \"#gainItemId#\"} + 1}}\n"
-            + "    {#stateVarId# = 0}\n"
-            + "    (image \"SPR, #sprId#, #emptySprId#\")\n"
-            + "  - else ?\n"
-            + "    Here is empty!\n"
-            + "}"
+            + "{▷prototypeDialogArg0Id◁ = ▷index◁}\n"
+            + "(jump \"▷prototypeDialogId◁\")\n"
             + "\"\"\"\n"
-            + "NAME #instanceDlgId#\n"
+            + "NAME ▷instanceDlgId◁\n"
             ;
     
     
-    @Data
-    @AllArgsConstructor
-    public static class WildSlotInstanceInfo {
+    
+    @Getter
+    @Setter
+    public static class WildSlotInstanceInfo extends AbstractInstanceInfo<WildSlotModel>{
+        int index;
         String roomId;
         String roomGameId;
         int x;
         int y;
+        
+        public WildSlotInstanceInfo(WildSlotModel model, int index, String roomId, String roomGameId, int x, int y) {
+            super(model);
+            this.index = index;
+            this.roomId = roomId;
+            this.roomGameId = roomGameId;
+            this.x = x;
+            this.y = y;
+
+            codeReplaceActionMap.put("index", () -> String.valueOf(index));
+            codeReplaceActionMap.put("roomId", () -> roomId);
+            codeReplaceActionMap.put("roomGameId", () -> roomGameId);
+            codeReplaceActionMap.put("x", () -> String.valueOf(x));
+            codeReplaceActionMap.put("y", () -> String.valueOf(y));
+            codeReplaceActionMap.put("instanceId", () -> instanceId());
+            codeReplaceActionMap.put("instanceSprId", () -> instanceSprId());
+            codeReplaceActionMap.put("stateVarArrayItemId", () -> stateVarArrayItemId());
+            codeReplaceActionMap.put("instanceDlgId", () -> instanceDlgId());
+        }
+        
+        public String instanceId() {
+            return model.prototypeId + "_" + index;
+        }
+        
+        public String instanceSprId() {
+            return model.instanceSprArrayId() + "_" + index;
+        }
+        
+        
+        
+        public String stateVarArrayItemId() {
+            return model.stateVarArrayId() + "_" + index;
+        }
+        
+        public String instanceDlgId() {
+            return "dlg_" + instanceId();
+        }
+
+        
     }
     
-    @Getter
-    @Setter
-    private String gameId;
     
-    //private String name = "forestWildSlot";
-    @Getter
-    @Setter
-    private String gainItemId;
-    
-    
-    
-    public static String toStateVarId(String baseId) {
-        return "var_" + baseId + "_state";
-    }
-    
-    public static String toBaseId(String gameId, WildSlotInstanceInfo instanceInfo) {
-        return gameId + "_" + instanceInfo.getRoomGameId() + "_" + instanceInfo.getX() + "_" + instanceInfo.getY();
-    }
-    
-    public static String toInstanceSprId(String baseId) {
-        return "spr_" + baseId;
-    }
     
     @Override
     public void appendAsBitsyCode(GameDataBuilder gameDataBuilder) {
-        List<WildSlotInstanceInfo> instanceInfos = gameDataBuilder.getWildSlotInstancesMap().get(this.gameId);
+        List<WildSlotInstanceInfo> instanceInfos = gameDataBuilder.getWildSlotInstancesMap().get(this.prototypeId);
         for (var instanceInfo : instanceInfos) {
-            var baseId = toBaseId(gameId, instanceInfo);
-            var sprId = toInstanceSprId(baseId);
-            var instanceDlgId = "dlg_" + baseId + "";
-            var stateVarId = toStateVarId(baseId);
-            appendInstanceSpritePart(gameDataBuilder.getSpritePartBuilder(), instanceInfo, sprId, instanceDlgId);
-            appendInstanceDialogPart(gameDataBuilder.getDialogPartBuilder(), instanceInfo, sprId, instanceDlgId, stateVarId);
-            gameDataBuilder.getVarDefines().add(stateVarId);
+            gameDataBuilder.getSpritePartBuilder()
+                    .append(providerComment())
+                    .append(instanceInfo.codeReplaceActionAll(instanceSprCodeTemplate))
+                    .append("\n");
+            gameDataBuilder.getDialogPartBuilder()
+                    .append(providerComment())
+                    .append(instanceInfo.codeReplaceActionAll(instanceDialogCodeTemplate))
+                    .append("\n");
+            gameDataBuilder.getVarDefines().add(instanceInfo.stateVarArrayItemId());
         }
         appendProtptypePart(gameDataBuilder);
     }
 
 
-    public static String toEmptySprId(String gameId) {
-        return "spr_" + gameId + "_protytypeEmpty";
-    }
-    
-    public static String toHarvestSprId(String gameId) {
-        return "spr_" + gameId + "_protytypeHarvest";
-    }
 
     private void appendProtptypePart(GameDataBuilder gameDataBuilder) {
-        var protytypeEmptySpriteId = toEmptySprId(gameId);
-        var protytypeEmptyCode = protytypeEmptyOrHarvestSpriteTemplate
-                .replace("#sprId#", protytypeEmptySpriteId)
-                .replace("#frameCode#", emptyFrameCode)
-                ;
-        gameDataBuilder.getSpritePartBuilder().append(protytypeEmptyCode).append("\n");
+        gameDataBuilder.getSpritePartBuilder()
+                .append(providerComment())
+                .append(codeReplaceActionAll(prototypeEmptySprCodeTemplate))
+                .append("\n");
         
-        var protytypeHarvestSpriteId = toHarvestSprId(gameId);
-        var protytypeHarvestCode = protytypeEmptyOrHarvestSpriteTemplate
-                .replace("#sprId#", protytypeHarvestSpriteId)
-                .replace("#frameCode#", harvestFrameCode)
-                ;
-        gameDataBuilder.getSpritePartBuilder().append(protytypeHarvestCode).append("\n");
+        gameDataBuilder.getSpritePartBuilder()
+                .append(providerComment())
+                .append(codeReplaceActionAll(prototypeHarvestSprCodeTemplate))
+                .append("\n");
+    
+        
+        gameDataBuilder.getDialogPartBuilder()
+                .append(providerComment())
+                .append(codeReplaceActionAll(prototypeDialogCodeTemplate))
+                .append("\n");
     }
 
-    private void appendInstanceDialogPart(StringBuilder builder, WildSlotInstanceInfo instanceInfo,
-            String sprId, String instanceDlgId, String stateVarId) {
-        var code = instanceDialogCodeTemplate
-                .replace("#instanceDlgId#", instanceDlgId)
-                .replace("#sprId#", sprId)
-                .replace("#stateVarId#", stateVarId)
-                .replace("#gainItemId#", gainItemId)
-                .replace("#emptySprId#", toEmptySprId(gameId))
-                ;
-        builder.append(code).append("\n");
-    }
-
-    private void appendInstanceSpritePart(StringBuilder builder,
-            WildSlotInstanceInfo instanceInfo, String sprId, String instanceDlgId) {
-        var code = instanceSpriteTemplate
-                .replace("#sprId#", sprId)
-                .replace("#instanceDlgId#", instanceDlgId)
-                .replace("#instanceFloorId#", instanceInfo.getRoomId())
-                .replace("#x#", String.valueOf(instanceInfo.getX() + BaseRoom.playArea_X_offset))
-                .replace("#y#", String.valueOf(instanceInfo.getY() + BaseRoom.playArea_Y_offset))
-                ;
-        builder.append(code).append("\n");
+    @Override
+    public void appendGlobalReplaceMap(GameDataBuilder gameDataBuilder, Map<String, String> globalReplaceMap) {
         
     }
     

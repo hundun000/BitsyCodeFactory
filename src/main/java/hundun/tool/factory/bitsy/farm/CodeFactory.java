@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.yaml.snakeyaml.Yaml;
 
@@ -13,12 +14,14 @@ import com.mymt.data.MonsterData;
 import hundun.tool.factory.bitsy.farm.config.FarmConfig;
 import hundun.tool.factory.bitsy.farm.config.FarmConfig.WildSlotConfig;
 import hundun.tool.factory.bitsy.farm.model.WildSlotModel;
+import lombok.extern.slf4j.Slf4j;
 
 
 /**
  * @author hundun
  * Created on 2022/05/27
  */
+@Slf4j
 public class CodeFactory {
     
     public static void main(String[] args) throws IOException {
@@ -26,10 +29,15 @@ public class CodeFactory {
         initFromYml(gameDataBuilder);
 //        initInstance(gameDataBuilder);
 //        initMap(gameDataBuilder);
-        System.out.println(gameDataBuilder.build());
-        //log.info("done");
+        writeToFile(gameDataBuilder);
+        log.info("done");
     }
     
+    private static void writeToFile(GameDataBuilder gameDataBuilder) throws IOException  {
+        String text = gameDataBuilder.build();
+        Path filePath = Path.of("data/farm/output/gamedata.bitsy");
+        Files.writeString(filePath, text);
+    }
     
     private static void initFromYml(GameDataBuilder gameDataBuilder) throws IOException {
         
@@ -43,25 +51,26 @@ public class CodeFactory {
         String template = Files.readString(templatePath);
         
         gameDataBuilder.setGameDataTemplate(template);
-        gameDataBuilder.setGlobalInlineMap(farmConfig.getGlobalInlineValues());
+        gameDataBuilder.setGlobalReplaceMap(farmConfig.getGlobalInlineValues());
         gameDataBuilder.loadInlinePartsFolder("data/farm/constInlineParts");
         
         
         
         gameDataBuilder.registerMap();
-        gameDataBuilder.registerNewDayLogic();
         
         for (var config : farmConfig.getWildSlotConfigs()) {
             var model = new WildSlotModel();
-            model.setGameId(config.getGameId());
+            model.setPrototypeId(config.getGameId());
             model.setGainItemId(config.getGainItemId());
-            model.setEmptyFrameCode(config.getEmptyFrameCode());
-            model.setHarvestFrameCode(config.getHarvestFrameCode());
+            model.setPrototypeEmptySprFrameCode(config.getEmptyFrameCode());
+            model.setPrototypeHarvestSprFrameCode(config.getHarvestFrameCode());
             gameDataBuilder.registerWildSlotModel(model);
+            gameDataBuilder.addGlobalReplaceMap(config.getGlobalReplaceMap());
             config.getInstanceListOfRoomMap().forEach((roomGameId, instanceList) -> {
-                instanceList.forEach(pos -> {
-                    gameDataBuilder.tryAddWildSlotInstance(config.getGameId(), roomGameId, pos.get(0), pos.get(1));
-                });
+                for (int i = 0; i < instanceList.size(); i++) {
+                    List<Integer> pos = instanceList.get(i);
+                    gameDataBuilder.tryAddWildSlotInstance(model, i, config.getGameId(), roomGameId, pos.get(0), pos.get(1));
+                }
             });
         }
 
