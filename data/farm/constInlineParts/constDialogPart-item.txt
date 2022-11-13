@@ -1,5 +1,14 @@
 DLG listener_ondown_z
 """
+{
+  - var_ownHoe == true ?
+    (jump "dlg_useHoe")
+}
+"""
+NAME listener_ondown_z
+
+DLG dlg_useHoe
+"""
 {let_tileId = {readTileIdAtNow "+0, +0"}}
 {
   - let_tileId == "til_winterField_harvestHide" ?
@@ -15,7 +24,7 @@ DLG listener_ondown_z
     You can't dig here.
 }
 """
-NAME listener_ondown_z
+NAME dlg_useHoe
 
 DLG dlg_shippingBinSign
 At the end of each day, the businessman will gather the {printItem "itm_snowYam"} in the shipping bin and paid you {printItem "itm_money"}.

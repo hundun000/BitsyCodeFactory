@@ -1,3 +1,9 @@
+DLG dlg_onTitleStart
+"""
+{item "itm_money" 150}
+"""
+NAME dlg_onTitleStart
+
 DLG dlg_mayor_start
 """
 Welcome to the {print const_goalLimitDate}-day mushroom harvest festival. The goal is that you hold at least {print const_goalMoney} {printItem "itm_money"} at the {print const_goalLimitDate}-day end.(exit "rm_farm, 5, 0")(jump "dlg_newDay")
@@ -15,3 +21,60 @@ DLG dlg_mayor_fail
 You only hold {item "itm_money"} {printItem "itm_money"} and don't reach the goal. Please look forward to our next festival.
 """
 NAME mayor_fail
+
+DLG dlg_shopContainer_hop
+"""
+{arg_0 = 100}
+{arg_1 = "hoe"}
+{arg_dlg_shopContainer_general_checkComfirmed_buyDes = "You have the hoe now. Press key Z to use it in the farm field."}
+(jump "dlg_shopContainer_general")
+"""
+NAME dlg_shopContainer_hop
+
+# ##
+# arg_0 means price
+# ##
+DLG dlg_shopContainer_general
+"""
+The price of the {print arg_1} is {print arg_0}. {
+  - {item "itm_money"} >= arg_0 ?
+    {arg_0 = 1}
+  - else   
+    {arg_0 = 0}
+}(jump "dlg_shopContainer_general_ask")
+"""
+NAME dlg_shopContainer_general
+
+# ##
+# arg_0 means can_afford
+# ##
+DLG dlg_shopContainer_general_ask
+"""
+{
+  - arg_0 == 1 ?
+    {choice
+      - Yes
+        {arg_0 = 1}
+      - No
+        {arg_0 = 0}
+    }(jump "dlg_shopContainer_general_checkComfirmed")
+  - else
+    You can't afford it.
+}
+"""
+NAME dlg_shopContainer_general_ask
+
+# ##
+# arg_0 means confirmed
+# arg_dlg_shopContainer_general_checkComfirmed_buyDes
+# ##
+DLG dlg_shopContainer_general_checkComfirmed
+"""
+{
+  - arg_0 == 1 ?
+    {print arg_dlg_shopContainer_general_checkComfirmed_buyDes}{var_ownHoe = true}
+  - else?
+    You can do it later.
+}
+"""
+NAME dlg_shopContainer_general_checkComfirmed  

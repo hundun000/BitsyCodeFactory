@@ -1,4 +1,4 @@
-Harvest Mushroom
+Harvest Mushroom(jump "dlg_onTitleStart")
 
 # BITSY VERSION 7.10
 

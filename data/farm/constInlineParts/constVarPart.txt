@@ -4,6 +4,9 @@ VAR var_temp_choiceResult
 VAR var_temp
 0
 
+VAR var_ownHoe
+false
+
 VAR const_harvestGrowState
 2
 
