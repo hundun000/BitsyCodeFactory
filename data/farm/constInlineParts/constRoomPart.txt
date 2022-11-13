@@ -177,7 +177,7 @@ ITM itm_char_U 7,2
 ITM itm_char_W 8,4
 ITM itm_char_I 9,4
 ITM itm_char_N 10,4
-END dlh 7,12
+END dlg_end 7,12
 PAL pal_town
 
 ROOM rm_notReachGoal
@@ -205,7 +205,7 @@ ITM itm_char_F 7,4
 ITM itm_char_A 8,4
 ITM itm_char_L 10,4
 ITM itm_char_I 9,4
-END dli 7,12
+END dlg_end 7,12
 PAL pal_town
 
 ROOM rm_town

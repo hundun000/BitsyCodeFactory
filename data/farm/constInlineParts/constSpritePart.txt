@@ -236,7 +236,7 @@ SPR spr_tableRight
 11111111
 00000010
 NAME tableRight
-DLG dlg_table
+DLG dlg_tv
 POS rm_home 9,7
 
 SPR spx
@@ -249,7 +249,7 @@ SPR spx
 00001010
 11111010
 NAME tvRight
-DLG dli
+DLG dlg_end
 POS rm_home 9,6
 
 SPR spy
@@ -274,7 +274,7 @@ SPR spr_tableLeft
 11111111
 01000000
 NAME tableLeft
-DLG dlg_table
+DLG dlg_tv
 POS rm_home 8,7
 
 SPR spr_storage0
