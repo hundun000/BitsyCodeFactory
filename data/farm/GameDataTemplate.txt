@@ -12,13 +12,13 @@ Harvest Mushroom
 
 ▷constTilePart.txt◁
 
-▷dynamic_itemPart◁
-
-▷constItemPart.txt◁
-
 ▷dynamic_spritePart◁
 
 ▷constSpritePart.txt◁
+
+▷dynamic_itemPart◁
+
+▷constItemPart.txt◁
 
 ▷dynamic_dialogPart◁
 

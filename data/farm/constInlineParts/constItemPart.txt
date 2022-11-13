@@ -1,5 +1,5 @@
 
-SPR itm_mayor_start
+SPR spr_mayor_start
 00111100
 00011000
 00011000
@@ -17,11 +17,11 @@ SPR itm_mayor_start
 00111101
 00100100
 00100100
-NAME mayor_start
+NAME spr_mayor_start
 DLG dlg_mayor_start
 POS rm_start 8,10
 
-SPR spz
+SPR spr_mayor_win
 00111100
 00011000
 00011000
@@ -39,11 +39,11 @@ SPR spz
 00111101
 00100100
 00100100
-NAME mayor_win
+NAME spr_mayor_win
 DLG dlg_mayor_win
 POS rm_reachGoal 8,13
 
-SPR sq0
+SPR spr_mayor_fail
 00111100
 00011000
 00011000
@@ -61,82 +61,9 @@ SPR sq0
 00111101
 00100100
 00100100
-NAME mayor_fail
+NAME spr_mayor_fail
 DLG dlg_mayor_fail
 POS rm_notReachGoal 8,13
-
-ITM itm_fieldSlotChildren_0
-00000000
-00000000
-00000000
-00000000
-00000000
-00000000
-00000000
-01111110
-NAME fieldSlotChildren_0
-
-ITM itm_fieldSlotChildren_1
-00000000
-00000000
-00000000
-00000000
-00000000
-00000000
-00000000
-01111110
-NAME fieldSlotChildren_1
-
-ITM itm_fieldSlotChildren_empty
-00000000
-00000000
-00000000
-00000000
-00000000
-00011000
-00111100
-00011000
-NAME fieldSlotChildren_empty
-
-ITM itm_fieldSlotChildren_prepare
-00000000
-00000000
-00000000
-00011100
-00001000
-01001000
-00101000
-00011000
->
-00000000
-00000000
-00000000
-00001110
-00000100
-00100100
-00101000
-00011000
-NAME fieldSlotChildren_prepare
-
-ITM itm_fieldSlotChildren_harvest
-00000000
-00011100
-00111110
-00001000
-11101000
-01001000
-00101000
-00011000
->
-00000000
-00001110
-00011111
-00000100
-01110100
-00100100
-00101000
-00011000
-NAME fieldSlotChildren_harvest
 
 ITM itm_money
 00111100
@@ -314,7 +241,7 @@ ITM itm_char_N
 000000NaNNaN
 NAME char_N
 
-ITM itm_O
+ITM itm_char_O
 001110NaNNaN
 010001NaNNaN
 010001NaNNaN
