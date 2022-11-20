@@ -31,7 +31,20 @@ NAME spr_mayor_start
 DLG dlg_mayor_start
 POS rm_start 8,10
 
-SPR spr_shopContainer_hop
+SPR spr_shopHoe
+00000000
+00111100
+00100110
+00111110
+00100000
+00100000
+00100000
+00000000
+NAME spr_shopHoe
+DLG dlg_shopContainer_hop
+POS rm_shop 7,7
+
+SPR spr_shopAssistant
 00111100
 00011000
 00011000
@@ -49,9 +62,9 @@ SPR spr_shopContainer_hop
 00111101
 00100100
 00100100
-NAME spr_shopContainer_hop
-DLG dlg_shopContainer_hop
-POS rm_start 8,8
+NAME spr_shopAssistant
+DLG dlg_shopAssistant
+POS rm_shop 11,8
 
 SPR spr_mayor_win
 00111100
@@ -174,57 +187,6 @@ SPR spr_bed_5
 NAME bed5
 DLG dlg_newDay
 POS rm_home 11,9
-
-SPR spr_fieldSlot_empty
-00000000
-00000000
-00000000
-00000000
-00000000
-00011000
-00111100
-00011000
-NAME fieldSlot_empty
-
-SPR spr_fieldSlot_prepare
-00000000
-00000000
-00000000
-00011100
-00001000
-01001000
-00101000
-00011000
->
-00000000
-00000000
-00000000
-00001110
-00000100
-00100100
-00101000
-00011000
-NAME fieldSlot_prepare
-
-SPR spr_fieldSlot_harvest
-00000000
-00011100
-00111110
-00001000
-11101000
-01001000
-00101000
-00011000
->
-00000000
-00001110
-00011111
-00000100
-01110100
-00100100
-00101000
-00011000
-NAME fieldSlot_harvest
 
 SPR spr_tableRight
 00000010

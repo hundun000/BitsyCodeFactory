@@ -1,30 +1,30 @@
 DLG dlg_onTitleStart
 """
-{item "itm_money" 150}
+{item "itm_money" 0}
 """
 NAME dlg_onTitleStart
 
 DLG dlg_mayor_start
 """
-Welcome to the {print const_goalLimitDate}-day mushroom harvest festival. The goal is that you hold at least {print const_goalMoney} {printItem "itm_money"} at the {print const_goalLimitDate}-day end.(exit "rm_farm, 5, 0"){arg_0 = 1}(jump "dlg_newDay_comfirmed")
+Welcome to the {print const_goalLimitDate}-day winter farm festival. The goal is that you hold at least {print const_goalMoney}$ at the {print const_goalLimitDate}-day end.(exit "rm_farm, 5, 0"){arg_0 = 1}(jump "dlg_newDay_comfirmed")
 """
 NAME mayor_start
 
 DLG dlg_mayor_win
 """
-Congratulation! You reach the goal with {item "itm_money"} {printItem "itm_money"}. Please look forward to our next festival.
+Congratulation! You reach the goal with {item "itm_money"}$. Please look forward to our next festival.
 """
 NAME mayor_win
 
 DLG dlg_mayor_fail
 """
-You only hold {item "itm_money"} {printItem "itm_money"} and don't reach the goal. Please look forward to our next festival.
+You only hold {item "itm_money"}$ and don't reach the goal. Please look forward to our next festival.
 """
 NAME mayor_fail
 
 DLG dlg_shopContainer_hop
 """
-{arg_0 = 100}
+{arg_0 = const_hoeBuyPrice}
 {arg_1 = "hoe"}
 {arg_dlg_shopContainer_general_checkComfirmed_buyDes = "You have the hoe now. Press key Z to use it in the farm field."}
 (jump "dlg_shopContainer_general")
@@ -78,3 +78,10 @@ DLG dlg_shopContainer_general_checkComfirmed
 }
 """
 NAME dlg_shopContainer_general_checkComfirmed  
+
+
+DLG dlg_shopAssistant
+"""
+Welcome to our store.
+"""
+NAME dlg_shopAssistant

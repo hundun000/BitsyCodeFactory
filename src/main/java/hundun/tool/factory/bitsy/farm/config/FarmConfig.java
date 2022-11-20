@@ -19,6 +19,7 @@ public class FarmConfig {
     @Data
     public static class WildSlotConfig {
         private String gameId;
+        private String gameDescription;
         private Map<String, String> globalReplaceMap;
         //private String name = "forestWildSlot";
         private String gainItemId;

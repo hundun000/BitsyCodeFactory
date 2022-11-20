@@ -61,6 +61,7 @@ public class CodeFactory {
         for (var config : farmConfig.getWildSlotConfigs()) {
             var model = new WildSlotModel();
             model.setPrototypeId(config.getGameId());
+            model.setGameDescription(config.getGameDescription());
             model.setGainItemId(config.getGainItemId());
             model.setPrototypeEmptySprFrameCode(config.getEmptyFrameCode());
             model.setPrototypeHarvestSprFrameCode(config.getHarvestFrameCode());

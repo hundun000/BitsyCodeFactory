@@ -13,7 +13,7 @@ DLG dlg_useHoe
 {
   - let_tileId == "til_winterField_harvestHide" ?
     {item "itm_snowYam" {{item "itm_snowYam"} + 1}}
-    You dig out one {printItem "itm_snowYam"}!
+    You dig out one snow yam!
     (draw "TIL, til_winterField_emptyShow,+0,+0, rm_farm")
   - let_tileId == "til_winterField_emptyHide"?
     Here is empty.
@@ -27,11 +27,11 @@ DLG dlg_useHoe
 NAME dlg_useHoe
 
 DLG dlg_shippingBinSign
-At the end of each day, the businessman will gather the {printItem "itm_snowYam"} in the shipping bin and paid you {printItem "itm_money"}.
+At the end of each day, the businessman will gather the items in the shipping bin and paid you money.
 NAME shippingBinSign
 
 DLG dlg_fieldSign
-When you unlock the field, some {printItem "itm_snowYam"} will grow in it.
+When you have a hoe, dig the fields to find the snow yams in it.
 NAME fieldSign
 
 # ##
@@ -54,16 +54,16 @@ DLG dlg_newDay_comfirmed
         }
       - else ?
         Day {print var_calendarDate} comes...{
-          - var_mushroomShippingBinCount > 0 ?
-            {var_temp = var_mushroomShippingBinCount * const_mushroomSellPrice}
-            You sell {print var_mushroomShippingBinCount} {printItem "itm_snowYam"} and gain {print var_temp} {printItem "itm_money"}.
+          - var_shippingBinItemsCount > 0 ?
+            {var_temp = var_shippingBinItemsCount * const_snowYamSellPrice}
+            You sell {print var_shippingBinItemsCount} snow yam(s) and gain {print var_temp}$.
             {item "itm_money" {{item "itm_money"} + var_temp}}
-            {var_mushroomShippingBinCount = 0}
+            {var_shippingBinItemsCount = 0}
         }
         (randomVarArrayNow "var_snowYamWildSlot_states, 10, 2")
         (imageByVarArrayCondition "SPR, spr_snowYamWildSlot_instances, var_snowYamWildSlot_states, 10, spr_snowYamWildSlot_protytypeEmpty, spr_snowYamWildSlot_protytypeHarvest")
-        (random2DVarArrayNow "var_winterFieldState, 2, 3, 2")
-        (drawBy2DVarArrayCondition "var_winterFieldState, 2, 3, TIL, til_winterField_emptyHide, til_winterField_harvestHide, 10, 10, rm_farm")
+        (random2DVarArrayNow "var_winterFieldState, 3, 3, 2")
+        (drawBy2DVarArrayCondition "var_winterFieldState, 3, 3, TIL, til_winterField_emptyHide, til_winterField_harvestHide, 9, 4, rm_farm")
     }
 }
 """
@@ -86,11 +86,11 @@ DLG dlg_shippingBinLogic_choiceCase1
   - var_temp_choiceResult == 1 ?
     {
       - {item "itm_snowYam"} > 0 ?
-        {var_mushroomShippingBinCount = var_mushroomShippingBinCount + {item "itm_snowYam"}}
-        You put {print {item "itm_snowYam"}} {printItem "itm_snowYam"} into the shipping bin. Current count is {print var_mushroomShippingBinCount} {printItem "itm_snowYam"}.
+        {var_shippingBinItemsCount = var_shippingBinItemsCount + {item "itm_snowYam"}}
+        You put {print {item "itm_snowYam"}} snow yam(s) into the shipping bin. Current count is {print var_shippingBinItemsCount}.
         {item "itm_snowYam" 0}
       - else ?
-        You have no {printItem "itm_snowYam"}.
+        You don't have snow yam.
     }
 }(jump "dlg_shippingBinLogic_choiceCase2")
 """
@@ -102,11 +102,11 @@ DLG dlg_shippingBinLogic_choiceCase2
   - var_temp_choiceResult == 2 ?
     {
       - {item "itm_snowYam"} > 0 ?
-        {var_mushroomShippingBinCount = var_mushroomShippingBinCount + 1}
-        You put 1 {printItem "itm_snowYam"} into the shipping bin. Current count is {print var_mushroomShippingBinCount} {printItem "itm_snowYam"}.
+        {var_shippingBinItemsCount = var_shippingBinItemsCount + 1}
+        You put 1 snow yam into the shipping bin. Current count is {print var_shippingBinItemsCount}.
         {item "itm_snowYam" {{item "itm_snowYam"} - 1}}
       - else ?
-        You have no {printItem "itm_snowYam"}.
+        You don't have snow yam.
     }
 }
 """
@@ -114,7 +114,7 @@ NAME dlg_shippingBinLogic_choiceCase2
 
 DLG dlg_shippingBinLogic
 """
-Current count is {print var_mushroomShippingBinCount} {printItem "itm_snowYam"}. Put {printItem "itm_snowYam"} to shipping bin? {choice
+Current count is {print var_shippingBinItemsCount}. Put snow yam(s) to shipping bin? {choice
   - All
     {var_temp_choiceResult = 1}
   - One
@@ -127,7 +127,7 @@ NAME dlg_shippingBinLogic
 
 DLG dlg_storageLogic
 """
-You have {print var_temp} {printItem "itm_money"}, {print {item "itm_snowYam"}} {printItem "itm_snowYam"}.
+You have {print var_temp}$, {print {item "itm_snowYam"}} snow yam(s).
 """
 NAME dlg_storageLogic
 

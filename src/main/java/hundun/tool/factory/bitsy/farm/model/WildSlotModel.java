@@ -24,6 +24,9 @@ public class WildSlotModel extends AbstractModel implements IBitsyCodeProvider<G
     @Getter
     @Setter
     private String prototypeId;
+    @Getter
+    @Setter
+    private String gameDescription;
     @Setter
     String prototypeEmptySprFrameCode;
     @Setter
@@ -34,6 +37,7 @@ public class WildSlotModel extends AbstractModel implements IBitsyCodeProvider<G
     
     public WildSlotModel() {
         codeReplaceActionMap.put("prototypeId", () -> prototypeId);
+        codeReplaceActionMap.put("gameDescription", () -> gameDescription);
         codeReplaceActionMap.put("prototypeEmptySprFrameCode", () -> prototypeEmptySprFrameCode);
         codeReplaceActionMap.put("prototypeHarvestSprFrameCode", () -> prototypeHarvestSprFrameCode);
         codeReplaceActionMap.put("gainItemId", () -> gainItemId);
@@ -82,7 +86,7 @@ public class WildSlotModel extends AbstractModel implements IBitsyCodeProvider<G
             "{let_arrayItemValue = (getVariableByArrayItemNow \"▷stateVarArrayId◁, *▷prototypeDialogArg0Id◁\")}\n" + 
             "{\n" + 
             "  - let_arrayItemValue == 1 ?\n" + 
-            "    You gather 1 wild {printItem \"▷gainItemId◁\"}.\n" + 
+            "    You gather a wild ▷gameDescription◁.\n" + 
             "    {item \"▷gainItemId◁\" {{item \"▷gainItemId◁\"} + 1}}\n" + 
             "    (setVariableByArrayItemNow \"▷stateVarArrayId◁, *▷prototypeDialogArg0Id◁, 0\")\n" + 
             "    (imageByVarArrayItem \"SPR, ▷instanceSprArrayId◁, *▷prototypeDialogArg0Id◁, ▷protytypeEmptySprId◁\")\n" + 

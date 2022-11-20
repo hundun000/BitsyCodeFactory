@@ -1,4 +1,4 @@
-Harvest Mushroom(jump "dlg_onTitleStart")
+Winter farm festival(jump "dlg_onTitleStart")
 
 # BITSY VERSION 7.10
 
