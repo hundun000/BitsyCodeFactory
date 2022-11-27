@@ -50,7 +50,7 @@ public class TowerUiModel implements IBitsyCodeProvider<GameDataBuilder>{
     
     @Override
     public void appendAsBitsyCode(GameDataBuilder gameDataBuilder) {
-        gameDataBuilder.getVarDefines().addAll(varIdList);
+        varIdList.forEach(varId -> gameDataBuilder.getVarDefines().put(varId, "-1"));
         
         var stringBuilder = new StringBuilder();
         uiTileIdList.forEach(uiTileId -> {

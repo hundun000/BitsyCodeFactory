@@ -198,7 +198,7 @@ public class WildSlotModel extends AbstractModel implements IBitsyCodeProvider<G
                     .append(providerComment())
                     .append(instanceInfo.codeReplaceActionAll(instanceDialogCodeTemplate))
                     .append("\n");
-            gameDataBuilder.getVarDefines().add(instanceInfo.stateVarArrayItemId());
+            gameDataBuilder.getVarDefines().put(instanceInfo.stateVarArrayItemId(), "-1");
         }
         appendProtptypePart(gameDataBuilder);
     }
@@ -225,7 +225,8 @@ public class WildSlotModel extends AbstractModel implements IBitsyCodeProvider<G
 
     @Override
     public void appendGlobalReplaceMap(GameDataBuilder gameDataBuilder, Map<String, String> globalReplaceMap) {
-        
+        var instanceInfos = gameDataBuilder.getWildSlotInstancesMap().get(this.prototypeId);
+        globalReplaceMap.put("NUM_SNOW_YAM_WILD_SLOT", String.valueOf(instanceInfos.size()));
     }
     
 }

@@ -14,6 +14,7 @@ import com.mymt.data.MonsterData;
 import hundun.tool.factory.bitsy.farm.config.FarmConfig;
 import hundun.tool.factory.bitsy.farm.config.FarmConfig.WildSlotConfig;
 import hundun.tool.factory.bitsy.farm.model.WildSlotModel;
+import hundun.tool.factory.bitsy.farm.model.WildSpawnModel;
 import lombok.extern.slf4j.Slf4j;
 
 
@@ -61,7 +62,7 @@ public class CodeFactory {
         for (var config : farmConfig.getWildSlotConfigs()) {
             var model = new WildSlotModel();
             model.setPrototypeId(config.getGameId());
-            model.setGameDescription(config.getGameDescription());
+            model.setGameDescription(config.getGainItemGameDescription());
             model.setGainItemId(config.getGainItemId());
             model.setPrototypeEmptySprFrameCode(config.getEmptyFrameCode());
             model.setPrototypeHarvestSprFrameCode(config.getHarvestFrameCode());
@@ -75,6 +76,21 @@ public class CodeFactory {
             });
         }
 
-        
+        for (var config : farmConfig.getWildSpawnConfigs()) {
+            var model = new WildSpawnModel();
+            model.setPrototypeId(config.getPrototypeId());
+            model.setGainItemGameDescription(config.getGainItemGameDescription());
+            model.setGainItemId(config.getGainItemId());
+            model.setPrototypeItemFrameCode(config.getFrameCode());
+
+            gameDataBuilder.registerWildSpawnModel(model);
+            gameDataBuilder.addGlobalReplaceMap(config.getGlobalReplaceMap());
+            config.getInstanceListOfRoomMap().forEach((roomGameId, instanceList) -> {
+                for (int i = 0; i < instanceList.size(); i++) {
+                    List<Integer> pos = instanceList.get(i);
+                    gameDataBuilder.tryAddWildSpawnInstance(model, i, config.getPrototypeId(), roomGameId, pos.get(0), pos.get(1));
+                }
+            });
+        }
     }
 }

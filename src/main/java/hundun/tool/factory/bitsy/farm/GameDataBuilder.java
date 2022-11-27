@@ -8,6 +8,8 @@ import java.util.Map;
 import hundun.tool.factory.bitsy.AbstractGameDataBuilder;
 import hundun.tool.factory.bitsy.farm.model.WildSlotModel;
 import hundun.tool.factory.bitsy.farm.model.WildSlotModel.WildSlotInstanceInfo;
+import hundun.tool.factory.bitsy.farm.model.WildSpawnModel;
+import hundun.tool.factory.bitsy.farm.model.WildSpawnModel.WildSpawnInstanceInfo;
 import hundun.tool.factory.bitsy.farm.room.BaseRoom;
 import hundun.tool.factory.bitsy.farm.room.ForestRoom;
 import hundun.tool.factory.bitsy.tower.TowerBitsyItemModel;
@@ -30,7 +32,11 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
     @Getter
     private Map<String, WildSlotModel> wildSlotModels = new HashMap<>();
     @Getter
+    private Map<String, WildSpawnModel> wildSpawnModels = new HashMap<>();
+    @Getter
     private Map<String, List<WildSlotInstanceInfo>> wildSlotInstancesMap = new HashMap<>();
+    @Getter
+    private Map<String, List<WildSpawnInstanceInfo>> wildSpawnInstancesMap = new HashMap<>();
     
     public void registerWildSlotModel(WildSlotModel model) {
         wildSlotModels.put(model.getPrototypeId(), model);
@@ -51,22 +57,47 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
     }
     
     public void tryAddWildSlotInstance(WildSlotModel model, int index, String gameId, String roomGameId, int x, int y) {
-        var wildSlotInstances = wildSlotInstancesMap.get(gameId);
-        if (wildSlotInstances == null) {
-            log.warn("towerId = {} not found wildSlotInstance", gameId);
+        var instances = wildSlotInstancesMap.get(gameId);
+        if (instances == null) {
+            log.warn("gameId = {} not found Instances", gameId);
             return;
         }
         var mapModel = roomModels.get(roomGameId);
         if (mapModel == null) {
-            log.warn("roomGameId = {} not found mapModel", roomGameId);
+            log.warn("gameId = {} not found mapModel", roomGameId);
             return;
         }
-        wildSlotInstances.add(new WildSlotInstanceInfo(model, index, mapModel.getRoomId(),mapModel.getGameId(), x, y));
+        instances.add(new WildSlotInstanceInfo(model, index, mapModel.getRoomId(),mapModel.getGameId(), x, y));
     }
     
     public void appendAll() {
-        wildSlotModels.values().forEach(model -> model.appendAsBitsyCode(this));
-        
+        wildSlotModels.values().forEach(model -> {
+            model.appendAsBitsyCode(this);
+            model.appendGlobalReplaceMap(this, globalReplaceMap);
+        });
+        wildSpawnModels.values().forEach(model -> {
+            model.appendAsBitsyCode(this);
+            model.appendGlobalReplaceMap(this, globalReplaceMap);
+        });
+    }
+
+    public void registerWildSpawnModel(WildSpawnModel model) {
+        wildSpawnModels.put(model.getPrototypeId(), model);
+        wildSpawnInstancesMap.put(model.getPrototypeId(), new ArrayList<>());
+    }
+
+    public void tryAddWildSpawnInstance(WildSpawnModel model, int index, String gameId, String roomGameId, int x, int y) {
+        var instances = wildSpawnInstancesMap.get(gameId);
+        if (instances == null) {
+            log.warn("gameId = {} not found Instances", gameId);
+            return;
+        }
+        var mapModel = roomModels.get(roomGameId);
+        if (mapModel == null) {
+            log.warn("gameId = {} not found mapModel", roomGameId);
+            return;
+        }
+        instances.add(new WildSpawnInstanceInfo(model, index, mapModel.getRoomId(),mapModel.getGameId(), x, y));
     }
 
     

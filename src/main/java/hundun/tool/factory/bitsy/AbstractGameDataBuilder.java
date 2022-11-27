@@ -4,6 +4,7 @@ import java.io.File;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -43,7 +44,7 @@ public abstract class AbstractGameDataBuilder {
     @Setter
     protected Map<String, String> globalReplaceMap = new HashMap<>();
     @Getter
-    protected List<String> varDefines = new ArrayList<>();
+    protected Map<String, String> varDefines = new LinkedHashMap<>();
     
     protected abstract void appendAll();
     
@@ -93,7 +94,10 @@ public abstract class AbstractGameDataBuilder {
     protected String buildVarDefinePartCode() {
         StringBuilder varDefinePartBuilder = new StringBuilder();
         varDefinePartBuilder.append(IBitsyCodeProvider.providerComment(this.getClass())).append("# --------------------\n\n");
-        varDefines.forEach(varId -> varDefinePartBuilder.append("VAR ").append(varId).append("\n-1\n\n"));
+        varDefines.entrySet().forEach(entry -> {
+            varDefinePartBuilder.append("VAR ").append(entry.getKey()).append("\n");
+            varDefinePartBuilder.append(entry.getValue()).append("\n\n");
+        });
         return varDefinePartBuilder.toString();
     }
     

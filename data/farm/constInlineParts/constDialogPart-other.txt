@@ -73,10 +73,12 @@ DLG dlg_newDay_comfirmed
             {item "itm_money" {{item "itm_money"} + var_temp}}
             {var_shippingBinItemsCount = 0}
         }
-        (randomVarArrayNow "var_snowYamWildSlot_states, 10, 2")
-        (imageByVarArrayCondition "SPR, spr_snowYamWildSlot_instances, var_snowYamWildSlot_states, 10, spr_snowYamWildSlot_protytypeEmpty, spr_snowYamWildSlot_protytypeHarvest")
+        (randomVarArrayNow "var_snowYamWildSlot_states, ▷NUM_SNOW_YAM_WILD_SLOT◁, 2")
+        (imageByVarArrayCondition "SPR, spr_snowYamWildSlot_instances, var_snowYamWildSlot_states, ▷NUM_SNOW_YAM_WILD_SLOT◁, spr_snowYamWildSlot_protytypeEmpty, spr_snowYamWildSlot_protytypeHarvest")
+        (randomVarArrayNow "var_wildSpawnState, ▷NUM_SNOW_YAM_WILD_SPAWN◁, 2")
+        (drawDiscreteByVarArrayCondition "var_wildSpawnState, ▷NUM_SNOW_YAM_WILD_SPAWN◁, ITM, 0, itm_snowYamWildSpawn, var_snowYamWildSpawn_spawnX, var_snowYamWildSpawn_spawnY, rm_forest")
         (random2DVarArrayNow "var_winterFieldState, 3, 3, 2")
-        (drawBy2DVarArrayCondition "var_winterFieldState, 3, 3, TIL, til_winterField_emptyHide, til_winterField_harvestHide, 9, 4, rm_farm")
+        (drawBoxBy2DVarArrayCondition "var_winterFieldState, 3, 3, TIL, til_winterField_emptyHide, til_winterField_harvestHide, 9, 4, rm_farm")
     }
 }
 """
