@@ -22,6 +22,8 @@ Winter farm festival(jump "dlg_onTitleStart")
 
 ▷dynamic_dialogPart◁
 
+▷constDialogPart-other.txt◁
+
 ▷constDialogPart-item.txt◁
 
 ▷constDialogPart-npc.txt◁

@@ -23,14 +23,47 @@ NAME til_other_exitHint
 
 TIL til_outdoor_grass
 00000000
-01010000
-00100000
 00000000
-00001010
-00000100
+00000000
+00000000
+00000000
+00000000
 00000000
 00000000
 NAME til_outdoor_grass
+
+TIL til_outdoor_grass_footprint
+00000000
+00100000
+01010000
+00100000
+00000100
+00001010
+00000100
+00000000
+NAME til_outdoor_grass_footprint
+
+TIL til_outdoor_townRoad
+00000000
+00000000
+00000000
+00000000
+00000000
+00000000
+00000000
+00000000
+NAME til_outdoor_townRoad
+
+TIL til_outdoor_townRoad_footprint
+00000000
+00100000
+01010000
+00100000
+00000100
+00001010
+00000100
+00000000
+NAME til_outdoor_townRoad_footprint
 
 TIL til_winterField_emptyShow
 11111111

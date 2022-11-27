@@ -1,0 +1,83 @@
+DLG dlg_onTitleStart
+"""
+{item "itm_money" 0}
+"""
+NAME dlg_onTitleStart
+
+DLG listener_ondown_z
+"""
+{
+  - var_ownHoe == true ?
+    (jump "dlg_useHoe")
+}
+"""
+NAME listener_ondown_z
+
+DLG listener_onMovePlayer
+"""
+{let_tileId = {readTileIdAtNow "+0, +0"}}
+{
+  - let_tileId == "til_outdoor_grass" ?
+    (draw "TIL, til_outdoor_grass_footprint,+0,+0")
+  - let_tileId == "til_outdoor_townRoad" ?
+    (draw "TIL, til_outdoor_townRoad_footprint,+0,+0")
+}
+"""
+NAME listener_onMovePlayer
+
+DLG dlg_useHoe
+"""
+{let_tileId = {readTileIdAtNow "+0, +0"}}
+{
+  - let_tileId == "til_winterField_harvestHide" ?
+    {item "itm_snowYam" {{item "itm_snowYam"} + 1}}
+    You dig out one snow yam!
+    (draw "TIL, til_winterField_emptyShow,+0,+0, rm_farm")
+  - let_tileId == "til_winterField_emptyHide"?
+    Here is empty.
+    (draw "TIL, til_winterField_emptyShow,+0,+0, rm_farm")
+  - let_tileId == "til_winterField_emptyShow" ?
+    Here is empty.
+  - else ?
+    You can't dig here.
+}
+"""
+NAME dlg_useHoe
+
+# ##
+# arg_0 means choiceResult
+# ##
+DLG dlg_newDay_comfirmed
+"""
+{
+  - arg_0 == 1 ?
+    {var_calendarDate = var_calendarDate + 1}
+    (replaceAll "TIL, til_outdoor_grass_footprint, TIL, til_outdoor_grass, rm_farm")
+    (replaceAll "TIL, til_outdoor_grass_footprint, TIL, til_outdoor_grass, rm_forest")
+    (replaceAll "TIL, til_outdoor_townRoad_footprint, TIL, til_outdoor_townRoad, rm_town")
+    {
+      - var_calendarDate > const_goalLimitDate ?
+        {
+          - {item "itm_money"} >= const_goalMoney ?
+            You reach the goal!{pg}
+            (exitNow "rm_reachGoal, 7, 15")
+          - else ? 
+            You don't reach the goal!{pg}
+            (exitNow "rm_notReachGoal, 7, 15")
+        }
+      - else ?
+        Day {print var_calendarDate} comes...{
+          - var_shippingBinItemsCount > 0 ?
+            {var_temp = var_shippingBinItemsCount * const_snowYamSellPrice}
+            You sell {print var_shippingBinItemsCount} snow yam(s) and gain {print var_temp}$.
+            {item "itm_money" {{item "itm_money"} + var_temp}}
+            {var_shippingBinItemsCount = 0}
+        }
+        (randomVarArrayNow "var_snowYamWildSlot_states, 10, 2")
+        (imageByVarArrayCondition "SPR, spr_snowYamWildSlot_instances, var_snowYamWildSlot_states, 10, spr_snowYamWildSlot_protytypeEmpty, spr_snowYamWildSlot_protytypeHarvest")
+        (random2DVarArrayNow "var_winterFieldState, 3, 3, 2")
+        (drawBy2DVarArrayCondition "var_winterFieldState, 3, 3, TIL, til_winterField_emptyHide, til_winterField_harvestHide, 9, 4, rm_farm")
+    }
+}
+"""
+NAME dlg_newDay_comfirmed

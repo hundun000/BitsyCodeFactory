@@ -1,9 +1,3 @@
-DLG dlg_onTitleStart
-"""
-{item "itm_money" 0}
-"""
-NAME dlg_onTitleStart
-
 DLG dlg_mayor_start
 """
 Welcome to the {print const_goalLimitDate}-day winter farm festival. The goal is that you hold at least {print const_goalMoney}$ at the {print const_goalLimitDate}-day end.(exit "rm_farm, 5, 0"){arg_0 = 1}(jump "dlg_newDay_comfirmed")
