@@ -64,7 +64,7 @@ NAME dlg_shippingBinLogic
 
 DLG dlg_storageLogic
 """
-You have {print var_temp}$, {print {item "itm_snowYam"}} snow yam(s).
+You have {say {item "itm_money"}}$, {say {item "itm_snowYam"}} snow yam(s).
 """
 NAME dlg_storageLogic
 

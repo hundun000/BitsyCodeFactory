@@ -1,6 +1,9 @@
 VAR var_ownHoe
 false
 
+VAR var_ownAxe
+false
+
 VAR const_harvestGrowState
 2
 
@@ -20,4 +23,7 @@ VAR const_snowYamSellPrice
 5
 
 VAR const_hoeBuyPrice
+10
+
+VAR const_axeBuyPrice
 10

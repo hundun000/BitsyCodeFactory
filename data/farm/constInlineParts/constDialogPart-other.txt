@@ -1,6 +1,6 @@
 DLG dlg_onTitleStart
 """
-{item "itm_money" 0}
+{item "itm_money" 15}
 """
 NAME dlg_onTitleStart
 
@@ -12,6 +12,17 @@ DLG listener_ondown_z
 }
 """
 NAME listener_ondown_z
+
+DLG dlg_roadBlock
+"""
+{
+  - var_ownAxe == true ?
+    You destory the road block.(eraseAll "SPR, spr_roadBlock0, rm_forest")(eraseAll "SPR, spr_roadBlock1, rm_forest")
+  - else ?
+    You need an axe to destory the road block.
+}
+"""
+NAME dlg_roadBlock
 
 DLG listener_onMovePlayer
 """
