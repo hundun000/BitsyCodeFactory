@@ -164,17 +164,17 @@ public class WildSlotModel extends AbstractModel implements IBitsyCodeProvider<G
         }
         
         public String instanceId() {
-            return model.prototypeId + "_" + index;
+            return model.prototypeId + "_" + roomGameId + "_" + index;
         }
         
         public String instanceSprId() {
-            return model.instanceSprArrayId() + "_" + index;
+            return model.instanceSprArrayId() + "_" + roomGameId + "_" + index;
         }
         
         
         
         public String stateVarArrayItemId() {
-            return model.stateVarArrayId() + "_" + index;
+            return model.stateVarArrayId() + "_" + roomGameId + "_" + index;
         }
         
         public String instanceDlgId() {

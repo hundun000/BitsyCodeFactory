@@ -7,7 +7,18 @@ SPR A
 10111101
 00100100
 00100100
-POS rm_start 1,9
+POS rm_start 0,9
+
+SPR spr_A_forCover
+00011000
+00011000
+00011000
+00111100
+01111110
+10111101
+00100100
+00100100
+POS rm_forCover 9,7
 
 SPR spr_mayor_start
 00111100
@@ -29,13 +40,13 @@ SPR spr_mayor_start
 00100100
 NAME spr_mayor_start
 DLG dlg_mayor_start
-POS rm_start 8,10
+POS rm_start 15,9
 
 SPR spr_shopHoe
 00000000
 00111100
-00100110
-00111110
+00100010
+00111100
 00100000
 00100000
 00100000
@@ -99,7 +110,7 @@ SPR spr_mayor_end
 00100100
 NAME spr_mayor_end
 DLG dlg_mayor_end
-POS rm_end 15,9
+POS rm_end 0,9
 
 SPR spr_bed_0
 00111111

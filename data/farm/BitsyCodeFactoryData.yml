@@ -1,5 +1,9 @@
 !!hundun.tool.factory.bitsy.farm.config.FarmConfig
-globalInlineValues: {}
+globalInlineValues: 
+    "WINTER_FIELD_WIDTH": "3"
+    "WINTER_FIELD_HEIGHT": "3"
+    "WINTER_FIELD_X0": "9"
+    "WINTER_FIELD_Y0": "4"
 wildSlotConfigs:
     -
         gameId: "snowYamWildSlot"
@@ -32,18 +36,8 @@ wildSlotConfigs:
             00000000
             00011000
             00100100
-        instanceListOfRoomMap:
-            forest: 
-                - [4,3]
-                - [10,3]
-                - [13,4]
-                - [3,6]
-                - [12,9]
-                - [4,10]
-                - [2,11]
-                - [5,14]
-                - [8,14]
-                - [13,12]
+        instanceListOfRoomMap: {}
+
 # ----------------------------------------------
 wildSpawnConfigs:
     -
@@ -70,7 +64,20 @@ wildSpawnConfigs:
             00100100
         instanceListOfRoomMap:
             forest: 
-                - [5,7]
-                - [5,8]
-                - [6,7]
-                - [6,8]                 
+                - [4,3]
+                - [10,3]
+                - [13,4]
+                - [3,6]
+                - [12,9]
+                - [4,10]
+                - [2,11]
+                - [5,14] 
+            lake: 
+                - [4,3]
+                - [10,3]
+                - [13,4]
+                - [2,6]
+                - [12,15]
+                - [3,10]
+                - [2,12]
+                - [5,14]

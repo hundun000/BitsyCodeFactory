@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.yaml.snakeyaml.Yaml;
 
@@ -82,7 +83,14 @@ public class CodeFactory {
             model.setGainItemGameDescription(config.getGainItemGameDescription());
             model.setGainItemId(config.getGainItemId());
             model.setPrototypeItemFrameCode(config.getFrameCode());
-
+            var instanceMapCount = config.getInstanceListOfRoomMap().entrySet().stream()
+                    .collect(Collectors.toMap(
+                            entry -> entry.getKey(), 
+                            entry -> entry.getValue().size()
+                            ))
+                    ;
+            model.setInstanceMapCount(instanceMapCount);        
+                    
             gameDataBuilder.registerWildSpawnModel(model);
             gameDataBuilder.addGlobalReplaceMap(config.getGlobalReplaceMap());
             config.getInstanceListOfRoomMap().forEach((roomGameId, instanceList) -> {

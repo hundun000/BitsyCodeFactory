@@ -1,6 +1,6 @@
 DLG dlg_onTitleStart
 """
-{item "itm_money" 15}
+{item "itm_money" 0}
 """
 NAME dlg_onTitleStart
 
@@ -63,17 +63,18 @@ DLG dlg_newDay_comfirmed
     {var_calendarDate = var_calendarDate + 1}
     (replaceAll "TIL, til_outdoor_grass_footprint, TIL, til_outdoor_grass, rm_farm")
     (replaceAll "TIL, til_outdoor_grass_footprint, TIL, til_outdoor_grass, rm_forest")
+    (replaceAll "TIL, til_outdoor_grass_footprint, TIL, til_outdoor_grass, rm_lake")
     {
       - var_calendarDate > const_goalLimitDate ?
         {
           - {item "itm_money"} >= const_goalMoney ?
             You reach the goal!{pg}
             {var_endSuccessful = true}
-            (exitNow "rm_end, 7, 15")
+            (exitNow "rm_end, 15, 9")
           - else ? 
             You don't reach the goal!{pg}
             {var_endSuccessful = false}
-            (exitNow "rm_end, 7, 15")
+            (exitNow "rm_end, 15, 9")
         }
       - else ?
         Day {print var_calendarDate} comes...{
@@ -85,10 +86,14 @@ DLG dlg_newDay_comfirmed
         }
         (randomVarArrayNow "var_snowYamWildSlot_states, ▷NUM_SNOW_YAM_WILD_SLOT◁, 2")
         (imageByVarArrayCondition "SPR, spr_snowYamWildSlot_instances, var_snowYamWildSlot_states, ▷NUM_SNOW_YAM_WILD_SLOT◁, spr_snowYamWildSlot_protytypeEmpty, spr_snowYamWildSlot_protytypeHarvest")
-        (randomVarArrayNow "var_wildSpawnState, ▷NUM_SNOW_YAM_WILD_SPAWN◁, 2")
-        (drawDiscreteByVarArrayCondition "var_wildSpawnState, ▷NUM_SNOW_YAM_WILD_SPAWN◁, ITM, 0, itm_snowYamWildSpawn, var_snowYamWildSpawn_spawnX, var_snowYamWildSpawn_spawnY, rm_forest")
-        (random2DVarArrayNow "var_winterFieldState, 3, 3, 2")
-        (drawBoxBy2DVarArrayCondition "var_winterFieldState, 3, 3, TIL, til_winterField_emptyHide, til_winterField_harvestHide, 9, 4, rm_farm")
+        (randomVarArrayNow "var_wildSpawnState_forest, ▷NUM_SNOW_YAM_WILD_SPAWN_FOREST◁, 2")
+        (randomVarArrayNow "var_wildSpawnState_lake, ▷NUM_SNOW_YAM_WILD_SPAWN_LAKE◁, 2")
+        (eraseAllNow "ITM, itm_snowYamWildSpawn, rm_forest")
+        (eraseAllNow "ITM, itm_snowYamWildSpawn, rm_lake")
+        (drawDiscreteByVarArrayCondition "var_wildSpawnState_forest, ▷NUM_SNOW_YAM_WILD_SPAWN_FOREST◁, ITM, 0, itm_snowYamWildSpawn, var_snowYamWildSpawn_spawnX_forest, var_snowYamWildSpawn_spawnY_forest, rm_forest")
+        (drawDiscreteByVarArrayCondition "var_wildSpawnState_lake, ▷NUM_SNOW_YAM_WILD_SPAWN_LAKE◁, ITM, 0, itm_snowYamWildSpawn, var_snowYamWildSpawn_spawnX_lake, var_snowYamWildSpawn_spawnY_lake, rm_lake")
+        (random2DVarArrayNow "var_winterFieldState, ▷WINTER_FIELD_WIDTH◁, ▷WINTER_FIELD_HEIGHT◁, 2")
+        (drawBoxBy2DVarArrayCondition "var_winterFieldState, ▷WINTER_FIELD_WIDTH◁,  ▷WINTER_FIELD_HEIGHT◁, TIL, til_winterField_emptyHide, til_winterField_harvestHide, ▷WINTER_FIELD_X0◁, ▷WINTER_FIELD_Y0◁, rm_farm")
     }
 }
 """

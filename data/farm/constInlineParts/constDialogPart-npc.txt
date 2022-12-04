@@ -8,9 +8,9 @@ DLG dlg_mayor_end
 """
 {
   - var_endSuccessful == true ?
-    Congratulation! You reach the goal with {say {item "itm_money"}}$. Please look forward to our next festival.{end}
+    Congratulation! You reach the goal with {say {item "itm_money"}}$. Please look forward to our next festival.{pg}{end}
   - else ?
-    You only hold {say {item "itm_money"}}$ and don't reach the goal. Please look forward to our next festival.{end}
+    You only hold {say {item "itm_money"}}$ and don't reach the goal. Please look forward to our next festival.{pg}{end}
 }
 """
 NAME dlg_mayor_end
@@ -43,7 +43,7 @@ NAME dlg_shopContainer_axe
 # ##
 DLG dlg_shopContainer_general
 """
-The price of the {print arg_1} is {print arg_0}. {
+The price of the {print arg_1} is {print arg_0}$. {
   - {item "itm_money"} >= arg_0 ?
     {arg_0 = true}
   - else   
@@ -82,7 +82,7 @@ DLG dlg_shopContainer_general_checkComfirmed
 {
   - arg_0 == true ?
     {print arg_dlg_shopContainer_general_checkComfirmed_buyDes}
-    {item "itm_money" {{item "itm_money"} - arg_1}}
+    {item "itm_money" {{item "itm_money"} - arg_dlg_shopContainer_general_checkComfirmed_price}}
     (setVariableByPointerNow "arg_dlg_shopContainer_general_checkComfirmed_buyFlagPointer, true, AS_BOOL")
   - else?
     You can do it later.

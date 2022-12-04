@@ -2,6 +2,8 @@ Winter farm festival(jump "dlg_onTitleStart")
 
 # BITSY VERSION 7.10
 
+# check "▷" and "◁" not in output gamedata
+
 ! ROOM_FORMAT 1
 
 ▷dynamic_roomPart◁

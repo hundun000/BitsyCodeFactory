@@ -46,13 +46,17 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
     public void registerMap() {
         
         
-        ForestRoom forestRoom = new ForestRoom();
-        forestRoom.setRoomId("rm_forest");
-        forestRoom.setGameId("forest");
+        BaseRoom room;
         
-        roomModels.put(forestRoom.getGameId(), forestRoom);
+        room = new BaseRoom();
+        room.setRoomId("rm_forest");
+        room.setGameId("forest");
+        roomModels.put(room.getGameId(), room);
         
-        // FIXME temp hardcode
+        room = new BaseRoom();
+        room.setRoomId("rm_lake");
+        room.setGameId("lake");
+        roomModels.put(room.getGameId(), room);
         
     }
     

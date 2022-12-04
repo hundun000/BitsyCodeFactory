@@ -7,11 +7,8 @@ false
 VAR var_endSuccessful
 false
 
-VAR const_harvestGrowState
-2
-
 VAR const_goalMoney
-50
+100
 
 VAR const_goalLimitDate
 5
@@ -26,7 +23,7 @@ VAR const_snowYamSellPrice
 5
 
 VAR const_hoeBuyPrice
-10
+25
 
 VAR const_axeBuyPrice
-10
+15

@@ -110,30 +110,33 @@ til_outdoor_grass,til_outdoor_pineTree4,til_outdoor_pineTree5,til_outdoor_pineTr
 NAME rm_forest
 EXT 6,1 rm_farm 5,14
 EXT 7,1 rm_farm 6,14
-EXT 15,10 rm_lake 0,10
-EXT 15,11 rm_lake 0,11
-EXT 15,12 rm_lake 0,12
+EXT 15,10 rm_lake 1,10
+EXT 15,11 rm_lake 1,11
+EXT 15,12 rm_lake 1,12
 PAL pal_forest
 
 ROOM rm_lake
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+til_outdoor_grass,til_outdoor_pineTree0,til_outdoor_pineTree1,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_pineTree0,til_outdoor_pineTree1,til_outdoor_pineTree0,til_outdoor_pineTree1
+til_outdoor_pineTree0,til_outdoor_pineTree1,til_outdoor_pineTree3,til_outdoor_stone0,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_pineTree2,til_outdoor_pineTree3,til_outdoor_pineTree2,til_outdoor_pineTree3
+til_outdoor_pineTree2,til_outdoor_pineTree3,til_outdoor_pineTree5,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_stone0,til_outdoor_pineTree4,til_outdoor_pineTree5,til_outdoor_pineTree4,til_outdoor_pineTree5
+til_outdoor_pineTree4,til_outdoor_pineTree5,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_lake1,til_outdoor_lake2,til_outdoor_lake2,til_outdoor_lake2,til_outdoor_lake3,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_stone0
+til_outdoor_pineTree0,til_outdoor_pineTree1,til_outdoor_grass,til_outdoor_lake1,til_outdoor_lake2,til_outdoor_lake11,til_outdoor_lakeIce0,til_outdoor_lakeIce1,til_outdoor_lakeIce0,til_outdoor_lake13,til_outdoor_lake2,til_outdoor_lake3,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass
+til_outdoor_pineTree2,til_outdoor_pineTree3,til_outdoor_grass,til_outdoor_lake6,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lake13,til_outdoor_lake2,til_outdoor_lake3,til_outdoor_grass,til_outdoor_grass
+til_outdoor_pineTree4,til_outdoor_pineTree5,til_outdoor_grass,til_outdoor_lake6,til_outdoor_lakeIce1,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce1,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lake6,til_outdoor_grass,til_outdoor_grass
+til_outdoor_pineTree0,til_outdoor_pineTree1,til_outdoor_grass,til_outdoor_lake6,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce1,til_outdoor_lakeIce0,til_outdoor_lake6,til_outdoor_grass,til_outdoor_grass
+til_outdoor_pineTree2,til_outdoor_pineTree3,til_outdoor_grass,til_outdoor_lake13,til_outdoor_lake17,til_outdoor_lakeIce0,til_outdoor_lakeIce1,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lake19,til_outdoor_lake9,til_outdoor_grass,til_outdoor_grass
+til_outdoor_pineTree4,til_outdoor_pineTree5,til_outdoor_grass,til_outdoor_grass,til_outdoor_lake4,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce0,til_outdoor_lakeIce1,til_outdoor_lakeIce0,til_outdoor_lake19,til_outdoor_lake9,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass
+til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_lake7,til_outdoor_lake8,til_outdoor_lake8,til_outdoor_lake8,til_outdoor_lake8,til_outdoor_lake8,til_outdoor_lake8,til_outdoor_lake9,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass
+til_other_exitHintLeft0,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass
+til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_pineTree0,til_outdoor_pineTree1
+til_outdoor_pineTree0,til_outdoor_pineTree1,til_outdoor_pineTree0,til_outdoor_pineTree1,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_pineTree0,til_outdoor_pineTree1,til_outdoor_grass,til_outdoor_grass,til_outdoor_pineTree2,til_outdoor_pineTree3
+til_outdoor_pineTree2,til_outdoor_pineTree3,til_outdoor_pineTree2,til_outdoor_pineTree3,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_pineTree2,til_outdoor_pineTree3,til_outdoor_grass,til_outdoor_grass,til_outdoor_pineTree4,til_outdoor_pineTree5
+til_outdoor_pineTree4,til_outdoor_pineTree5,til_outdoor_pineTree4,til_outdoor_pineTree5,til_outdoor_stone0,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_pineTree4,til_outdoor_pineTree5,til_outdoor_grass,til_outdoor_grass,til_outdoor_grass,til_outdoor_stone0
 NAME rm_lake
 PAL pal_forest
+EXT 0,10 rm_forest 14,10
+EXT 0,11 rm_forest 14,11
+EXT 0,12 rm_forest 14,12
 
 ROOM rm_start
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -199,3 +202,42 @@ EXT 8,5 rm_shop 8,12
 EXT 7,15 rm_farm 5,1
 EXT 8,15 rm_farm 6,1
 PAL pal_town
+
+ROOM rm_forCover
+0,0,0,0,til_outdoor_pineTree0,til_outdoor_pineTree1,0,til_outdoor_grass_footprint,0,til_outdoor_pineTree0,til_outdoor_pineTree1,0,0,0,0,0
+0,0,til_outdoor_pineTree0,til_outdoor_pineTree1,til_outdoor_pineTree2,til_outdoor_pineTree3,0,til_outdoor_grass_footprint,0,til_outdoor_pineTree2,til_outdoor_pineTree3,0,0,til_outdoor_pineTree0,til_outdoor_pineTree1,0
+0,0,til_outdoor_pineTree2,til_outdoor_pineTree3,til_outdoor_pineTree4,til_outdoor_pineTree5,0,til_outdoor_grass_footprint,0,til_outdoor_pineTree4,til_outdoor_pineTree5,0,til_outdoor_stone0,til_outdoor_pineTree2,til_outdoor_pineTree3,0
+til_outdoor_stone0,0,til_outdoor_pineTree4,til_outdoor_pineTree5,0,0,0,til_outdoor_grass_footprint,til_outdoor_grass_footprint,0,0,0,0,til_outdoor_pineTree4,til_outdoor_pineTree5,0
+0,0,0,0,0,0,0,0,til_outdoor_grass_footprint,0,0,0,0,0,0,0
+0,0,0,0,0,0,0,0,til_outdoor_grass_footprint,0,0,0,0,0,0,0
+0,0,0,0,0,0,0,0,til_outdoor_grass_footprint,til_outdoor_grass_footprint,0,0,0,til_outdoor_pineTree0,til_outdoor_pineTree1,0
+til_outdoor_pineTree0,til_outdoor_pineTree1,0,0,0,0,0,0,0,0,0,0,0,til_outdoor_pineTree2,til_outdoor_pineTree3,0
+til_outdoor_pineTree2,til_outdoor_pineTree3,0,0,0,0,0,0,0,0,0,0,til_outdoor_pineTree0,til_outdoor_pineTree1,til_outdoor_pineTree5,0
+til_outdoor_pineTree4,til_outdoor_pineTree5,til_outdoor_pineTree0,til_outdoor_pineTree1,0,0,0,0,0,0,0,0,til_outdoor_pineTree2,til_outdoor_pineTree3,0,0
+0,0,til_outdoor_pineTree2,til_outdoor_pineTree3,0,0,0,0,0,0,0,0,til_outdoor_pineTree4,til_outdoor_pineTree5,til_outdoor_stone0,0
+0,0,til_outdoor_pineTree4,til_outdoor_pineTree5,til_outdoor_stone0,0,0,0,0,0,0,0,0,0,0,0
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+NAME rm_forCover
+ITM itm_char_W 2,5
+ITM itm_char_I 3,5
+ITM itm_char_N 4,5
+ITM itm_char_T 5,5
+ITM itm_char_E 6,5
+ITM itm_char_R 7,5
+ITM itm_char_F 9,5
+ITM itm_char_A 10,5
+ITM itm_char_R 11,5
+ITM itm_char_M 12,5
+ITM itm_char_F 3,7
+ITM itm_char_E 4,7
+ITM itm_char_S 5,7
+ITM itm_char_T 6,7
+ITM itm_char_I 7,7
+ITM itm_char_V 8,7
+ITM itm_char_A 9,7
+ITM itm_char_L 10,7
+ITM itm_snowYamWildSpawn 9,8
+PAL pal_farm

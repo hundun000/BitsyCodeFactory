@@ -30,6 +30,8 @@ public class WildSpawnModel extends AbstractModel implements IBitsyCodeProvider<
 
     @Setter
     String prototypeItemFrameCode;
+    @Setter
+    Map<String, Integer> instanceMapCount;
     @Getter
     @Setter
     private String gainItemId;
@@ -81,7 +83,7 @@ public class WildSpawnModel extends AbstractModel implements IBitsyCodeProvider<
     @Setter
     public static class WildSpawnInstanceInfo extends AbstractInstanceInfo<WildSpawnModel>{
         int index;
-
+        String roomGameId;
         int x;
         int y;
         
@@ -90,17 +92,25 @@ public class WildSpawnModel extends AbstractModel implements IBitsyCodeProvider<
             this.index = index;
             this.x = x;
             this.y = y;
-
+            this.roomGameId = roomGameId;
         }
 
         
         
         public String spawnVarArrayIdX() {
-            return model.spawnVarArrayId() + "X_" + index;
+            return String.format("%sX_%s_%s", 
+                    model.spawnVarArrayId(),
+                    roomGameId,
+                    String.valueOf(index)
+                    );
         }
         
         public String spawnVarArrayIdY() {
-            return model.spawnVarArrayId() + "Y_" + index;
+            return String.format("%sY_%s_%s", 
+                    model.spawnVarArrayId(),
+                    roomGameId,
+                    String.valueOf(index)
+                    );
         }
 
         
@@ -136,8 +146,10 @@ public class WildSpawnModel extends AbstractModel implements IBitsyCodeProvider<
 
     @Override
     public void appendGlobalReplaceMap(GameDataBuilder gameDataBuilder, Map<String, String> globalReplaceMap) {
-        var instanceInfos = gameDataBuilder.getWildSpawnInstancesMap().get(this.prototypeId);
-        globalReplaceMap.put("NUM_SNOW_YAM_WILD_SPAWN", String.valueOf(instanceInfos.size()));
+        instanceMapCount.forEach((roomGameId, instanceCount) -> {
+            globalReplaceMap.put(String.format("NUM_SNOW_YAM_WILD_SPAWN_%s", roomGameId.toUpperCase()) , String.valueOf(instanceCount));
+        });
+        
     }
     
 }
