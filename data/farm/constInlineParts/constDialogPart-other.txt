@@ -30,8 +30,6 @@ DLG listener_onMovePlayer
 {
   - let_tileId == "til_outdoor_grass" ?
     (draw "TIL, til_outdoor_grass_footprint,+0,+0")
-  - let_tileId == "til_outdoor_townRoad" ?
-    (draw "TIL, til_outdoor_townRoad_footprint,+0,+0")
 }
 """
 NAME listener_onMovePlayer
@@ -65,7 +63,6 @@ DLG dlg_newDay_comfirmed
     {var_calendarDate = var_calendarDate + 1}
     (replaceAll "TIL, til_outdoor_grass_footprint, TIL, til_outdoor_grass, rm_farm")
     (replaceAll "TIL, til_outdoor_grass_footprint, TIL, til_outdoor_grass, rm_forest")
-    (replaceAll "TIL, til_outdoor_townRoad_footprint, TIL, til_outdoor_townRoad, rm_town")
     {
       - var_calendarDate > const_goalLimitDate ?
         {
