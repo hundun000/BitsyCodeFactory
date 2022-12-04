@@ -17,7 +17,7 @@ DLG dlg_roadBlock
 """
 {
   - var_ownAxe == true ?
-    You destory the road block.(eraseAll "SPR, spr_roadBlock0, rm_forest")(eraseAll "SPR, spr_roadBlock1, rm_forest")
+    You destory the road block.(eraseAll "SPR, spr_roadBlock2, rm_forest")(eraseAll "SPR, spr_roadBlock3, rm_forest")(eraseAll "SPR, spr_roadBlock4, rm_forest")
   - else ?
     You need an axe to destory the road block.
 }
@@ -68,10 +68,12 @@ DLG dlg_newDay_comfirmed
         {
           - {item "itm_money"} >= const_goalMoney ?
             You reach the goal!{pg}
-            (exitNow "rm_reachGoal, 7, 15")
+            {var_endSuccessful = true}
+            (exitNow "rm_end, 7, 15")
           - else ? 
             You don't reach the goal!{pg}
-            (exitNow "rm_notReachGoal, 7, 15")
+            {var_endSuccessful = false}
+            (exitNow "rm_end, 7, 15")
         }
       - else ?
         Day {print var_calendarDate} comes...{

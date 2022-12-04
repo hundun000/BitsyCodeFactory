@@ -10,17 +10,6 @@ TIL til_indoor_wallTop
 NAME til_indoor_wallTop
 WAL true
 
-TIL til_other_exitHint
-11111111
-00000001
-00010001
-00001001
-11111101
-00001001
-00010001
-11111111
-NAME til_other_exitHint
-
 TIL til_outdoor_grass
 00000000
 00000000
@@ -849,7 +838,40 @@ TIL til_outdoor_bush3
 NAME til_outdoor_bush3
 WAL true
 
-TIL til_other_exitDownHintLeft
+TIL til_other_exitHintLeft0
+00011000
+00101000
+01001111
+10000001
+10000001
+01001111
+00101000
+00011000
+NAME til_other_exitHintLeft0
+
+TIL til_other_exitHintRight0
+00011000
+00010100
+11110010
+10000001
+10000001
+11110010
+00010100
+00011000
+NAME til_other_exitHintRight0
+
+TIL til_other_exitHintDown0
+00111100
+00100100
+00100100
+11100111
+10000001
+01000010
+00100100
+00011000
+NAME til_other_exitHintDown0
+
+TIL til_other_exitHintDown1
 00000011
 00000010
 00000010
@@ -858,9 +880,9 @@ TIL til_other_exitDownHintLeft
 00000100
 00000010
 00000001
-NAME til_other_exitDownHintLeft
+NAME til_other_exitHintDown1
 
-TIL til_other_exitDownHintRight
+TIL til_other_exitHintDown2
 11000000
 01000000
 01000000
@@ -869,9 +891,20 @@ TIL til_other_exitDownHintRight
 00100000
 01000000
 10000000
-NAME til_other_exitDownHintRight
+NAME til_other_exitHintDown2
 
-TIL til_other_exitUpHintLeft
+TIL til_other_exitHintUp0
+00011000
+00100100
+01000010
+10000001
+11100111
+00100100
+00100100
+00111100
+NAME til_other_exitHintUp0
+
+TIL til_other_exitHintUp1
 00000001
 00000010
 00000100
@@ -880,9 +913,9 @@ TIL til_other_exitUpHintLeft
 00000010
 00000010
 00000011
-NAME til_other_exitUpHintLeft
+NAME til_other_exitHintUp1
 
-TIL til_other_exitUpHintRight
+TIL til_other_exitHintUp2
 10000000
 01000000
 00100000
@@ -891,7 +924,7 @@ TIL til_other_exitUpHintRight
 01000000
 01000000
 11000000
-NAME til_other_exitUpHintRight
+NAME til_other_exitHintUp2
 
 TIL til_outdoor_fenchGateLeft
 00000000
@@ -917,16 +950,7 @@ TIL til_outdoor_fenchGateRight
 NAME til_outdoor_fenchGateRight
 WAL true
 
-TIL til_other_exitUpHintSingle
-00011000
-00100100
-01000010
-10000001
-11100111
-00100100
-00100100
-00111100
-NAME til_other_exitUpHintSingle
+
 
 TIL til_other_bannerBottom
 11111111

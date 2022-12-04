@@ -2,19 +2,18 @@ DLG dlg_mayor_start
 """
 Welcome to the {print const_goalLimitDate}-day winter farm festival. The goal is that you hold at least {print const_goalMoney}$ at the {print const_goalLimitDate}-day end.(exit "rm_farm, 5, 0"){arg_0 = 1}(jump "dlg_newDay_comfirmed")
 """
-NAME mayor_start
+NAME dlg_mayor_start
 
-DLG dlg_mayor_win
+DLG dlg_mayor_end
 """
-Congratulation! You reach the goal with {say {item "itm_money"}}$. Please look forward to our next festival.
+{
+  - var_endSuccessful == true ?
+    Congratulation! You reach the goal with {say {item "itm_money"}}$. Please look forward to our next festival.{end}
+  - else ?
+    You only hold {say {item "itm_money"}}$ and don't reach the goal. Please look forward to our next festival.{end}
+}
 """
-NAME mayor_win
-
-DLG dlg_mayor_fail
-"""
-You only hold {say {item "itm_money"}}$ and don't reach the goal. Please look forward to our next festival.
-"""
-NAME mayor_fail
+NAME dlg_mayor_end
 
 DLG dlg_shopContainer_hoe
 """

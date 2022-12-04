@@ -79,7 +79,7 @@ NAME spr_shopAssistant
 DLG dlg_shopAssistant
 POS rm_shop 11,8
 
-SPR spr_mayor_win
+SPR spr_mayor_end
 00111100
 00011000
 00011000
@@ -97,31 +97,9 @@ SPR spr_mayor_win
 00111101
 00100100
 00100100
-NAME spr_mayor_win
-DLG dlg_mayor_win
-POS rm_reachGoal 8,13
-
-SPR spr_mayor_fail
-00111100
-00011000
-00011000
-00111100
-01111110
-10111101
-00100100
-00100100
->
-00111100
-10011000
-01011000
-00111100
-00111110
-00111101
-00100100
-00100100
-NAME spr_mayor_fail
-DLG dlg_mayor_fail
-POS rm_notReachGoal 8,13
+NAME spr_mayor_end
+DLG dlg_mayor_end
+POS rm_end 15,9
 
 SPR spr_bed_0
 00111111
@@ -366,7 +344,6 @@ SPR spr_roadBlock0
 00111010
 NAME spr_roadBlock0
 DLG dlg_roadBlock
-POS rm_forest 8,5
 
 SPR spr_roadBlock1
 11100000
@@ -379,4 +356,42 @@ SPR spr_roadBlock1
 01111110
 NAME spr_roadBlock1
 DLG dlg_roadBlock
-POS rm_forest 9,5
+
+SPR spr_roadBlock2
+00000000
+00011111
+00111111
+00101101
+10100001
+10101011
+01101011
+10101111
+NAME spr_roadBlock2
+DLG dlg_roadBlock
+POS rm_forest 14,10
+
+SPR spr_roadBlock3
+00101111
+01101111
+01001110
+01000110
+11000111
+01000111
+01010111
+11011110
+NAME spr_roadBlock3
+DLG dlg_roadBlock
+POS rm_forest 14,11
+
+SPR spr_roadBlock4
+10011110
+10011110
+10011111
+11001110
+11001111
+11011101
+01111000
+00000000
+NAME spr_roadBlock4
+DLG dlg_roadBlock
+POS rm_forest 14,12

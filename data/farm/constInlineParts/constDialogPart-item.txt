@@ -72,6 +72,3 @@ DLG dlg_tv
 A tv.
 NAME dlg_tv
 
-DLG dlg_end
-The end
-NAME dlg_end

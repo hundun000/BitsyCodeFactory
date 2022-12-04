@@ -4,6 +4,9 @@ false
 VAR var_ownAxe
 false
 
+VAR var_endSuccessful
+false
+
 VAR const_harvestGrowState
 2
 
