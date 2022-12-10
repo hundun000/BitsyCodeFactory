@@ -65,6 +65,12 @@ DLG dlg_newDay_comfirmed
     (replaceAll "TIL, til_outdoor_grass_footprint, TIL, til_outdoor_grass, rm_forest")
     (replaceAll "TIL, til_outdoor_grass_footprint, TIL, til_outdoor_grass, rm_lake")
     {
+      - var_shippingBinItemsCount > 0 ?
+        {var_temp = var_shippingBinItemsCount * const_snowYamSellPrice}
+        You sell {print var_shippingBinItemsCount} snow yam(s) and gain {print var_temp}$.
+        {item "itm_money" {{item "itm_money"} + var_temp}}
+        {var_shippingBinItemsCount = 0}
+    }{
       - var_calendarDate > const_goalLimitDate ?
         {
           - {item "itm_money"} >= const_goalMoney ?
@@ -77,13 +83,7 @@ DLG dlg_newDay_comfirmed
             (exitNow "rm_end, 15, 9")
         }
       - else ?
-        Day {print var_calendarDate} comes...{
-          - var_shippingBinItemsCount > 0 ?
-            {var_temp = var_shippingBinItemsCount * const_snowYamSellPrice}
-            You sell {print var_shippingBinItemsCount} snow yam(s) and gain {print var_temp}$.
-            {item "itm_money" {{item "itm_money"} + var_temp}}
-            {var_shippingBinItemsCount = 0}
-        }
+        Day {print var_calendarDate} comes...
         (randomVarArrayNow "var_snowYamWildSlot_states, ▷NUM_SNOW_YAM_WILD_SLOT◁, 2")
         (imageByVarArrayCondition "SPR, spr_snowYamWildSlot_instances, var_snowYamWildSlot_states, ▷NUM_SNOW_YAM_WILD_SLOT◁, spr_snowYamWildSlot_protytypeEmpty, spr_snowYamWildSlot_protytypeHarvest")
         (randomVarArrayNow "var_wildSpawnState_forest, ▷NUM_SNOW_YAM_WILD_SPAWN_FOREST◁, 2")

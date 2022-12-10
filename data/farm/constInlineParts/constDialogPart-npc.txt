@@ -19,6 +19,7 @@ DLG dlg_shopContainer_hoe
 """
 {arg_0 = const_hoeBuyPrice}
 {arg_1 = "hoe"}
+{arg_2 = (calculateBoolExpNow "*var_ownHoe, =, true")}
 {arg_dlg_shopContainer_general_checkComfirmed_buyDes = "You have the hoe now. Press key Z to use it in the farm field."}
 {arg_dlg_shopContainer_general_checkComfirmed_buyFlagPointer = "var_ownHoe"}
 {arg_dlg_shopContainer_general_checkComfirmed_price = const_hoeBuyPrice}
@@ -30,6 +31,7 @@ DLG dlg_shopContainer_axe
 """
 {arg_0 = const_axeBuyPrice}
 {arg_1 = "axe"}
+{arg_2 = (calculateBoolExpNow "*var_ownAxe, =, true")}
 {arg_dlg_shopContainer_general_checkComfirmed_buyDes = "You have the axe now. You can destory the road block."}
 {arg_dlg_shopContainer_general_checkComfirmed_buyFlagPointer = "var_ownAxe"}
 {arg_dlg_shopContainer_general_checkComfirmed_price = const_axeBuyPrice}
@@ -40,15 +42,21 @@ NAME dlg_shopContainer_axe
 # ##
 # arg_0 means price
 # arg_1 means goodDes
+# arg_2 means soldout
 # ##
 DLG dlg_shopContainer_general
 """
-The price of the {print arg_1} is {print arg_0}$. {
-  - {item "itm_money"} >= arg_0 ?
-    {arg_0 = true}
-  - else   
-    {arg_0 = false}
-}(jump "dlg_shopContainer_general_ask")
+{
+  - arg_2 == true ?
+    Here is empty.
+  - else
+    The price of the {print arg_1} is {print arg_0}$. {
+      - {item "itm_money"} >= arg_0 ?
+        {arg_0 = true}
+      - else   
+        {arg_0 = false}
+    }(jump "dlg_shopContainer_general_ask")
+}
 """
 NAME dlg_shopContainer_general
 
@@ -94,10 +102,16 @@ DLG dlg_shopContainer_general_postBuy
 """
 {
   - var_ownHoe == true ?
-    (eraseAll "SPR, spr_shopHoe, rm_shop")
+    (image "SPR, spr_NESTableBody_instance_hoe_0, spr_NESTableBody_empty_0")
+    (image "SPR, spr_NESTableBody_instance_hoe_1, spr_NESTableBody_empty_1")
+    (image "SPR, spr_NESTableTop_instance_hoe_0, spr_NESTableTop_empty_0")
+    (image "SPR, spr_NESTableTop_instance_hoe_1, spr_NESTableTop_empty_1")
 }{
   - var_ownAxe == true ?
-    (eraseAll "SPR, spr_shopAxe, rm_shop")
+    (image "SPR, spr_NESTableBody_instance_axe_0, spr_NESTableBody_empty_0")
+    (image "SPR, spr_NESTableBody_instance_axe_1, spr_NESTableBody_empty_1")
+    (image "SPR, spr_NESTableTop_instance_axe_0, spr_NESTableTop_empty_0")
+    (image "SPR, spr_NESTableTop_instance_axe_1, spr_NESTableTop_empty_1")
 }
 """
 NAME dlg_shopContainer_general_postBuy
