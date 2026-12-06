@@ -24,3 +24,12 @@ VAR member_playerHasFaeryCross
 
 VAR globalVar_saveState
 -1
+
+VAR member_playerGot2FSword
+0
+
+VAR member_playerGot2FShield
+0
+
+VAR member_playerGot22FBlessing
+0

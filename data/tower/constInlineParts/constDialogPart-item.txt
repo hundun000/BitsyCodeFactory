@@ -63,6 +63,30 @@ You pick up the holy-sword, enhance: {printTile "UI_Atk"} {print let_enhance_bef
 """
 NAME dlg_holySword
 
+DLG dlg_ironShield
+"""
+{let_enhance_before = member_playerDef}
+{member_playerDef = member_playerDef + ▷IRONSHIELD_AMOUNT◁}
+You pick up the iron-shield, enhance: {printTile "UI_Def"} {print let_enhance_before} -> {print member_playerDef}(jump "fun_updateUI_all")
+"""
+NAME dlg_ironShield
+
+DLG dlg_steelShield
+"""
+{let_enhance_before = member_playerDef}
+{member_playerDef = member_playerDef + ▷STEELSHIELD_AMOUNT◁}
+You pick up the steel-shield, enhance: {printTile "UI_Def"} {print let_enhance_before} -> {print member_playerDef}(jump "fun_updateUI_all")
+"""
+NAME dlg_steelShield
+
+DLG dlg_holyShield
+"""
+{let_enhance_before = member_playerDef}
+{member_playerDef = member_playerDef + ▷HOLYSHIELD_AMOUNT◁}
+You pick up the holy-shield, enhance: {printTile "UI_Def"} {print let_enhance_before} -> {print member_playerDef}(jump "fun_updateUI_all")
+"""
+NAME dlg_holyShield
+
 DLG dlg_atkGem
 """
 {let_enhance_before = member_playerAtk}
@@ -78,3 +102,78 @@ DLG dlg_defGem
 Enhance: {printTile "UI_Def"} {print let_enhance_before} -> {print member_playerDef}(jump "fun_updateUI_all")
 """
 NAME dlg_defGem
+
+DLG dlg_smallFeather
+"""
+{member_playerLevel = member_playerLevel + 1}
+{member_playerHp = member_playerHp + 1000}
+{member_playerAtk = member_playerAtk + 7}
+{member_playerDef = member_playerDef + 7}
+Level up! {printTile "UI_level"} {print member_playerLevel}(jump "fun_updateUI_all")
+"""
+NAME dlg_smallFeather
+
+DLG dlg_bigFeather
+"""
+{member_playerLevel = member_playerLevel + 3}
+{member_playerHp = member_playerHp + 3000}
+{member_playerAtk = member_playerAtk + 21}
+{member_playerDef = member_playerDef + 21}
+Level up! {printTile "UI_level"} {print member_playerLevel}(jump "fun_updateUI_all")
+"""
+NAME dlg_bigFeather
+
+DLG dlg_holyWater
+"""
+{member_playerHp = member_playerHp * 2}
+The holy water doubles your {printTile "UI_Hp"}: {print member_playerHp}(jump "fun_updateUI_all")
+"""
+NAME dlg_holyWater
+
+DLG dlg_holyLight
+"""
+You got the holy light. It reveals the monsters' data.(jump "fun_updateUI_all")
+"""
+NAME dlg_holyLight
+
+DLG dlg_compass
+"""
+You got the compass. It lets you travel between visited floors.(jump "fun_updateUI_all")
+"""
+NAME dlg_compass
+
+DLG dlg_keyBox
+"""
+{let_enhance_before = 0}
+You got a key box: {printTile "UI_yellowKey"} +1, {printTile "UI_blueKey"} +1, {printTile "UI_redKey"} +1.
+{item "item_yellowKey" {{item "item_yellowKey"} + 1}}
+{item "item_blueKey" {{item "item_blueKey"} + 1}}
+{item "item_redKey" {{item "item_redKey"} + 1}}
+(jump "fun_updateUI_all")
+"""
+NAME dlg_keyBox
+
+DLG dlg_hammer
+"""
+You got the star hammer. Someone in the tower may need it.(jump "fun_updateUI_all")
+"""
+NAME dlg_hammer
+
+DLG dlg_gold
+"""
+{member_playerMoney = member_playerMoney + 300}
+You got the gold: {printTile "UI_money"} +300.(jump "fun_updateUI_all")
+"""
+NAME dlg_gold
+
+DLG dlg_fireWand
+"""
+You got the fire wand. One of the three seals.(jump "fun_updateUI_all")
+"""
+NAME dlg_fireWand
+
+DLG dlg_heartWand
+"""
+You got the heart wand. One of the three seals.(jump "fun_updateUI_all")
+"""
+NAME dlg_heartWand

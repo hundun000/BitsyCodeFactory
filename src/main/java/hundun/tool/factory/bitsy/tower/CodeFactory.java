@@ -14,6 +14,7 @@ import java.util.Map;
 import org.yaml.snakeyaml.Yaml;
 
 import com.mymt.bean.MonsterBean;
+import com.mymt.data.MapData;
 import com.mymt.data.MonsterData;
 import hundun.tool.factory.bitsy.tower.TowerConfig.ItemConfig;
 import hundun.tool.factory.bitsy.tower.TowerConfig.MonsterConfig;
@@ -69,6 +70,7 @@ public class CodeFactory {
             model.setDef(monsterBean.getDefend());
             model.setHp(monsterBean.getHp());
             model.setReward(monsterBean.getMoney());
+            model.setExp(monsterConfig.getExp());
             model.setTowerId(monsterConfig.getTowerId());
             model.setName(monsterConfig.getTowerName());
             model.setFrameCode(monsterConfig.getFrameCode());
@@ -97,8 +99,159 @@ public class CodeFactory {
             RoomConfig roomConfig = towerConfig.getRoomConfigs().get(k);
             gameDataBuilder.registerMap(roomConfig);
         }
+        initMapDataRooms(gameDataBuilder);
         gameDataBuilder.lazyInitAll();
         
+    }
+
+    /**
+     * 把 com.mymt 的 MapData 剩余楼层（6 层以后）机械地转成 bitsy room。
+     * 说明：
+     * - 只做 id 翻译 + 补齐上下楼/落脚点，不改地图结构；
+     * - 22~25 层在原作里是分支，这里按 22→23→24→25 线性串起来；
+     * - 缺少的 NPC/道具 sprite 由 constSpritePart 里的占位黑块承担。
+     */
+    private static void initMapDataRooms(GameDataBuilder gameDataBuilder) {
+        short[][][] lv = MapData.LvMap;
+        for (int floor = 6; floor < lv.length; floor++) {
+            int[][] grid = new int[11][11];
+            for (int y = 0; y < 11; y++) {
+                for (int x = 0; x < 11; x++) {
+                    grid[y][x] = translateMapDataId(floor, lv[floor][y][x]);
+                }
+            }
+            ensureStair(grid, 13);
+            ensureStair(grid, 14);
+            markReady(grid, 13, 1013);
+            markReady(grid, 14, 1014);
+
+            RoomConfig roomConfig = new RoomConfig();
+            roomConfig.setBitsyBaseId("floor" + floor);
+            roomConfig.setNextRoomBitsyBaseId(floor + 1 < lv.length ? "floor" + (floor + 1) : null);
+            roomConfig.setRoomData(toRoomData(grid));
+            gameDataBuilder.registerMap(roomConfig);
+        }
+    }
+
+    /**
+     * MapData 的原始 tile id -> 本项目的 towerId。
+     * 21~28 是原作 NPC，按楼层换成 bitsy 里“每层一套”的 id（21 在 3F/11F 都是商店）。
+     */
+    private static int translateMapDataId(int floor, int id) {
+        if (id == 115 || id == 119 || id == 129) {
+            return 0; // 可通过的护栏 / 装饰
+        }
+        if (id >= 191 && id <= 199) {
+            return id == 198 ? 198 : 0; // 血影/魔龙的 3x3 拼图，只留中心
+        }
+        if (id >= 181 && id <= 189) {
+            return id == 188 ? 188 : 0; // 魔龙 3x3（当前数据未用）
+        }
+        if (id == 301 || id == 302 || id == 305) {
+            return 13; // 原作特殊上楼
+        }
+        if (id == 303 || id == 304) {
+            return 14; // 原作特殊下楼
+        }
+        switch (id) {
+            case 21:
+                return floor == 11 ? 1121 : id;
+            case 22:
+                return floor == 11 ? 1122 : id;
+            case 23:
+                return floor == 11 ? 1123 : id;
+            case 24:
+                return floor == 22 ? 2224 : id;
+            case 26:
+                if (floor == 13) return 1126;
+                if (floor == 15) return 1526;
+                if (floor == 16) return 1626;
+                return id;
+            case 27:
+                if (floor == 12) return 1127;
+                if (floor == 15) return 1527;
+                return id;
+            case 28:
+                return floor == 18 ? 1128 : id;
+            default:
+                return id;
+        }
+    }
+
+    private static void ensureStair(int[][] grid, int stairId) {
+        for (int y = 0; y < 11; y++) {
+            for (int x = 0; x < 11; x++) {
+                if (grid[y][x] == stairId) {
+                    return;
+                }
+            }
+        }
+        int[] free = findFreeCell(grid);
+        if (free != null) {
+            grid[free[1]][free[0]] = stairId;
+            log.info("inject stair {} at {},{}", stairId, free[0], free[1]);
+        } else {
+            log.warn("no free cell to inject stair {}", stairId);
+        }
+    }
+
+    private static void markReady(int[][] grid, int stairId, int readyId) {
+        for (int y = 0; y < 11; y++) {
+            for (int x = 0; x < 11; x++) {
+                if (grid[y][x] != stairId) {
+                    continue;
+                }
+                int[] free = findFreeNeighbor(grid, x, y);
+                if (free == null) {
+                    free = findFreeCell(grid);
+                }
+                if (free != null) {
+                    grid[free[1]][free[0]] = readyId;
+                } else {
+                    log.warn("no free cell to mark ready {} for stair at {},{}", readyId, x, y);
+                }
+            }
+        }
+    }
+
+    private static int[] findFreeNeighbor(int[][] grid, int x, int y) {
+        int[][] dirs = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
+        for (int[] d : dirs) {
+            int nx = x + d[0];
+            int ny = y + d[1];
+            if (nx >= 0 && nx < 11 && ny >= 0 && ny < 11 && grid[ny][nx] == 0) {
+                return new int[]{nx, ny};
+            }
+        }
+        return null;
+    }
+
+    private static int[] findFreeCell(int[][] grid) {
+        // 从中间往外找，优先落在可通行区域
+        for (int radius = 0; radius < 6; radius++) {
+            for (int y = 5 - radius; y <= 5 + radius; y++) {
+                for (int x = 5 - radius; x <= 5 + radius; x++) {
+                    if (x >= 0 && x < 11 && y >= 0 && y < 11 && grid[y][x] == 0) {
+                        return new int[]{x, y};
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String toRoomData(int[][] grid) {
+        StringBuilder builder = new StringBuilder();
+        for (int y = 0; y < 11; y++) {
+            for (int x = 0; x < 11; x++) {
+                if (x > 0) {
+                    builder.append(", ");
+                }
+                builder.append(grid[y][x]);
+            }
+            builder.append("\n");
+        }
+        return builder.toString();
     }
 
 

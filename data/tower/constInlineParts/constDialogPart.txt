@@ -50,7 +50,7 @@ NAME fun_postLoad
 
 
 DLG dlg_end
-The demo is end. 
+You defeated the demon dragon and rescued the princess. The tower is free.
 NAME dlg_end
 
 DLG fun_updateUI_all
@@ -119,6 +119,7 @@ DLG fun_afterBattle
   - arg_checkComfirmBattle_comfirmed == 1 ?
     {member_playerHp = member_playerHp - var_calculateBattle_playerCostHP}
     {member_playerMoney = member_playerMoney + arg_calculateBattle_ememyReward}
+    {member_playerExp = member_playerExp + arg_calculateBattle_ememyExp}
     (eraseAllByPointerNow "SPR, var_pointer_eraseTargetId, var_pointer_eraseSpriteRoomId")(jump "fun_updateUI_all")
   - else
     You choose not to fight.

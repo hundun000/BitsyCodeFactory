@@ -213,3 +213,190 @@ DLG dlg_currentShop_checkComfirmed
 }
 """
 NAME dlg_currentShop_checkComfirmed  
+
+DLG dlg_the5FMerchant
+"""
+{arg_merchantYellowKeyPrice = 10}
+{arg_merchantBlueKeyPrice = 50}
+{arg_merchantRedKeyPrice = 100}
+(jump "dlg_currentMerchant")
+"""
+NAME dlg_the5FMerchant
+
+DLG dlg_currentMerchant
+"""
+Keys for sale. You have {printTile "UI_money"}x{print member_playerMoney}.{
+  - member_playerMoney >= arg_merchantYellowKeyPrice ?
+    {let_merchant_can_afford_1 = 1}
+  - else
+    {let_merchant_can_afford_1 = 0}
+}{
+  - member_playerMoney >= arg_merchantBlueKeyPrice ?
+    {let_merchant_can_afford_2 = 1}
+  - else
+    {let_merchant_can_afford_2 = 0}
+}{
+  - member_playerMoney >= arg_merchantRedKeyPrice ?
+    {let_merchant_can_afford_3 = 1}
+  - else
+    {let_merchant_can_afford_3 = 0}
+}(jump "dlg_currentMerchant_ask")
+"""
+NAME dlg_currentMerchant
+
+DLG dlg_currentMerchant_ask
+"""
+{choice
+  - {printTile "UI_yellowKey"}x1 ({print arg_merchantYellowKeyPrice} money)
+    {
+      - let_merchant_can_afford_1 == 1 ?
+        {let_trade_confirmed = 1}
+      - else
+        {let_trade_confirmed = -1}
+    }
+  - {printTile "UI_blueKey"}x1 ({print arg_merchantBlueKeyPrice} money)
+    {
+      - let_merchant_can_afford_2 == 1 ?
+        {let_trade_confirmed = 2}
+      - else
+        {let_trade_confirmed = -1}
+    }
+  - {printTile "UI_redKey"}x1 ({print arg_merchantRedKeyPrice} money)
+    {
+      - let_merchant_can_afford_3 == 1 ?
+        {let_trade_confirmed = 3}
+      - else
+        {let_trade_confirmed = -1}
+    }
+  - No
+    {let_trade_confirmed = 0}
+}(jump "dlg_currentMerchant_check")
+"""
+NAME dlg_currentMerchant_ask
+
+DLG dlg_currentMerchant_check
+"""
+{
+  - let_trade_confirmed == -1 ?
+    You can't afford it.
+  - let_trade_confirmed == 1 ?
+    {member_playerMoney = member_playerMoney - arg_merchantYellowKeyPrice}
+    {item "item_yellowKey" {{item "item_yellowKey"} + 1}}
+    Bought 1 yellow key.(jump "fun_updateUI_all")
+  - let_trade_confirmed == 2 ?
+    {member_playerMoney = member_playerMoney - arg_merchantBlueKeyPrice}
+    {item "item_blueKey" {{item "item_blueKey"} + 1}}
+    Bought 1 blue key.(jump "fun_updateUI_all")
+  - let_trade_confirmed == 3 ?
+    {member_playerMoney = member_playerMoney - arg_merchantRedKeyPrice}
+    {item "item_redKey" {{item "item_redKey"} + 1}}
+    Bought 1 red key.(jump "fun_updateUI_all")
+  - else?
+    You choose not to trade.
+}
+"""
+NAME dlg_currentMerchant_check
+
+DLG dlg_the11FShop
+"""
+{arg_currentShopPrice = 100}
+{arg_currentShopHpAmount = 4000}
+{arg_currentShopAtkAmount = 20}
+{arg_currentShopDefAmount = 20}
+(jump "dlg_currentShop")
+"""
+NAME dlg_the11FShop
+
+DLG dlg_the12FMerchant
+"""
+{arg_merchantYellowKeyPrice = 7}
+{arg_merchantBlueKeyPrice = 35}
+{arg_merchantRedKeyPrice = 70}
+(jump "dlg_currentMerchant")
+"""
+NAME dlg_the12FMerchant
+
+DLG dlg_the15FElder
+"""
+{
+  - member_playerExp >= 500 ?
+    {member_playerExp = member_playerExp - 500}
+    {member_playerAtk = member_playerAtk + 120}
+    Your attack rises by 120.(jump "fun_updateUI_all")
+  - else
+    Come back with 500 exp.
+}
+"""
+NAME dlg_the15FElder
+
+DLG dlg_the15FMerchant
+"""
+{
+  - member_playerMoney >= 500 ?
+    {member_playerMoney = member_playerMoney - 500}
+    {member_playerDef = member_playerDef + 120}
+    Your defense rises by 120.(jump "fun_updateUI_all")
+  - else
+    Come back with 500 gold.
+}
+"""
+NAME dlg_the15FMerchant
+
+DLG dlg_the16FElder
+"""
+The seal is weakening. Take this and go to the fairy.(jump "fun_updateUI_all")
+"""
+NAME dlg_the16FElder
+
+DLG dlg_the18FPrincess
+"""
+You found the princess. Defeat the demon lord to free her!
+"""
+NAME dlg_the18FPrincess
+
+DLG dlg_the4FThief
+"""
+Thanks for freeing me. I can open doors for you.(jump "fun_updateUI_all")
+"""
+NAME dlg_the4FThief
+
+DLG dlg_the2FElder
+"""
+{
+  - member_playerGot2FSword == 0 ?
+    {member_playerAtk = member_playerAtk + 30}
+    {member_playerGot2FSword = 1}
+    Take this steel sword. {printTile "UI_Atk"} +30.(jump "fun_updateUI_all")
+  - else
+    Use it well.
+}
+"""
+NAME dlg_the2FElder
+
+DLG dlg_the2FMerchant
+"""
+{
+  - member_playerGot2FShield == 0 ?
+    {member_playerDef = member_playerDef + 30}
+    {member_playerGot2FShield = 1}
+    Take this steel shield. {printTile "UI_Def"} +30.(jump "fun_updateUI_all")
+  - else
+    Use it well.
+}
+"""
+NAME dlg_the2FMerchant
+
+DLG dlg_the22FFairy
+"""
+{
+  - member_playerGot22FBlessing == 0 ?
+    {member_playerHp = member_playerHp + 1000}
+    {member_playerAtk = member_playerAtk + 10}
+    {member_playerDef = member_playerDef + 10}
+    {member_playerGot22FBlessing = 1}
+    The fairy restores your strength: {printTile "UI_Hp"} +1000, {printTile "UI_Atk"} +10, {printTile "UI_Def"} +10.(jump "fun_updateUI_all")
+  - else
+    Your power is already with you.
+}
+"""
+NAME dlg_the22FFairy

@@ -66,6 +66,14 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
         npcGameIdToBitsyBaseIdMap.put(1027, Arrays.asList("the5FMerchant"));
         npcGameIdToBitsyBaseIdMap.put(1026, Arrays.asList("the5FElder"));
         npcGameIdToBitsyBaseIdMap.put(1024, Arrays.asList("starterFaery"));
+        npcGameIdToBitsyBaseIdMap.put(2224, Arrays.asList("the22FFairy"));
+        npcGameIdToBitsyBaseIdMap.put(1025, Arrays.asList("the4FThief"));
+        npcGameIdToBitsyBaseIdMap.put(226, Arrays.asList("the2FElder"));
+        npcGameIdToBitsyBaseIdMap.put(227, Arrays.asList("the2FMerchant"));
+        npcGameIdToBitsyBaseIdMap.put(1128, Arrays.asList("the18FPrincess"));
+        npcGameIdToBitsyBaseIdMap.put(1526, Arrays.asList("the15FElder"));
+        npcGameIdToBitsyBaseIdMap.put(1527, Arrays.asList("the15FMerchant"));
+        npcGameIdToBitsyBaseIdMap.put(1626, Arrays.asList("the16FElder"));
         npcGameIdToBitsyBaseIdMap.put(1121, Arrays.asList("the11FShopR"));
         npcGameIdToBitsyBaseIdMap.put(1122, Arrays.asList("the11FShopM"));
         npcGameIdToBitsyBaseIdMap.put(1123, Arrays.asList("the11FShopL"));
@@ -245,16 +253,26 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
                         break;
                 }
                 switch (towerId) {
+                    case 2224:    // [对话] 仙子(22F)
+                    case 226:     // [对话] 老人(2F)
+                    case 227:     // [对话] 商人(2F)
                     case 1021:    // 商店-R(3F)
                     case 1022:    // 商店-M(3F)
                     case 1023:    // 商店-L(3F)
                     case 1024:    // [对话] 仙子(初始)
+                    case 1025:    // [对话] 小偷(4F)
                     case 1026:    // [对话] 老人(5F)
+                    case 1027:    // [对话] 商人(5F)
                     case 1121:    // 商店-R(11F)
                     case 1122:    // 商店-M(11F)
                     case 1123:    // 商店-L(11F)
                     case 1124:    // [对话] 仙子(任务)
                     case 1126:    // [对话] 老人(13F)
+                    case 1127:    // [对话] 商人(12F)
+                    case 1128:    // [对话] 公主(18F)
+                    case 1526:    // [对话] 老人(15F)
+                    case 1527:    // [对话] 商人(15F)
+                    case 1626:    // [对话] 老人(16F)
                         tryAddNpcOrPlayerInstance(towerId, mapModel, col, row, false);
                         break;
                     case 1000:
@@ -272,6 +290,16 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
                     case 10:    // [道具] 红宝石
                     case 11:    // [道具] 红药水
                     case 12:    // [道具] 蓝药水
+                    case 30:    // [道具] 小飞羽
+                    case 31:    // [道具] 大飞羽
+                    case 33:    // [宝物] 圣水瓶
+                    case 34:    // [宝物] 圣光徽
+                    case 35:    // [宝物] 风之罗盘
+                    case 36:    // [道具] 钥匙盒
+                    case 38:    // [宝物] 星光神榔
+                    case 39:    // [道具] 金块
+                    case 202:   // [宝物] 炎之灵杖
+                    case 203:   // [宝物] 心之灵杖
                     case 71:    // [宝物] 铁剑 得到 铁剑 攻击加 10 ！
                     case 73:    // [宝物] 钢剑 得到 钢剑 攻击加 30 ！
                     case 75:    // [宝物] 圣光剑 得到 圣光剑 攻击加 120 ！
@@ -281,6 +309,8 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
                     case 32:    // [宝物] 幸运十字架
                         tryAddItemInstance(towerId, mapModel, col, row);
                         break;
+                    case 188:   // 血影
+                    case 198:   // 魔龙
                     case 40:    // [怪物 monster]
                     case 41:    // [怪物 monster]
                     case 42:    // [怪物 monster]

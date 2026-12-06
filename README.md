@@ -233,7 +233,7 @@ NPC 还需要 `GameDataBuilder.npcGameIdToBitsyBaseIdMap` 里有 `id → bitsyBa
 
 现在统一改成有序 Map：
 
-- 房间：`TreeMap`，按 `bitsyBaseId`（`floor0` … `floor5`）；
+- 房间：`TreeMap`，按 `bitsyBaseId`（字符串序，所以 `floor10` 会排在 `floor2` 前面；房间名本身不受影响）；
 - 怪物 / 道具 / 门：`TreeMap`，按 `towerId` 数值；
 - UI 数字图块：`TreeMap` + `Comparator.comparing(PlayerMemberType::name)`，按**字典序**：
 
@@ -243,6 +243,32 @@ NPC 还需要 `GameDataBuilder.npcGameIdToBitsyBaseIdMap` 里有 `id → bitsyBa
   ```
 
 效果：同样的 YAML + 模板，连续生成两次的文件 **逐字节相同**（实测 SHA256 一致），`git diff` 不会再出现纯顺序噪声。新增模型时也请沿用有序 Map，不要退回 `HashMap`。
+
+### 1.9 MapData 楼层自动生成（6F 以后）
+
+0~5 层来自 YAML（手工调整过仙子/商人/十字架的摆放）；**6~26 层**由 `CodeFactory.initMapDataRooms()` 直接读 `com.mymt.data.MapData.LvMap` 生成：
+
+- id 翻译：21/22/23 在 11F → 1121/1122/1123；26/27 按楼层换成 13F/15F/16F 的老人/商人；28 → 18F 公主；24 → 22F 仙子；301/302/305 → 上楼，303/304 → 下楼；
+- 115/119/129、181~189、191~199 视为可通行空地（198 保留为最终 boss 魔龙）；
+- 原地图没有 13/14 的楼层会**自动注入**上下楼，并在旁边找空格生成 1013/1014 落脚点；
+- 房间链按 `floor0 → floor1 → … → floor26` 线性串起。原作 22~25 层是分支，这里是线性简化；
+- 原作 26 层的 3×3 拼图 boss 只保留中心 198 的魔龙，其余格子清空。
+
+因此新增一层的“数据来源”要分清：0~5 改 YAML，6F 以后改 `MapData` 或翻译表（`translateMapDataId`）。
+
+### 1.10 缺失 sprite 的占位规则
+
+新补的 NPC/道具/boss 很多没有像素图，统一用 **8×8 全 1 的纯色块**：
+
+```
+11111111
+11111111
+...（8 行）
+```
+
+在 `constSpritePart.txt` 里就是 `SPR <name>` + 8 行 `11111111`；道具则在 YAML 的 `frameCode` 里同样写 8 行。
+
+注意：bitsy 一个 palette 只有 3 个颜色，sprite 用第三个颜色。当前 `PAL 0` 的 sprite 色是白色（255,255,255），所以这些块实际显示为**白色实心块**，不是字面意义的黑色。要显示成黑色，只能把 `PAL 0` 的第三个颜色改成黑色（会同时影响玩家/怪物），或者以后补真正的像素图。
 
 ---
 
@@ -267,7 +293,7 @@ NPC 还需要 `GameDataBuilder.npcGameIdToBitsyBaseIdMap` 里有 `id → bitsyBa
 | 对话内嵌图 | `{printTile "UI_Hp"}`、`{printItem "item_yellowKey"}`、`{printSprite …}` | **bitsy 7.12 引擎自带**（`printTileFunc` / `printItemFunc` / `printSpriteFunc`），不需要 hack |
 | 扩展逻辑运算 | `!==`、`&&`、`\|\|`、`%` | `@bitsy/hecks/src/logic-operators-extended`（当前 gamedata 未使用，可去掉） |
 
-当前 gamedata 中标签出现次数（供核对）：`jump`×171、`printTile`×20、`printItem`×12、`print`×32、`updateNumberImagesNow`×11、`choice`×5、`jsNow`×4、`eraseAllByPointerNow`×4、`imageNow`×2、`eraseAllNow`×2、`save`×1、`jumpNow`×1、`loadAndJump`×1、`hasSaveNow`×1、`drawNow`×1。
+当前 gamedata 中标签出现次数（供核对）：`jump`×506、`printTile`×39、`printItem`×12、`print`×45、`updateNumberImagesNow`×11、`choice`×6、`jsNow`×4、`eraseAllByPointerNow`×4、`imageNow`×2、`eraseAllNow`×2、`save`×1、`jumpNow`×1、`loadAndJump`×1、`hasSaveNow`×1、`drawNow`×1。
 
 ### 2.2 `input/hacks.js`（可直接使用）
 
@@ -381,7 +407,7 @@ npm run build
 
 - 先 rollup 把 hack 打包成 `.working/hacks.js`；
 - 再把 bitsy 7.12 脚本、gamedata、字体、CSS、hack 全部内联进 `output/index.html`；
-- 实测（当前 gamedata 109,926 字节 / 5060 行，hecks 20.2.5）：输出 **398,422 字节**。
+- 实测（当前 gamedata 349,054 字节 / 14,778 行，hecks 20.2.5）：输出 **637,550 字节**。
 
 开发时可以用 `npm start` 进入 watch：改 `input/` 会自动重建。
 
@@ -467,12 +493,25 @@ fork 里已经有一部分 8.x 准备工作：`hundun-base` 分支加了 `modifi
 
 以下是按当前 `gamedata.bitsy` 实际检查出的问题，接续开发时优先处理：
 
-> 同步检查时发现：`tower2` 旧提交里的 `input/gamedata.bitsy` 把 EXT 的上下楼方向写反了（走进上一层却触发 `fun_downstair`），存档对话也是旧版。现已用当前生成物（109,926 字节）覆盖。以后一律以 `CodeFactory` 的输出为准；`input/gamedata.bitsy` 虽然被 git 跟踪，但它只是生成物，不要手改。
+> 同步检查时发现：`tower2` 旧提交里的 `input/gamedata.bitsy` 把 EXT 的上下楼方向写反了（走进上一层却触发 `fun_downstair`），存档对话也是旧版。现已用当前生成物（349,054 字节）覆盖。以后一律以 `CodeFactory` 的输出为准；`input/gamedata.bitsy` 虽然被 git 跟踪，但它只是生成物，不要手改。
 
-1. **盾牌三件套没有对话**：`itemConfigs` 里有 `ironShield` / `steelShield` / `holyShield`，`ITM` 引用了 `dlg_ironShield` / `dlg_steelShield` / `dlg_holyShield`，但 `constInlineParts/` 里没有对应 `DLG` 定义（它们的 `inlineValues` 也因此没被使用）。拾取时会报错。补三段对话（参照 `dlg_ironSword`）或先删掉这三个 item。
-2. **5F 商人未接入**：`npcGameIdToBitsyBaseIdMap` 有 `1027 → the5FMerchant`，但 `GameDataBuilder.registerMap` 的 switch 没有 `case 1027`，所以不会被放置；同时 `dlg_the5FMerchant` 也不存在。要么补 case + 对话，要么从映射表删掉。
-3. **11F 的 NPC 只有映射没有图形**：`1121~1124`、`1126`、`1127` 在映射表里，但 `constSpritePart.txt` 只有 3F 商店、5F 老人/仙子等 sprite；这些 id 出现在房间数据里也不会显示。
-4. **未映射的原版 id 会变成空地**：如 `26/27/34/36/38/115`、`1025` 等。其中一部分（可通过护栏）当空地是正确的，但钥匙盒、对话 NPC 等需要按需补映射。
+**本轮已补**：
+
+- 盾牌三件套对话 `dlg_ironShield` / `dlg_steelShield` / `dlg_holyShield`（DEF +10 / +30 / +120）；
+- 5F 商人价格按 `ShopUtil` 校正为 **10 / 50 / 100**；5F 老人 `POS` 启用；
+- 2F 老人/商人：分别给钢剑 +30 ATK、钢盾 +30 DEF（一次性，带 flag）；
+- 11F 商店（100 金币：4000 HP / 20 ATK / 20 DEF）、12F 商人（钥匙 7 / 35 / 70）、13F 老人、15F 老人（500 exp → +120 ATK）、15F 商人（500 金币 → +120 DEF）、16F 老人、18F 公主、4F 小偷、22F 仙子；
+- 6~26 层全部从 `MapData.LvMap` 生成，共 **27 个房间**（0~26）；
+- 新增道具：小/大飞羽、圣水瓶、圣光徽、风之罗盘、钥匙盒、星光神榔、金块、炎之灵杖、心之灵杖（含拾取对话/效果）；
+- 新增 boss：188 血影、198 魔龙；战斗现在会同时结算 **exp**，老人商店的 exp 消费可用；
+- 所有缺失的 NPC/道具/boss 图用 8×8 纯色块占位（见 1.10）。
+
+剩余问题 / 已知简化：
+
+1. **占位图不是字面黑色**：bitsy sprite 用 palette 第三色，当前 `PAL 0` 是白色，所以占位块显示为白色实心块。要纯黑只能改 palette（会影响所有 sprite），或补真正像素图。
+2. **22~25 层分支被线性化**：原作 22 层有 301/302 两个出口、24/25 层各自回 22；现在按 `floor22 → floor23 → floor24 → floor25 → floor26` 单链串起，`301/302/305` 当上楼、`303/304` 当下楼。要还原分支需要扩展房间模型支持多出口。
+3. **部分宝物只有提示、没有机制**：圣光徽（L 查看怪物）、风之罗盘（J 跳层）、星光神榔（开 18F 隐藏路）、炎/心之灵杖（封印/结局）目前只弹对话，没有实现对应 hack；18F 公主、16F 老人、4F 小偷也是剧情文字。
+4. **未映射 id 当空地**：119/129、181~197/199 等按空地处理；198 保留为魔龙。原作这些是装饰/拼图，若要还原需要单独映射。
 5. **逐位变量未使用**：`member_playerHp_0..5` 等由 `TowerUiModel` 生成但没人读写，UI 数字实际由 `updateNumberImagesNow` 直接换图。清理或启用都行，注意别和旧存档混淆。
 6. **版本**：gamedata 头写死 `7.12`，`tower2` 也锁 7.12；8.x 的不兼容改动留到下一阶段（见 3.9）。
 

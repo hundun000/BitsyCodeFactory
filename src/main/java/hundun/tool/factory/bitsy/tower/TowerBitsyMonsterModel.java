@@ -40,6 +40,7 @@ public class TowerBitsyMonsterModel implements IBitsyCodeProvider<GameDataBuilde
             + "{arg_calculateBattle_ememyDEF = ▷def◁}\n"
             + "{arg_calculateBattle_ememyHP = ▷hp◁}\n"
             + "{arg_calculateBattle_ememyReward = ▷reward◁}\n"
+            + "{arg_calculateBattle_ememyExp = ▷exp◁}\n"
             + "{arg_calculateBattle_ememyName = \"▷name◁\"}\n"
             + "(jump \"fun_calculateBattle\")\n"
             + "\"\"\"\n"
@@ -70,6 +71,8 @@ public class TowerBitsyMonsterModel implements IBitsyCodeProvider<GameDataBuilde
     private int hp;
     @Setter
     private int reward;
+    @Setter
+    private int exp;
     /**
      * e.g. 
         00000000
@@ -138,6 +141,7 @@ public class TowerBitsyMonsterModel implements IBitsyCodeProvider<GameDataBuilde
                 .replace("▷def◁", String.valueOf(def))
                 .replace("▷hp◁", String.valueOf(hp))
                 .replace("▷reward◁", String.valueOf(reward))
+                .replace("▷exp◁", String.valueOf(exp))
                 .replace("▷name◁", name)
                 ;
         builder.append(providerComment()).append(code).append("\n");

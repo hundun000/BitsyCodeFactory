@@ -850,6 +850,42 @@ monsterConfigs:
             11000110
             10101001
             11000110
+    -
+        bitsyBaseId: bloodShadow
+        towerId: 188
+        hp: 99999
+        attack: 5000
+        defend: 4000
+        money: 0
+        exp: 0
+        towerName: "blood-shadow"
+        frameCode: |    # placeholder: 纯色块
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+    -
+        bitsyBaseId: demonDragon
+        towerId: 198
+        hp: 99999
+        attack: 9999
+        defend: 5000
+        money: 0
+        exp: 0
+        towerName: "demon-dragon"
+        frameCode: |    # placeholder: 纯色块
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
 itemConfigs:
     -
         bitsyBaseId: yellowKey
@@ -1039,6 +1075,126 @@ itemConfigs:
             00011000
             00011000
             00000000   
+    -
+        bitsyBaseId: smallFeather
+        towerId: 30
+        frameCode: |    # placeholder: 纯色块
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+    -
+        bitsyBaseId: bigFeather
+        towerId: 31
+        frameCode: |    # placeholder: 纯色块
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+    -
+        bitsyBaseId: holyWater
+        towerId: 33
+        frameCode: |    # placeholder: 纯色块
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+    -
+        bitsyBaseId: holyLight
+        towerId: 34
+        frameCode: |    # placeholder: 纯色块
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+    -
+        bitsyBaseId: compass
+        towerId: 35
+        frameCode: |    # placeholder: 纯色块
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+    -
+        bitsyBaseId: keyBox
+        towerId: 36
+        frameCode: |    # placeholder: 纯色块
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+    -
+        bitsyBaseId: hammer
+        towerId: 38
+        frameCode: |    # placeholder: 纯色块
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+    -
+        bitsyBaseId: gold
+        towerId: 39
+        frameCode: |    # placeholder: 纯色块
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+    -
+        bitsyBaseId: fireWand
+        towerId: 202
+        frameCode: |    # placeholder: 纯色块
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+    -
+        bitsyBaseId: heartWand
+        towerId: 203
+        frameCode: |    # placeholder: 纯色块
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
     
 doorConfigs:
     - 
@@ -1125,7 +1281,7 @@ roomConfigs:
             0, 1, 2, 1, 1, 3, 1, 115, 1, 115, 1
             0, 1, 6, 1, 12, 11, 1, 0, 1, 0, 1
             1013, 1, 6, 1, 12, 11, 1, 0, 1, 0, 1
-            13, 1, 10, 1, 12, 11, 1, 26, 1, 27, 1
+            13, 1, 10, 1, 12, 11, 1, 226, 1, 227, 1
     - 
         bitsyBaseId: floor3
         nextRoomBitsyBaseId: floor4
@@ -1158,7 +1314,7 @@ roomConfigs:
             13, 1, 0, 43, 0, 0, 0, 43, 0, 1, 14
     - 
         bitsyBaseId: floor5
-        nextRoomBitsyBaseId: null
+        nextRoomBitsyBaseId: floor6
         roomData: |
             36, 1, 11, 1, 12, 63, 0, 0, 63, 6, 7
             0, 1, 10, 1, 63, 0, 0, 0, 0, 63, 6
