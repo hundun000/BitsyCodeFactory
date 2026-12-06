@@ -4,10 +4,12 @@ import static com.mymt.data.MapData.LvMap;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
 
 import javax.management.RuntimeErrorException;
 
@@ -33,22 +35,22 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
         skipConstPart = false;
     }
     
-    private Map<String, TowerBitsyMapModel> mapModels = new HashMap<>();
+    private Map<String, TowerBitsyMapModel> mapModels = new TreeMap<>();
     
-    private Map<Integer, TowerBitsyItemModel> itemModels = new HashMap<>();
+    private Map<Integer, TowerBitsyItemModel> itemModels = new TreeMap<>();
     @Getter
-    private Map<Integer, List<ItemInstanceInfo>> itemInstancesMap = new HashMap<>();
+    private Map<Integer, List<ItemInstanceInfo>> itemInstancesMap = new TreeMap<>();
     
-    private Map<Integer, TowerBitsyMonsterModel> monsterModels = new HashMap<>();
+    private Map<Integer, TowerBitsyMonsterModel> monsterModels = new TreeMap<>();
     @Getter
-    private Map<Integer, List<MonsterInstanceInfo>> monsterInstancesMap = new HashMap<>();
-    private Map<Integer, TowerBitsyDoorModel> doorModels = new HashMap<>();
+    private Map<Integer, List<MonsterInstanceInfo>> monsterInstancesMap = new TreeMap<>();
+    private Map<Integer, TowerBitsyDoorModel> doorModels = new TreeMap<>();
     @Getter
-    private Map<Integer, List<DoorInstanceInfo>> doorInstanceInfoMap = new HashMap<>();
+    private Map<Integer, List<DoorInstanceInfo>> doorInstanceInfoMap = new TreeMap<>();
     
     
     @Getter
-    private Map<PlayerMemberType, TowerUiModel> uiModelMap = new HashMap<>();
+    private Map<PlayerMemberType, TowerUiModel> uiModelMap = new TreeMap<>(Comparator.comparing(PlayerMemberType::name));
     
     static Map<Integer, List<String>> npcGameIdToBitsyBaseIdMap = new HashMap<>();
 //    @Getter
