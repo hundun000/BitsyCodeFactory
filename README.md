@@ -160,7 +160,7 @@ YAML 第一行 `!!hundun.tool.factory.bitsy.tower.TowerConfig` 指定反序列�
 | 字段 | 作用 |
 | --- | --- |
 | `globalInlineValues` | 全局占位符表，典型是玩家初始数值 `PLAYER_START_*` |
-| `playerMemberConfigMap` | UI 数字图块的生成参数，key 为 `PlayerMemberType` 枚举：`PLAYER_HP` / `PLAYER_ATK` / `PLAYER_DEF` / `PLAYER_MONEY` / `PLAYER_LEVEL` / `PLAYER_FLOOR` / `PLAYER_YELLOW_KEY` / `PLAYER_BLUE_KEY` / `PLAYER_RED_KEY` |
+| `playerMemberConfigMap` | UI 数字图块的生成参数，key 为 `PlayerMemberType` 枚举：`PLAYER_HP` / `PLAYER_ATK` / `PLAYER_DEF` / `PLAYER_MONEY` / `PLAYER_LEVEL` / `PLAYER_EXP` / `PLAYER_FLOOR` / `PLAYER_YELLOW_KEY` / `PLAYER_BLUE_KEY` / `PLAYER_RED_KEY` |
 | `playerStarterItemBitsyBaseIdToAmountMap` | 玩家初始道具，生成 `ITM <itemId> <数量>`（钥匙类） |
 | `monsterConfigs` | 怪物原型：数值 + 8×8 图形 |
 | `itemConfigs` | 道具原型：图形 + 可选 `inlineValues`（药水/剑的加成值） |
@@ -171,15 +171,16 @@ YAML 第一行 `!!hundun.tool.factory.bitsy.tower.TowerConfig` 指定反序列�
 
 ```yaml
 PLAYER_HP:
-    bit: 6            # 生成 6 个数字 TIL（uiTileIdStart + 0..5）
+    bit: 5            # 生成 5 个数字 TIL（uiTileIdStart + 0..4）
     varIdStart: member_playerHp_   # 逐位变量；可写 null（如钥匙类）
     uiTileIdStart: UI_playerHp_
 ```
 
 说明：
 
-- `bit` 决定能显示几位数（HP/金币 6，攻/防/层/等级 3，钥匙 2）；
-- 逐位变量（`member_playerHp_0..5`）目前只被定义、未被实际使用；真正显示数字靠 `(updateNumberImagesNow …)` 直接替换 TIL 的图像（见第 2 节）。保留它们是为了兼容旧存档/旧脚本。
+- `bit` 决定能显示几位数（HP/金币/经验 5，攻/防/层 3，等级 2，钥匙 2）；
+- `PLAYER_EXP` 的 5 位显示在顶部第 2 行（`UI_exp` + `UI_playerExp_0..4`）；`PLAYER_LEVEL` 的 2 位显示在左侧第 1 行；
+- 逐位变量（`member_playerHp_0..4`）目前只被定义、未被实际使用；真正显示数字靠 `(updateNumberImagesNow …)` 直接替换 TIL 的图像（见第 2 节）。保留它们是为了兼容旧存档/旧脚本。
 
 `frameCode`（monster/item/door 通用）：按 bitsy 图像格式原样写 8 行 `0/1`，可再用 `>` 分隔写第二帧；**不要**带 `SPR`/`ITM` 行和 `NAME`。
 
@@ -309,7 +310,7 @@ cd .\bitsy-boilerplate
 npm run build
 ```
 
-（实测 test 模式产物 346,256 字节；普通模式仍为 641,776 字节。测试模式下 `constSpritePart` 里所有 NPC 的 POS 都会落在 `test2`；普通模式则仍落在各自楼层。）
+（实测 test 模式产物 346,598 字节；普通模式为 642,818 字节。测试模式下 `constSpritePart` 里所有 NPC 的 POS 都会落在 `test2`；普通模式则仍落在各自楼层。）
 
 ---
 
@@ -334,7 +335,7 @@ npm run build
 | 对话内嵌图 | `{printTile "UI_Hp"}`、`{printItem "item_yellowKey"}`、`{printSprite …}` | **bitsy 7.12 引擎自带**（`printTileFunc` / `printItemFunc` / `printSpriteFunc`），不需要 hack |
 | 扩展逻辑运算 | `!==`、`&&`、`\|\|`、`%` | `@bitsy/hecks/src/logic-operators-extended`（当前 gamedata 未使用，可去掉） |
 
-当前 gamedata 中标签出现次数（供核对）：`jump`×513、`printTile`×40、`printItem`×12、`print`×51、`updateNumberImagesNow`×11、`choice`×7、`jsNow`×4、`eraseAllByPointerNow`×4、`imageNow`×2、`eraseAllNow`×9、`save`×1、`jumpNow`×1、`loadAndJump`×1、`hasSaveNow`×1、`drawNow`×4。
+当前 gamedata 中标签出现次数（供核对）：`jump`×513、`printTile`×40、`printItem`×12、`print`×51、`updateNumberImagesNow`×10、`choice`×7、`jsNow`×4、`eraseAllByPointerNow`×4、`imageNow`×2、`eraseAllNow`×9、`save`×1、`jumpNow`×1、`loadAndJump`×1、`hasSaveNow`×1、`drawNow`×4。
 
 ### 2.2 `input/hacks.js`（可直接使用）
 
@@ -448,7 +449,7 @@ npm run build
 
 - 先 rollup 把 hack 打包成 `.working/hacks.js`；
 - 再把 bitsy 7.12 脚本、gamedata、字体、CSS、hack 全部内联进 `output/index.html`；
-- 实测（当前 gamedata 353,280 字节 / 14,932 行，hecks 20.2.5）：输出 **641,776 字节**。
+- 实测（当前 gamedata 354,322 字节 / 14,966 行，hecks 20.2.5）：输出 **642,818 字节**。
 
 开发时可以用 `npm start` 进入 watch：改 `input/` 会自动重建。
 
@@ -535,7 +536,7 @@ fork 里已经有一部分 8.x 准备工作：`hundun-base` 分支加了 `modifi
 
 以下是按当前 `gamedata.bitsy` 实际检查出的问题，接续开发时优先处理：
 
-> 同步检查时发现：`tower2` 旧提交里的 `input/gamedata.bitsy` 把 EXT 的上下楼方向写反了（走进上一层却触发 `fun_downstair`），存档对话也是旧版。现已用当前生成物（353,280 字节）覆盖。以后一律以 `CodeFactory` 的输出为准；`input/gamedata.bitsy` 虽然被 git 跟踪，但它只是生成物，不要手改。
+> 同步检查时发现：`tower2` 旧提交里的 `input/gamedata.bitsy` 把 EXT 的上下楼方向写反了（走进上一层却触发 `fun_downstair`），存档对话也是旧版。现已用当前生成物（354,322 字节）覆盖。以后一律以 `CodeFactory` 的输出为准；`input/gamedata.bitsy` 虽然被 git 跟踪，但它只是生成物，不要手改。
 
 **本轮已补**（逻辑对照 `MagicTower` 原版）：
 

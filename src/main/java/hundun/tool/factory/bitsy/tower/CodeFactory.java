@@ -11,7 +11,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.constructor.Constructor;
 
 import com.mymt.bean.MonsterBean;
 import com.mymt.data.MonsterData;
@@ -66,7 +68,11 @@ public class CodeFactory {
         Path filePath = Path.of("data/tower/BitsyCodeFactoryData.yml");
 
         String content = Files.readString(filePath);
-        Yaml yaml = new Yaml();
+        // SnakeYAML 2.x 默认禁止全局 tag；本文件第一行用
+        // !!hundun.tool.factory.bitsy.tower.TowerConfig 指定根类型，因此显式放开。
+        LoaderOptions loaderOptions = new LoaderOptions();
+        loaderOptions.setTagInspector(tag -> true);
+        Yaml yaml = new Yaml(new Constructor(TowerConfig.class, loaderOptions));
         TowerConfig towerConfig = yaml.load(content);
         
         Path templatePath = Path.of("data/tower/GameDataTemplate.txt");

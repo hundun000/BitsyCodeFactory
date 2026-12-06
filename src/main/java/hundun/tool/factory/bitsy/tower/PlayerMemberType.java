@@ -9,6 +9,7 @@ public enum PlayerMemberType {
     PLAYER_DEF,
     PLAYER_MONEY,
     PLAYER_LEVEL,
+    PLAYER_EXP,
     PLAYER_FLOOR,
     PLAYER_YELLOW_KEY,
     PLAYER_BLUE_KEY,

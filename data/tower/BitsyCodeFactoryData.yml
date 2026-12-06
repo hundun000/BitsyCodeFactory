@@ -13,7 +13,7 @@ playerStarterItemBitsyBaseIdToAmountMap:
     redKey: 1
 playerMemberConfigMap:
     PLAYER_HP:
-        bit: 6
+        bit: 5
         varIdStart: member_playerHp_
         uiTileIdStart: UI_playerHp_
     PLAYER_ATK:
@@ -25,13 +25,17 @@ playerMemberConfigMap:
         varIdStart: member_playerDef_
         uiTileIdStart: UI_playerDef_
     PLAYER_MONEY:
-        bit: 6
+        bit: 5
         varIdStart: member_playerMoney_
         uiTileIdStart: UI_playerMoney_
     PLAYER_LEVEL:
-        bit: 3
+        bit: 2
         varIdStart: member_playerLevel_
         uiTileIdStart: UI_playerLevel_
+    PLAYER_EXP:
+        bit: 5
+        varIdStart: member_playerExp_
+        uiTileIdStart: UI_playerExp_
     PLAYER_FLOOR:
         bit: 3
         varIdStart: member_playerFloor_

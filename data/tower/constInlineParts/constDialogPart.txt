@@ -56,13 +56,12 @@ NAME dlg_end
 DLG fun_updateUI_all
 """
 (updateNumberImagesNow "TIL, UI_playerFloor_, source_char_, source_char_empty, 3, member_playerFloor")
-(updateNumberImagesNow "TIL, UI_playerLevel_, source_char_, source_char_empty, 3, member_playerHp")
-(updateNumberImagesNow "TIL, UI_playerHp_, source_char_, source_char_empty, 6, member_playerHp")
-(updateNumberImagesNow "TIL, UI_playerHp_, source_char_, source_char_empty, 6, member_playerHp")
+(updateNumberImagesNow "TIL, UI_playerExp_, source_char_, source_char_empty, 5, member_playerExp")
+(updateNumberImagesNow "TIL, UI_playerHp_, source_char_, source_char_empty, 5, member_playerHp")
 (updateNumberImagesNow "TIL, UI_playerAtk_, source_char_, source_char_empty, 3, member_playerAtk")
 (updateNumberImagesNow "TIL, UI_playerDef_, source_char_, source_char_empty, 3, member_playerDef")
-(updateNumberImagesNow "TIL, UI_playerMoney_, source_char_, source_char_empty, 6, member_playerMoney")
-(updateNumberImagesNow "TIL, UI_playerLevel_, source_char_, source_char_empty, 3, member_playerLevel")
+(updateNumberImagesNow "TIL, UI_playerMoney_, source_char_, source_char_empty, 5, member_playerMoney")
+(updateNumberImagesNow "TIL, UI_playerLevel_, source_char_, source_char_empty, 2, member_playerLevel")
 {let_drawingNumber = {item "item_yellowKey"}}
 (updateNumberImagesNow "TIL, UI_playerYellowKey_, source_char_, source_char_empty, 2, let_drawingNumber")
 {let_drawingNumber = {item "item_blueKey"}}

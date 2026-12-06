@@ -57,20 +57,21 @@ public class TowerBitsyMapModel  implements IBitsyCodeProvider<GameDataBuilder>{
     static List<String> defaultTopBoardCodes = Arrays.asList(
             String.format("UI_floor,%s0,UI_Hp,%s0",
                     "#PLAYER_FLOOR#,".repeat(3) + "0,".repeat(3),
-                    "#PLAYER_HP#,".repeat(6)
+                    "#PLAYER_HP#,".repeat(5) + "0,".repeat(1)
                     ),
-            String.format("UI_level,%s0,UI_Atk,%s0",
-                    "#PLAYER_LEVEL#,".repeat(3) + "0,".repeat(3),
+            String.format("UI_exp,%s0,UI_Atk,%s0",
+                    "#PLAYER_EXP#,".repeat(5) + "0,".repeat(1),
                     "#PLAYER_ATK#,".repeat(3) + "0,".repeat(3)
                     ),
             String.format("UI_money,%s0,UI_Def,%s0",
-                    "#PLAYER_MONEY#,".repeat(6),
+                    "#PLAYER_MONEY#,".repeat(5) + "0,".repeat(1),
                     "#PLAYER_DEF#,".repeat(3) + "0,".repeat(3)
                     ),
             defaultBottomBoardCode
     );
-    
+
     static List<String> defaultLeftBoardCodes = Arrays.asList(
+            "UI_level,#PLAYER_LEVEL#,#PLAYER_LEVEL#",
             "UI_yellowKey,#PLAYER_YELLOW_KEY#,#PLAYER_YELLOW_KEY#",
             "UI_blueKey,#PLAYER_BLUE_KEY#,#PLAYER_BLUE_KEY#",
             "UI_redKey,#PLAYER_RED_KEY#,#PLAYER_RED_KEY#",
