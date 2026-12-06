@@ -33,3 +33,33 @@ VAR member_playerGot2FShield
 
 VAR member_playerGot22FBlessing
 0
+
+VAR member_playerThiefStage
+0
+
+VAR member_playerHasForecast
+0
+
+VAR member_playerHasJump
+0
+
+VAR member_playerHasHammer
+0
+
+VAR member_playerHasFireWand
+0
+
+VAR member_playerHasHeartWand
+0
+
+VAR member_playerHasIceWand
+0
+
+VAR member_playerGotPrincessGift
+0
+
+VAR member_playerGot15FElderBoost
+0
+
+VAR member_playerGot15FMerchantBoost
+0

@@ -244,17 +244,15 @@ NPC 还需要 `GameDataBuilder.npcGameIdToBitsyBaseIdMap` 里有 `id → bitsyBa
 
 效果：同样的 YAML + 模板，连续生成两次的文件 **逐字节相同**（实测 SHA256 一致），`git diff` 不会再出现纯顺序噪声。新增模型时也请沿用有序 Map，不要退回 `HashMap`。
 
-### 1.9 MapData 楼层自动生成（6F 以后）
+### 1.9 全部楼层来自 YAML（0~26）
 
-0~5 层来自 YAML（手工调整过仙子/商人/十字架的摆放）；**6~26 层**由 `CodeFactory.initMapDataRooms()` 直接读 `com.mymt.data.MapData.LvMap` 生成：
+- 27 层全部写在 `BitsyCodeFactoryData.yml` 的 `roomConfigs` 里（`floor0` … `floor26`）；6~26 层也已固化进 YAML，生成器只读 YAML；
+- id 翻译、缺 13/14 时补上下楼、1013/1014 落脚点都已经体现在 YAML 的 `roomData` 里；`CodeFactory` 里不再有楼层转换逻辑；
+- 房间链按 `floor0 → floor1 → … → floor26` 线性串起；原作 22~25 层是分支，这里是线性简化；
+- 原作 26 层的 3×3 拼图 boss 只保留中心 198 的魔龙，其余格子清空；
+- `test1` / `test2` 也写在同一个 YAML 里（见 1.11）。
 
-- id 翻译：21/22/23 在 11F → 1121/1122/1123；26/27 按楼层换成 13F/15F/16F 的老人/商人；28 → 18F 公主；24 → 22F 仙子；301/302/305 → 上楼，303/304 → 下楼；
-- 115/119/129、181~189、191~199 视为可通行空地（198 保留为最终 boss 魔龙）；
-- 原地图没有 13/14 的楼层会**自动注入**上下楼，并在旁边找空格生成 1013/1014 落脚点；
-- 房间链按 `floor0 → floor1 → … → floor26` 线性串起。原作 22~25 层是分支，这里是线性简化；
-- 原作 26 层的 3×3 拼图 boss 只保留中心 198 的魔龙，其余格子清空。
-
-因此新增一层的“数据来源”要分清：0~5 改 YAML，6F 以后改 `MapData` 或翻译表（`translateMapDataId`）。
+新增或修改楼层时直接改 YAML 即可，不需要再动 Java 数据源。
 
 ### 1.10 缺失 sprite 的占位规则
 
@@ -269,6 +267,49 @@ NPC 还需要 `GameDataBuilder.npcGameIdToBitsyBaseIdMap` 里有 `id → bitsyBa
 在 `constSpritePart.txt` 里就是 `SPR <name>` + 8 行 `11111111`；道具则在 YAML 的 `frameCode` 里同样写 8 行。
 
 注意：bitsy 一个 palette 只有 3 个颜色，sprite 用第三个颜色。当前 `PAL 0` 的 sprite 色是白色（255,255,255），所以这些块实际显示为**白色实心块**，不是字面意义的黑色。要显示成黑色，只能把 `PAL 0` 的第三个颜色改成黑色（会同时影响玩家/怪物），或者以后补真正的像素图。
+
+### 1.10.1 NPC 统一图案
+
+- **Faery**：`spr_starterFaery`、`spr_tradeFaery`、`spr_the22FFairy` 统一使用 `spr_starterFaery` 的 8 行；
+- **Elder**：2F/5F/13F/15F/16F 统一使用 `spr_the5FElder`；
+- **Merchant**：2F/5F/12F/15F 统一使用 `spr_the5FMerchant`；
+- **Shop**：11F 的 L/M/R 分别复制 3F 的 L/M/R（3F 的 L/M/R 保持原图，三块拼成一间店）。
+
+以后改图案时先改模板（starterFaery / 5FElder / 5FMerchant / 3FShopL,M,R），再把同类 sprite 的 8 行同步。
+
+### 1.11 测试模式（test1 / test2）
+
+测试房间也写在 YAML 的 `roomConfigs` 末尾，`bitsyBaseId` 以 `test` 开头：
+
+- `test1`：玩家 `1000` + 各种装备/宝物（71/73/75 剑、76/78/80 盾、30/31 飞羽、33/34/35/36/38/39、201/202/203 灵杖、6~12 钥匙/宝石/药水、32 十字架）；
+- `test2`：所有 NPC 实例（3F/11F 商店、2F/5F/13F/15F/16F 老人/商人、仙子、小偷、公主等）；
+- `test1` 的 13/1013 → `test2`，`test2` 的 14/1014 回 `test1`，`test2` 的 13 作为 END；
+- 玩家起始格由 `test1` 的 `1000` 提供，所以测试模式初始房间就是 `test1`。
+
+`CodeFactory.main` 默认**一次生成两个文件**；也可以用 `-Dtower.test` 只生成其中一个：
+
+- 无参数：`gamedata.bitsy`（floor*，27 层）+ `gamedata.test.bitsy`（test1/test2）；
+- `-Dtower.test=true`：只生成 `gamedata.test.bitsy`；
+- `-Dtower.test=false`：只生成 `gamedata.bitsy`。
+
+测试模式会删掉输出里的 `(save)`，并把标题启动脚本从 `fun_onStart` 改成 `fun_updateUI_all`，因此**不会存/读档**。
+
+运行方式（JVM 参数，IDE 里放到 VM options）：
+
+```powershell
+java -cp <classpath> hundun.tool.factory.bitsy.tower.CodeFactory
+java -Dtower.test=true -cp <classpath> hundun.tool.factory.bitsy.tower.CodeFactory
+```
+
+构建测试包：
+
+```powershell
+Copy-Item .\BitsyCodeFactory\data\tower\output\gamedata.test.bitsy .\bitsy-boilerplate\input\gamedata.bitsy -Force
+cd .\bitsy-boilerplate
+npm run build
+```
+
+（实测 test 模式产物 346,256 字节；普通模式仍为 641,776 字节。测试模式下 `constSpritePart` 里所有 NPC 的 POS 都会落在 `test2`；普通模式则仍落在各自楼层。）
 
 ---
 
@@ -293,7 +334,7 @@ NPC 还需要 `GameDataBuilder.npcGameIdToBitsyBaseIdMap` 里有 `id → bitsyBa
 | 对话内嵌图 | `{printTile "UI_Hp"}`、`{printItem "item_yellowKey"}`、`{printSprite …}` | **bitsy 7.12 引擎自带**（`printTileFunc` / `printItemFunc` / `printSpriteFunc`），不需要 hack |
 | 扩展逻辑运算 | `!==`、`&&`、`\|\|`、`%` | `@bitsy/hecks/src/logic-operators-extended`（当前 gamedata 未使用，可去掉） |
 
-当前 gamedata 中标签出现次数（供核对）：`jump`×506、`printTile`×39、`printItem`×12、`print`×45、`updateNumberImagesNow`×11、`choice`×6、`jsNow`×4、`eraseAllByPointerNow`×4、`imageNow`×2、`eraseAllNow`×2、`save`×1、`jumpNow`×1、`loadAndJump`×1、`hasSaveNow`×1、`drawNow`×1。
+当前 gamedata 中标签出现次数（供核对）：`jump`×513、`printTile`×40、`printItem`×12、`print`×51、`updateNumberImagesNow`×11、`choice`×7、`jsNow`×4、`eraseAllByPointerNow`×4、`imageNow`×2、`eraseAllNow`×9、`save`×1、`jumpNow`×1、`loadAndJump`×1、`hasSaveNow`×1、`drawNow`×4。
 
 ### 2.2 `input/hacks.js`（可直接使用）
 
@@ -407,7 +448,7 @@ npm run build
 
 - 先 rollup 把 hack 打包成 `.working/hacks.js`；
 - 再把 bitsy 7.12 脚本、gamedata、字体、CSS、hack 全部内联进 `output/index.html`；
-- 实测（当前 gamedata 349,054 字节 / 14,778 行，hecks 20.2.5）：输出 **637,550 字节**。
+- 实测（当前 gamedata 353,280 字节 / 14,932 行，hecks 20.2.5）：输出 **641,776 字节**。
 
 开发时可以用 `npm start` 进入 watch：改 `input/` 会自动重建。
 
@@ -463,7 +504,8 @@ npm run build
 `build.gradle` 没有 application 插件，所以没有 `gradle run`。目前的做法是：
 
 - 用 IntelliJ IDEA 打开 `BitsyCodeFactory`，运行 `hundun.tool.factory.bitsy.tower.CodeFactory#main`，Working directory 设为模块根目录（代码里用的是相对路径 `data/tower/...`）；
-- 输出固定写到 `data/tower/output/gamedata.bitsy`。
+- 默认一次输出两个：`data/tower/output/gamedata.bitsy`（floor*，27 层）和 `data/tower/output/gamedata.test.bitsy`（test1/test2，见 1.11）；
+- 只想生成一个时加 `-Dtower.test=true/false`。
 
 如果要在命令行跑，可以给 `build.gradle` 加一个 `JavaExec` 任务（可选）：
 
@@ -493,26 +535,32 @@ fork 里已经有一部分 8.x 准备工作：`hundun-base` 分支加了 `modifi
 
 以下是按当前 `gamedata.bitsy` 实际检查出的问题，接续开发时优先处理：
 
-> 同步检查时发现：`tower2` 旧提交里的 `input/gamedata.bitsy` 把 EXT 的上下楼方向写反了（走进上一层却触发 `fun_downstair`），存档对话也是旧版。现已用当前生成物（349,054 字节）覆盖。以后一律以 `CodeFactory` 的输出为准；`input/gamedata.bitsy` 虽然被 git 跟踪，但它只是生成物，不要手改。
+> 同步检查时发现：`tower2` 旧提交里的 `input/gamedata.bitsy` 把 EXT 的上下楼方向写反了（走进上一层却触发 `fun_downstair`），存档对话也是旧版。现已用当前生成物（353,280 字节）覆盖。以后一律以 `CodeFactory` 的输出为准；`input/gamedata.bitsy` 虽然被 git 跟踪，但它只是生成物，不要手改。
 
-**本轮已补**：
+**本轮已补**（逻辑对照 `MagicTower` 原版）：
 
 - 盾牌三件套对话 `dlg_ironShield` / `dlg_steelShield` / `dlg_holyShield`（DEF +10 / +30 / +120）；
-- 5F 商人价格按 `ShopUtil` 校正为 **10 / 50 / 100**；5F 老人 `POS` 启用；
-- 2F 老人/商人：分别给钢剑 +30 ATK、钢盾 +30 DEF（一次性，带 flag）；
-- 11F 商店（100 金币：4000 HP / 20 ATK / 20 DEF）、12F 商人（钥匙 7 / 35 / 70）、13F 老人、15F 老人（500 exp → +120 ATK）、15F 商人（500 金币 → +120 DEF）、16F 老人、18F 公主、4F 小偷、22F 仙子；
-- 6~26 层全部从 `MapData.LvMap` 生成，共 **27 个房间**（0~26）；
-- 新增道具：小/大飞羽、圣水瓶、圣光徽、风之罗盘、钥匙盒、星光神榔、金块、炎之灵杖、心之灵杖（含拾取对话/效果）；
+- 商店/老人/商人数值按原版 `ShopUtil` 对齐：3F 25 金币（800 HP / 4 ATK / 4 DEF）、11F 100 金币（4000 HP / 20 ATK / 20 DEF）、5F 老人 100/30/30 exp、5F 商人钥匙 10/50/100、13F 老人 270/95/95 exp；
+- **12F 商人改为“收购钥匙”**：玩家卖黄/蓝/红钥匙，分别得 7/35/70 金币（之前误做成卖钥匙）；
+- 2F 老人/商人：分别给钢剑 +30 ATK、钢盾 +30 DEF（一次性 flag）；
+- 4F 小偷：第一次对话设置 `member_playerThiefStage` 并 `drawNow` 打开 2F 的门；拿到星光神榔后再对话，打开 18F 的通路；
+- 16F 老人：给冰之灵杖（`item_iceWand`，201）；18F 公主：给 1 把红钥匙；22F 仙子：+30 ATK；
+- **一次性提升/给道具的 NPC 给完会消失**（和仙子一样 `eraseAllNow` 自己）：2F 老人/商人、15F 老人/商人、16F 老人、18F 公主、22F 仙子；2F/15F 也加了对应 flag，防止重复领取。5F/13F 老人、5F/11F/12F 商店是可重复商店，不消失。
+- 宝物 flag：圣光徽（`member_playerHasForecast`）、风之罗盘（`member_playerHasJump`）、星光神榔（`member_playerHasHammer`）、炎/心之灵杖（`member_playerHasFireWand` / `member_playerHasHeartWand`）；
+- 0~26 层全部来自 YAML（6~26 已固化到 `roomConfigs`），共 **27 个房间**；
+- 新增道具：小/大飞羽、圣水瓶、圣光徽、风之罗盘、钥匙盒、星光神榔、金块、炎/心/冰之灵杖（含拾取对话/效果）；
 - 新增 boss：188 血影、198 魔龙；战斗现在会同时结算 **exp**，老人商店的 exp 消费可用；
-- 所有缺失的 NPC/道具/boss 图用 8×8 纯色块占位（见 1.10）。
+- NPC 中 Faery/Elder/Merchant/Shop 已统一成模板图案（见 1.10.1）；仍用 8×8 纯色块的主要是道具、公主/小偷、boss（见 1.10）。
 
 剩余问题 / 已知简化：
 
 1. **占位图不是字面黑色**：bitsy sprite 用 palette 第三色，当前 `PAL 0` 是白色，所以占位块显示为白色实心块。要纯黑只能改 palette（会影响所有 sprite），或补真正像素图。
 2. **22~25 层分支被线性化**：原作 22 层有 301/302 两个出口、24/25 层各自回 22；现在按 `floor22 → floor23 → floor24 → floor25 → floor26` 单链串起，`301/302/305` 当上楼、`303/304` 当下楼。要还原分支需要扩展房间模型支持多出口。
-3. **部分宝物只有提示、没有机制**：圣光徽（L 查看怪物）、风之罗盘（J 跳层）、星光神榔（开 18F 隐藏路）、炎/心之灵杖（封印/结局）目前只弹对话，没有实现对应 hack；18F 公主、16F 老人、4F 小偷也是剧情文字。
-4. **未映射 id 当空地**：119/129、181~197/199 等按空地处理；198 保留为魔龙。原作这些是装饰/拼图，若要还原需要单独映射。
-5. **逐位变量未使用**：`member_playerHp_0..5` 等由 `TowerUiModel` 生成但没人读写，UI 数字实际由 `updateNumberImagesNow` 直接换图。清理或启用都行，注意别和旧存档混淆。
-6. **版本**：gamedata 头写死 `7.12`，`tower2` 也锁 7.12；8.x 的不兼容改动留到下一阶段（见 3.9）。
+3. **L / J 功能还没接 UI**：圣光徽/风之罗盘现在只是设置 flag，没有按 L 查看怪物、按 J 跳层的键处理；要做得加 custom keyhandler + 面板/对话。
+4. **部分宝物只有提示/flag**：炎/心/冰之灵杖目前只提示并置 flag，封印/最终结局没有分支；星光神榔只用于 4F 小偷开 18F 路。
+5. **特殊怪物伤害未实现**：原版的白衣武士（扣当前 1/4 HP）、灵法师（1/3 HP）目前仍按普通攻防公式结算。
+6. **未映射 id 当空地**：119/129、181~197/199 等按空地处理；198 保留为魔龙。原作这些是装饰/拼图，若要还原需要单独映射。
+7. **逐位变量未使用**：`member_playerHp_0..5` 等由 `TowerUiModel` 生成但没人读写，UI 数字实际由 `updateNumberImagesNow` 直接换图。清理或启用都行，注意别和旧存档混淆。
+8. **版本**：gamedata 头写死 `7.12`，`tower2` 也锁 7.12；8.x 的不兼容改动留到下一阶段（见 3.9）。
 
 补充：`data/tower/output/gamedata.bitsy` 被 `.gitignore` 忽略，克隆后需要先跑生成器，或从已有输出复制。

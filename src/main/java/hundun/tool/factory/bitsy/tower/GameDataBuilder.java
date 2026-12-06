@@ -1,7 +1,5 @@
 package hundun.tool.factory.bitsy.tower;
 
-import static com.mymt.data.MapData.LvMap;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -60,9 +58,9 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
     
     static {
         npcGameIdToBitsyBaseIdMap.put(1000, Arrays.asList("A"));
-        npcGameIdToBitsyBaseIdMap.put(1021, Arrays.asList("the3FShopR"));
+        npcGameIdToBitsyBaseIdMap.put(1021, Arrays.asList("the3FShopL"));
         npcGameIdToBitsyBaseIdMap.put(1022, Arrays.asList("the3FShopM"));
-        npcGameIdToBitsyBaseIdMap.put(1023, Arrays.asList("the3FShopL")); 
+        npcGameIdToBitsyBaseIdMap.put(1023, Arrays.asList("the3FShopR"));
         npcGameIdToBitsyBaseIdMap.put(1027, Arrays.asList("the5FMerchant"));
         npcGameIdToBitsyBaseIdMap.put(1026, Arrays.asList("the5FElder"));
         npcGameIdToBitsyBaseIdMap.put(1024, Arrays.asList("starterFaery"));
@@ -74,9 +72,9 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
         npcGameIdToBitsyBaseIdMap.put(1526, Arrays.asList("the15FElder"));
         npcGameIdToBitsyBaseIdMap.put(1527, Arrays.asList("the15FMerchant"));
         npcGameIdToBitsyBaseIdMap.put(1626, Arrays.asList("the16FElder"));
-        npcGameIdToBitsyBaseIdMap.put(1121, Arrays.asList("the11FShopR"));
+        npcGameIdToBitsyBaseIdMap.put(1121, Arrays.asList("the11FShopL"));
         npcGameIdToBitsyBaseIdMap.put(1122, Arrays.asList("the11FShopM"));
-        npcGameIdToBitsyBaseIdMap.put(1123, Arrays.asList("the11FShopL"));
+        npcGameIdToBitsyBaseIdMap.put(1123, Arrays.asList("the11FShopR"));
         npcGameIdToBitsyBaseIdMap.put(1127, Arrays.asList("the12FMerchant"));
         npcGameIdToBitsyBaseIdMap.put(1126, Arrays.asList("the13FElder"));
         npcGameIdToBitsyBaseIdMap.put(1124, Arrays.asList("tradeFaery"));
@@ -298,6 +296,7 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
                     case 36:    // [道具] 钥匙盒
                     case 38:    // [宝物] 星光神榔
                     case 39:    // [道具] 金块
+                    case 201:   // [宝物] 冰之灵杖
                     case 202:   // [宝物] 炎之灵杖
                     case 203:   // [宝物] 心之灵杖
                     case 71:    // [宝物] 铁剑 得到 铁剑 攻击加 10 ！

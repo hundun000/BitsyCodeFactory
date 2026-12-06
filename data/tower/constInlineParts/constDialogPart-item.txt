@@ -132,12 +132,14 @@ NAME dlg_holyWater
 
 DLG dlg_holyLight
 """
+{member_playerHasForecast = 1}
 You got the holy light. It reveals the monsters' data.(jump "fun_updateUI_all")
 """
 NAME dlg_holyLight
 
 DLG dlg_compass
 """
+{member_playerHasJump = 1}
 You got the compass. It lets you travel between visited floors.(jump "fun_updateUI_all")
 """
 NAME dlg_compass
@@ -155,6 +157,7 @@ NAME dlg_keyBox
 
 DLG dlg_hammer
 """
+{member_playerHasHammer = 1}
 You got the star hammer. Someone in the tower may need it.(jump "fun_updateUI_all")
 """
 NAME dlg_hammer
@@ -168,12 +171,21 @@ NAME dlg_gold
 
 DLG dlg_fireWand
 """
+{member_playerHasFireWand = 1}
 You got the fire wand. One of the three seals.(jump "fun_updateUI_all")
 """
 NAME dlg_fireWand
 
 DLG dlg_heartWand
 """
+{member_playerHasHeartWand = 1}
 You got the heart wand. One of the three seals.(jump "fun_updateUI_all")
 """
 NAME dlg_heartWand
+
+DLG dlg_iceWand
+"""
+{member_playerHasIceWand = 1}
+You got the ice wand. One of the three seals.(jump "fun_updateUI_all")
+"""
+NAME dlg_iceWand

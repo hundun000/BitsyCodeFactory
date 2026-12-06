@@ -163,7 +163,7 @@ NAME dlg_the3FShop
 
 DLG dlg_currentShop
 """
-The price is [money_icon]x{print arg_currentShopPrice}.
+The price is {printTile "UI_money"}x{print arg_currentShopPrice}.
 {
   - member_playerMoney >= arg_currentShopPrice ?
     {let_trade_can_afford = 1}
@@ -312,17 +312,77 @@ DLG dlg_the12FMerchant
 {arg_merchantYellowKeyPrice = 7}
 {arg_merchantBlueKeyPrice = 35}
 {arg_merchantRedKeyPrice = 70}
-(jump "dlg_currentMerchant")
+(jump "dlg_currentMerchantBuy")
 """
 NAME dlg_the12FMerchant
+
+DLG dlg_currentMerchantBuy
+"""
+{let_merchant_yellowKeys = {item "item_yellowKey"}}
+{let_merchant_blueKeys = {item "item_blueKey"}}
+{let_merchant_redKeys = {item "item_redKey"}}
+I buy keys. You have {printTile "UI_yellowKey"}x{print let_merchant_yellowKeys}, {printTile "UI_blueKey"}x{print let_merchant_blueKeys}, {printTile "UI_redKey"}x{print let_merchant_redKeys}.{choice
+  - Sell 1 yellow key (+{print arg_merchantYellowKeyPrice} money)
+    {
+      - let_merchant_yellowKeys > 0 ?
+        {let_trade_confirmed = 1}
+      - else
+        {let_trade_confirmed = -1}
+    }
+  - Sell 1 blue key (+{print arg_merchantBlueKeyPrice} money)
+    {
+      - let_merchant_blueKeys > 0 ?
+        {let_trade_confirmed = 2}
+      - else
+        {let_trade_confirmed = -1}
+    }
+  - Sell 1 red key (+{print arg_merchantRedKeyPrice} money)
+    {
+      - let_merchant_redKeys > 0 ?
+        {let_trade_confirmed = 3}
+      - else
+        {let_trade_confirmed = -1}
+    }
+  - No
+    {let_trade_confirmed = 0}
+}(jump "dlg_currentMerchantBuy_check")
+"""
+NAME dlg_currentMerchantBuy
+
+DLG dlg_currentMerchantBuy_check
+"""
+{
+  - let_trade_confirmed == -1 ?
+    You don't have that key.
+  - let_trade_confirmed == 1 ?
+    {item "item_yellowKey" {{item "item_yellowKey"} - 1}}
+    {member_playerMoney = member_playerMoney + arg_merchantYellowKeyPrice}
+    Sold 1 yellow key.(jump "fun_updateUI_all")
+  - let_trade_confirmed == 2 ?
+    {item "item_blueKey" {{item "item_blueKey"} - 1}}
+    {member_playerMoney = member_playerMoney + arg_merchantBlueKeyPrice}
+    Sold 1 blue key.(jump "fun_updateUI_all")
+  - let_trade_confirmed == 3 ?
+    {item "item_redKey" {{item "item_redKey"} - 1}}
+    {member_playerMoney = member_playerMoney + arg_merchantRedKeyPrice}
+    Sold 1 red key.(jump "fun_updateUI_all")
+  - else?
+    See you.
+}
+"""
+NAME dlg_currentMerchantBuy_check
 
 DLG dlg_the15FElder
 """
 {
+  - member_playerGot15FElderBoost == 1 ?
+    Your attack is already boosted.
   - member_playerExp >= 500 ?
     {member_playerExp = member_playerExp - 500}
     {member_playerAtk = member_playerAtk + 120}
-    Your attack rises by 120.(jump "fun_updateUI_all")
+    {member_playerGot15FElderBoost = 1}
+    Your attack rises by 120.
+    (eraseAllNow "SPR, spr_the15FElder, ▷the15FElder_roomId◁")(jump "fun_updateUI_all")
   - else
     Come back with 500 exp.
 }
@@ -332,10 +392,14 @@ NAME dlg_the15FElder
 DLG dlg_the15FMerchant
 """
 {
+  - member_playerGot15FMerchantBoost == 1 ?
+    Your defense is already boosted.
   - member_playerMoney >= 500 ?
     {member_playerMoney = member_playerMoney - 500}
     {member_playerDef = member_playerDef + 120}
-    Your defense rises by 120.(jump "fun_updateUI_all")
+    {member_playerGot15FMerchantBoost = 1}
+    Your defense rises by 120.
+    (eraseAllNow "SPR, spr_the15FMerchant, ▷the15FMerchant_roomId◁")(jump "fun_updateUI_all")
   - else
     Come back with 500 gold.
 }
@@ -344,19 +408,54 @@ NAME dlg_the15FMerchant
 
 DLG dlg_the16FElder
 """
-The seal is weakening. Take this and go to the fairy.(jump "fun_updateUI_all")
+{
+  - member_playerHasIceWand == 0 ?
+    {member_playerHasIceWand = 1}
+    {item "item_iceWand" {{item "item_iceWand"} + 1}}
+    The seal is weakening. Take this ice wand to the fairy.
+    (eraseAllNow "SPR, spr_the16FElder, ▷the16FElder_roomId◁")(jump "fun_updateUI_all")
+  - else
+    Hurry to the fairy.
+}
 """
 NAME dlg_the16FElder
 
 DLG dlg_the18FPrincess
 """
-You found the princess. Defeat the demon lord to free her!
+{
+  - member_playerGotPrincessGift == 0 ?
+    {item "item_redKey" {{item "item_redKey"} + 1}}
+    {member_playerGotPrincessGift = 1}
+    You found the princess. She gives you a red key. Defeat the demon lord!
+    (eraseAllNow "SPR, spr_the18FPrincess, ▷the18FPrincess_roomId◁")(jump "fun_updateUI_all")
+  - else
+    Defeat the demon lord to free me!
+}
 """
 NAME dlg_the18FPrincess
 
 DLG dlg_the4FThief
 """
-Thanks for freeing me. I can open doors for you.(jump "fun_updateUI_all")
+{
+  - member_playerThiefStage == 0 ?
+    Jack: thanks for freeing me. I can open the door on 2F for you.
+    {member_playerThiefStage = 1}
+    (drawNow "TIL, source_char_empty, 5, 10, room_floor2")
+    (jump "fun_updateUI_all")
+  - member_playerThiefStage == 1 ?
+    {
+      - member_playerHasHammer == 1 ?
+        You found the star hammer! I will open the path on 18F.
+        {member_playerThiefStage = 2}
+        (drawNow "TIL, source_char_empty, 9, 12, room_floor18")
+        (drawNow "TIL, source_char_empty, 9, 13, room_floor18")
+        (jump "fun_updateUI_all")
+      - else
+        Bring me the star hammer and I will open the 18F path.
+    }
+  - else
+    The path is open. Go save the princess!
+}
 """
 NAME dlg_the4FThief
 
@@ -366,7 +465,8 @@ DLG dlg_the2FElder
   - member_playerGot2FSword == 0 ?
     {member_playerAtk = member_playerAtk + 30}
     {member_playerGot2FSword = 1}
-    Take this steel sword. {printTile "UI_Atk"} +30.(jump "fun_updateUI_all")
+    Take this steel sword. {printTile "UI_Atk"} +30.
+    (eraseAllNow "SPR, spr_the2FElder, ▷the2FElder_roomId◁")(jump "fun_updateUI_all")
   - else
     Use it well.
 }
@@ -379,7 +479,8 @@ DLG dlg_the2FMerchant
   - member_playerGot2FShield == 0 ?
     {member_playerDef = member_playerDef + 30}
     {member_playerGot2FShield = 1}
-    Take this steel shield. {printTile "UI_Def"} +30.(jump "fun_updateUI_all")
+    Take this steel shield. {printTile "UI_Def"} +30.
+    (eraseAllNow "SPR, spr_the2FMerchant, ▷the2FMerchant_roomId◁")(jump "fun_updateUI_all")
   - else
     Use it well.
 }
@@ -390,11 +491,10 @@ DLG dlg_the22FFairy
 """
 {
   - member_playerGot22FBlessing == 0 ?
-    {member_playerHp = member_playerHp + 1000}
-    {member_playerAtk = member_playerAtk + 10}
-    {member_playerDef = member_playerDef + 10}
+    {member_playerAtk = member_playerAtk + 30}
     {member_playerGot22FBlessing = 1}
-    The fairy restores your strength: {printTile "UI_Hp"} +1000, {printTile "UI_Atk"} +10, {printTile "UI_Def"} +10.(jump "fun_updateUI_all")
+    The fairy grants you +30 attack.
+    (eraseAllNow "SPR, spr_the22FFairy, ▷the22FFairy_roomId◁")(jump "fun_updateUI_all")
   - else
     Your power is already with you.
 }
