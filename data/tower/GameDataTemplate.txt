@@ -1,6 +1,6 @@
 Bitsy Tower(jump "fun_onStart")
 
-# BITSY VERSION 7.12
+# BITSY VERSION 8.15
 
 # check "▷" and "◁" not in output gamedata
 

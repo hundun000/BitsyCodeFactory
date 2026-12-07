@@ -15,9 +15,9 @@ Bitsy 的局限性，没有“类-实例化”的概念，只有对象。
 
 `gamedata.bitsy` 还需配合 `bitsy-boilerplate` 等工具，才能导出游戏可执行程序。
 
-> **版本策略（重要）**：当前项目锁定 **Bitsy 7.12**（生成的 gamedata、模板、hack 全部按 7.12 验证）。
-> 构建入口是 `bitsy-boilerplate` 的 **`tower2` 分支**；`main` / `hundun-base` 等分支是 8.x 的尝试，先不要用来构建 tower。
-> 详见 [3.9](#39-将来升到-8x先别做)。
+> **版本策略（重要）**：当前迁移目标为 **Bitsy 8.15**（最新 8.x）。gamedata 头、boilerplate 的 fetch/paths/package 都按 8.15 走。
+> `bitsy-boilerplate` 的 `fetch-bitsy-source.mjs` / `bitsy-paths.json` / `package.json` 已恢复为 `main` 的 8.x 版本，引擎从 `le-doux/bitsy@main` 获取。
+> 迁移仍在进行中；详见 [3.9](#39-8x-迁移记录)。
 
 
 ## dlg复杂逻辑脚本的小巧思
@@ -39,33 +39,33 @@ bitsy-tower-all/
 │
 └─ bitsy-boilerplate/                # fork: hundun000/bitsy-boilerplate
    │                                 # 自己的额外脚本在这里被 git 跟踪
-   ├─ (checkout: tower2)             # ← 当前构建用这个分支（tower + v7.12）
-   │  ├─ input/                      # gamedata / hacks.js / title / style
-   │  ├─ modifiedHacks/v7/           # tower 用的自定义 hack（git 跟踪）
-   │  ├─ editor/  dev/               # bitsy 7.12 源码（gitignore，从 bitsy 7.12 复制）
+   ├─ (checkout: tower2)             # ← 当前工作区（tower input + 8.x 迁移）
+   │  ├─ input/                      # gamedata / hacks.js / title / style / template
+   │  ├─ modifiedHacks/v8/           # tower 当前使用的自定义 hack（git 跟踪）
+   │  ├─ modifiedHacks/v7/           # 旧 7.12 版，保留只作参考
    │  ├─ .working/                   # fetch-bitsy 产物（gitignore）
    │  └─ output/index.html           # 最终单文件游戏（gitignore）
-   ├─ (branch: hundun-base-v7)       # v7.12 基础（口语里的 base-7）
-   ├─ (branch: hundun-base)          # v7 + v8 hack 目录，为升级做准备
-   └─ (branch: main)                 # 上游 seleb 8.x 基础
+   ├─ (branch: hundun-base-v7)       # v7.12 基础（旧）
+   ├─ (branch: hundun-base)          # v7 + v8 预备（旧）
+   └─ (branch: main)                 # 上游 seleb 8.x 基础（fetch/paths/package 来源）
 ```
 
 分支说明：
 
 | 分支 | 内容 | 现在能否用于 tower |
 | --- | --- | --- |
-| `tower2` | tower 的 input/hacks/docs + v7 路径 + `modifiedHacks/v7` | ✅ **当前使用**（v7.12） |
-| `hundun-base-v7` | 共享的 v7.12 基础（`base-7`），含 `modifiedHacks/v7` | ✅ 作为基础参考 |
-| `hundun-base` | v7 + 新增 `modifiedHacks/v8` 目录 | ⚠️ 8.x 预备，不用于 tower |
-| `main` | 上游 seleb 分支，8.x 的 bitsy-paths/template | ❌ 8.x 尝试 |
+| `tower2` | tower 的 input/hacks/docs + 8.x 迁移工作区 | ✅ **当前使用**（8.15） |
+| `hundun-base-v7` | 共享的 v7.12 基础，含 `modifiedHacks/v7` | 仅作参考 |
+| `hundun-base` | v7 + `modifiedHacks/v8` 目录 | 仅作参考 |
+| `main` | 上游 seleb 分支，8.x 的 fetch/paths/package | ✅ 作为 8.x 基础来源 |
 | `winter-farm` / `fermentation` | 其他游戏 | — |
 
-tower 的一次完整流程（7.12）：
+tower 的一次完整流程（8.15）：
 
 1. 改 `data/tower/BitsyCodeFactoryData.yml`（数值、房间、图形）；
 2. 需要新语法时改 `GameDataTemplate.txt` / `constInlineParts/` / Java 里的代码模板；
 3. 运行 `hundun.tool.factory.bitsy.tower.CodeFactory#main`，生成 `data/tower/output/gamedata.bitsy`；
-4. `cd bitsy-boilerplate`，确认在 `tower2` 分支，把 gamedata 复制到 `input/gamedata.bitsy`；
+4. `cd bitsy-boilerplate`，首次先 `npm run fetch-bitsy`，再把 gamedata 复制到 `input/gamedata.bitsy`；
 5. 配好 `input/hacks.js`，`npm run build`；
 6. 得到 `output/index.html`（单文件游戏）。
 
@@ -118,7 +118,7 @@ TEMPLATE_REPLACE_END_PLACEHOLD   = "◁";  // U+25C1
 
 ### 1.3 `GameDataTemplate.txt` 的写法
 
-它本质上就是一份 bitsy gamedata 骨架，展开后必须是一份合法 gamedata（当前对应 BITSY VERSION 7.12）。
+它本质上就是一份 bitsy gamedata 骨架，展开后必须是一份合法 gamedata（当前对应 BITSY VERSION 8.15）。
 
 - **第一行**是游戏名，可附带启动脚本。tower 用：
 
@@ -127,9 +127,9 @@ TEMPLATE_REPLACE_END_PLACEHOLD   = "◁";  // U+25C1
   ```
 
   游戏一启动就执行 `fun_onStart`（存档状态判断 / 读档 / 新游戏）。
-- `# BITSY VERSION 7.12` 会写进输出，bitsy 靠它做旧版兼容；**不要随便改小或删掉**。
+- `# BITSY VERSION 8.15` 会写进输出，bitsy 靠它做版本兼容；**不要随便改小或删掉**。
 - `! ROOM_FORMAT 1`、`PAL 0` 是固定开头；`PAL 0` 的 blueprint 调色板必须先于 Room。
-- 各 section 的先后：当前顺序是 `ROOM → TIL → ITM → SPR → DLG → VAR`。bitsy 7.x 会先收集名字再解析引用，所以 tile/sprite 定义写在 room 之后也能工作；但**不要随意重排**，现有顺序已验证。
+- 各 section 的先后：当前顺序是 `ROOM → TIL → ITM → SPR → DLG → VAR`。bitsy 8.x 会先收集名字再解析引用，所以 tile/sprite 定义写在 room 之后也能工作；但**不要随意重排**，现有顺序已验证。
 - 动态区必须留占位符，不要手写会被 Model 生成的内容（否则重复定义）。
 - 固定内容（tile/sprite/dialog/var）不要写在这里，放 `constInlineParts/`，便于分文件维护。
 
@@ -213,7 +213,7 @@ PLAYER_HP:
 
 `npcConfigs` 和每个原型的 `instances` 都是必需的；`frameCode` 与 `multiPartData` 必须二选一。缺失或同时出现会直接抛错，不会静默跳过。
 
-bitsy 7.x 一个 `SPR` 只能有一个 `POS` 和一个 `DLG`，所以“共用 sprite”是指同一原型的多个实例复用同一份原型图形；生成时仍然是每个实例一个 `SPR`，这样每个实例可以有不同位置和对话。
+bitsy 7.x/8.x 一个 `SPR` 只能有一个 `POS` 和一个 `DLG`，所以“共用 sprite”是指同一原型的多个实例复用同一份原型图形；生成时仍然是每个实例一个 `SPR`，这样每个实例可以有不同位置和对话。
 
 `roomData`：11 行 × 11 列，逗号分隔，按**魔塔原版 tile id**填写；坐标是 11×11 游玩区的局部坐标（0~10），Java 会加上 `playArea_X/Y_offset`（4,4）放到 16×16 room 的中心。
 
@@ -349,9 +349,9 @@ npm run build
 
 ---
 
-## 2. 用到的 hack 统计（tower，7.12）
+## 2. 用到的 hack 统计（tower，8.15）
 
-以下清单由 `data/tower/output/gamedata.bitsy` 里实际出现的对话标签反推，并在 `tower2` + 7.12 上验证过。
+以下清单由 `data/tower/output/gamedata.bitsy` 里实际出现的对话标签反推；当前迁移到 8.15，标签数量待重新生成后统计。
 
 ### 2.1 标签 → 来源
 
@@ -359,18 +359,18 @@ npm run build
 | --- | --- | --- |
 | 对话选择 | `{choice …}` | `@bitsy/hecks/src/dialog choices`（内部会自动引入 long dialog） |
 | 对话框跳转 | `(jump "dlg")`、`(jumpNow "dlg")` | `@bitsy/hecks/src/dialog jump` |
-| 立即改房间图形 | `(drawNow …)`、`(eraseAllNow …)` | `../modifiedHacks/v7/edit room from dialog` |
+| 立即改房间图形 | `(drawNow …)`、`(eraseAllNow …)` | `../modifiedHacks/v8/edit room from dialog` |
 | 按变量擦除整类对象 | `(eraseAllByPointerNow "SPR, 目标变量, 房间变量")` | 同上（本项目在 hack 里追加的扩展） |
-| 按对话改图像 | `(imageNow …)` | `../modifiedHacks/v7/edit image from dialog` |
+| 按对话改图像 | `(imageNow …)` | `../modifiedHacks/v8/edit image from dialog` |
 | 数字图块刷新 | `(updateNumberImagesNow "TIL, UI_playerHp_, source_char_, source_char_empty, 6, member_playerHp")` | 同上（本项目在 hack 里追加的扩展） |
 | 立即执行 JS | `(jsNow "…")` | `@bitsy/hecks/src/javascript dialog` |
-| 存档 | `(save)` | `../modifiedHacks/v7/base-save`（基于 hecks save 改造） |
+| 存档 | `(save)` | `../modifiedHacks/v8/base-save`（基于 hecks 21.4 save 改造） |
 | 读档并跳转 | `(loadAndJump "fun_postLoad")` | 同上（新增） |
 | 判断是否有存档 | `{globalVar_saveState = (hasSaveNow)}` | 同上（新增） |
-| 对话内嵌图 | `{printTile "UI_Hp"}`、`{printItem "item_yellowKey"}`、`{printSprite …}` | **bitsy 7.12 引擎自带**（`printTileFunc` / `printItemFunc` / `printSpriteFunc`），不需要 hack |
+| 对话内嵌图 | `{printTile "UI_Hp"}`、`{printItem "item_yellowKey"}`、`{printSprite …}` | **bitsy 8.15 引擎自带**（`drawTileFunc` / `drawItemFunc` / `drawSpriteFunc`，数据侧标签名不变） |
 | 扩展逻辑运算 | `!==`、`&&`、`\|\|`、`%` | `@bitsy/hecks/src/logic-operators-extended`（当前 gamedata 未使用，可去掉） |
 
-当前 gamedata 中标签出现次数（供核对）：`jump`×513、`printTile`×40、`printItem`×12、`print`×51、`updateNumberImagesNow`×10、`choice`×7、`jsNow`×4、`eraseAllByPointerNow`×4、`imageNow`×2、`eraseAllNow`×9、`save`×1、`jumpNow`×1、`loadAndJump`×1、`hasSaveNow`×1、`drawNow`×4。
+7.12 时的标签出现次数（仅作对照）：`jump`×513、`printTile`×40、`printItem`×12、`print`×51、`updateNumberImagesNow`×10、`choice`×7、`jsNow`×4、`eraseAllByPointerNow`×4、`imageNow`×2、`eraseAllNow`×9、`save`×1、`jumpNow`×1、`loadAndJump`×1、`hasSaveNow`×1、`drawNow`×4。
 
 ### 2.2 `input/hacks.js`（可直接使用）
 
@@ -378,11 +378,11 @@ npm run build
 import '@bitsy/hecks/src/dialog choices';
 import '@bitsy/hecks/src/long dialog';
 import '@bitsy/hecks/src/dialog jump';
-import '../modifiedHacks/v7/edit image from dialog';
-import '../modifiedHacks/v7/edit room from dialog';
+import '../modifiedHacks/v8/edit image from dialog';
+import '../modifiedHacks/v8/edit room from dialog';
 import '@bitsy/hecks/src/javascript dialog';
 import '@bitsy/hecks/src/logic-operators-extended';
-import { hackOptions as saveHackOptions } from '../modifiedHacks/v7/base-save';
+import { hackOptions as saveHackOptions } from '../modifiedHacks/v8/base-save';
 
 // 游戏自己用 fun_onStart/hasSaveNow/loadAndJump 控制读档时机，
 // 关掉 save hack 的“启动即自动读档”，否则开局面板逻辑会被跳过。
@@ -391,76 +391,66 @@ saveHackOptions.loadOnStart = false;
 
 注意：
 
-- 这是 `tower2` 分支里的实际配置，不要照抄上游 boilerplate 默认的 `exit-from-dialog` / `gamepad input`；
-- 所有自定义脚本都放在 **`modifiedHacks/v7/`**（v7.12 专用）；`modifiedHacks/v8/` 是 8.x 升级用的，当前不要 import；
+- 这是 tower 工作区的实际配置，不要照抄上游 boilerplate 默认的 `exit-from-dialog` / `gamepad input`；
+- 所有自定义脚本都放在 **`modifiedHacks/v8/`**（8.15 专用）；`modifiedHacks/v7/` 只保留作旧版参考，不要再 import；
 - `dialog choices` 已经包含 `long dialog`，再显式 import 一次只是无害的重复；
 - `logic-operators-extended` 当前没用上，留着是为了以后写条件；不需要可以删；
 - 顺序按 fork 保留：`base-save` 放最后，且 `loadOnStart = false` 必须在 import 之后执行。
 
-### 2.3 三个 `modifiedHacks` 从哪来
+### 2.3 `modifiedHacks/v8` 从哪来
 
 `updateNumberImagesNow`、`imageByPointerNow`、`eraseAllByPointer*`、`loadAndJump`、`hasSaveNow` 都不在 `@bitsy/hecks` 里，是本项目在 fork 里改的 hack（**已提交到 git，随 fork 一起版本管理**）：
 
 | 文件 | 在官方版基础上追加/修改 |
 | --- | --- |
-| `modifiedHacks/v7/edit image from dialog.js` | `updateNumberImagesNow`（把数字按位替换成 `source_char_*` 或空图）、`imageByPointerNow`（用变量存图像名再替换） |
-| `modifiedHacks/v7/edit room from dialog.js` | `eraseAllByPointer`（`addDualDialogTag` 同时生成 `eraseAllByPointerNow`）：按“目标 id 变量 + 房间 id 变量”擦除指定类型的全部对象 |
-| `modifiedHacks/v7/base-save.js` | 增加 `sprites_position` 存档项、`loadAndJump`、`hasSaveNow`，并配合本游戏的读档流程 |
-| `modifiedHacks/hundun hacks.js`、`modifiedHacks/helpers/hundun-toolkit.js` | 通用的变量/数组/指针工具，其他游戏分支在用；tower2 的 `hacks.js` 目前没有 import 它，需要时再加 |
+| `modifiedHacks/v8/edit image from dialog.js` | 以 hecks 21.4 的官方版为底，追加 `updateNumberImagesNow`（把数字按位替换成 `source_char_*` 或空图）、`imageByVarArray*`、`imageV2` |
+| `modifiedHacks/v8/edit room from dialog.js` | 以 hecks 21.4 的官方版为底，追加 `eraseAllByPointer`（`addDualDialogTag` 同时生成 `eraseAllByPointerNow`）、`readTileIdAt`、`drawBoxByCondition`、`drawArrayByCondition`、`replaceArray` |
+| `modifiedHacks/v8/base-save.js` | 以 hecks 21.4 的 `save` 为底，增加 `sprites_position` 存档项、`loadAndJump`、`hasSaveNow`，并适配 8.x 的 `state.room` |
+| `modifiedHacks/helpers/hundun-toolkit.js` | 通用的变量/数组/指针工具，供 v8 自定义 hack 使用 |
 
-`tower2` 用的依赖是 `@bitsy/hecks` **20.2.5**（`package-lock.json` 已锁）；`modifiedHacks/v7` 就是按这一代写/验证的。升级到 21.x / 8.x 时用 `modifiedHacks/v8/` 那份，不要混用。
+tower 现在使用 `@bitsy/hecks` **21.4.0**（`package-lock.json` 已锁）和 Bitsy **8.15** 引擎。`modifiedHacks/v7` 是按 20.2.5 / 7.12 写的，只作迁移参考。
 
 > 这些文件都在 `bitsy-boilerplate/modifiedHacks/` 里、被 git 跟踪，换机器/重新 clone 不会丢。
 
 ---
 
-## 3. 用 bitsy-boilerplate 导出可执行程序（7.12 路线）
+## 3. 用 bitsy-boilerplate 导出可执行程序（8.15 路线）
 
-### 3.0 用 `tower2`，不要用 `main` / `hundun-base`
+### 3.0 当前配置
 
-| | `tower2`（当前） | `main` / `hundun-base`（8.x 尝试） |
+| | tower 工作区 | 说明 |
 | --- | --- | --- |
-| `bitsy-paths.json` | 7 个文件（7.12 结构） | 12 个文件（8.x 拆出 input/soundchip/graphics/world/sound） |
-| `input/template.html` | 7.12 导出模板 | 8.x 模板 |
-| `modifiedHacks` | `v7/` | `v7/` + `v8/` |
-| `@bitsy/hecks` | 20.2.5（lock 已锁） | 21.x |
-| bitsy 引擎 | 项目内 7.12（从 `editor/`、`dev/` 复制） | 下载 8.15 |
-| 状态 | ✅ **已验证可构建当前 gamedata** | ⚠️ 升级尝试，未完成 |
+| `bitsy-paths.json` | 12 个 8.x 文件（拆出 input/soundchip/graphics/world/sound） | 已从 `main` 恢复 |
+| `input/template.html` | 8.15 导出模板 | 由 `npm run fetch-bitsy` 获取，gitignore |
+| `modifiedHacks` | `v8/` | tower 当前使用；`v7/` 只保留参考 |
+| `@bitsy/hecks` | 21.4.0（`package-lock.json` 已锁） | 已从 `main` 恢复并安装 |
+| bitsy 引擎 | 8.15 | 从 `le-doux/bitsy@main` 下载 |
+| 状态 | ⏳ 迁移中 | 需重新生成 gamedata 后再完整构建 |
 
-7.12 的 bitsy 源码用 GitHub `le-doux/bitsy` 的 commit `4d02c76`（engine 7.12）。
+`bitsy-boilerplate` 的 `fetch-bitsy-source.mjs` / `bitsy-paths.json` / `package.json` / `package-lock.json` 已恢复为 `main` 的 8.x 版本；`fetch-bitsy-source.mjs` 的 `latest` 从旧的 `master` 改为当前默认分支 `main`。
 
-### 3.1 首次准备 / 从 8.x 分支切回来
+### 3.1 首次准备
 
-（仓库还没 clone 的话：`git clone https://github.com/hundun000/bitsy-boilerplate.git`，然后 checkout `tower2`。）
+（仓库还没 clone 的话：`git clone https://github.com/hundun000/bitsy-boilerplate.git`，然后切到 tower 工作分支。）
 
 ```powershell
 cd .\bitsy-boilerplate
-git checkout tower2
 
-# 关键：.working/ 和 input/template.html 是 gitignore 的，切分支不会自动清；
-# 如果之前跑过 main（8.x），必须先删掉，否则会混入 8.x 引擎/模板。
-Remove-Item -Recurse -Force .working -ErrorAction SilentlyContinue
-Remove-Item -Force input/template.html -ErrorAction SilentlyContinue
+# Node 18/20；安装 8.x 依赖（hecks 21.4.0）
+# npm ci 的 postinstall 会自动执行 fetch-bitsy
+npm ci
 
-# 取 7.12 的 bitsy 源码（commit 4d02c76），把 editor/、dev/ 放进本工程
-# （..\bitsy-7.12 已存在就跳过 clone；它只是源码缓存，放在工作区内即可）
-git clone https://github.com/le-doux/bitsy.git ..\bitsy-7.12
-git -C ..\bitsy-7.12 checkout 4d02c76
-Copy-Item -Recurse ..\bitsy-7.12\editor .\editor
-Copy-Item -Recurse ..\bitsy-7.12\dev .\dev
-
-# Node 18+；postinstall 会从 ./editor、./dev 复制 7.12 引擎并生成 template.html
-npm i
+# 如果 postinstall 被跳过或需要重新拉取引擎/模板：
+npm run fetch-bitsy
 ```
 
 几点：
 
 - **Node 18 / 20**（`.nvmrc` 为 `v18.20.4`；实测 18.20.4）。脚本用的是 `import ... assert { type: "json" }`，Node 23+ 已移除该语法，会在 `npm i` / `npm run build` 时报 `SyntaxError: Unexpected identifier 'assert'`；目前不要用 Node 24 构建（除非把脚本里的 assert 改掉）；
-- `.nvmrc` 已改为 `v18.20.4`。Node 12 不能用于完整构建：`node index.mjs`（build-html）能在 12 上跑，但 rollup 3 要求 Node >= 14.18（12 上会报 `Cannot find module 'node:process'`），concurrently 8 / fs-extra 11 也分别要求 >= 14.13 / >= 14.14；
-- Windows 上装的是 **nvm-windows**，它**不读取 `.nvmrc`**：`nvm use` 必须带版本号（如 `nvm use 18.20.4`），不带参数会报 `Invalid version.`；而且切换通常需要**管理员权限**，失败时可能把 `nodejs` 链接删掉，导致 `node` / `npm` 都找不到（见 3.7）；
-- `npm i` 会按 `package-lock.json` 装 `hecks 20.2.5` / `rollup 3.26.3`；
-- postinstall 如果发现已有 `input/template.html` 会询问是否覆盖；用 7.12 模板就答 Yes；
-- 完成后自检：`.working/bitsy/scripts/bitsy.js` 里应有 `major: 7` / `minor: 12`，`input/template.html` 里只有 `@@Y/@@X/@@F/@@S/@@L/@@R/@@E` 这些 7.12 占位符（没有 `@@I/@@P/@@G/@@W/@@O`）。
+- Windows 上装的是 **nvm-windows**，它**不读取 `.nvmrc`**：`nvm use` 必须带版本号（如 `nvm use 18.20.4`）；切换通常需要管理员权限；
+- `npm ci` 会按 `package-lock.json` 装 `hecks 21.4.0` / `rollup 3.26.3`；
+- `npm run fetch-bitsy` 如果发现已有 `input/template.html` 会询问是否覆盖；要从 7.12 迁到 8.15 就答 Yes；
+- 完成后自检：`.working/bitsy/scripts/world.js` 里应有 `major: 8` / `minor: 15`；`input/template.html` 应包含 `@@I/@@P/@@G/@@W/@@O` 这些 8.x 占位符。
 
 ### 3.2 放入 gamedata 和标题
 
@@ -473,7 +463,7 @@ Set-Content .\bitsy-boilerplate\input\title.txt "Bitsy Tower" -NoNewline
 
 ### 3.3 写 `input/hacks.js`
 
-用 2.2 的内容整体替换。`tower2` 分支里已经是这份配置，通常不用改（改了就提交，别只留在工作区）。
+用 2.2 的内容整体替换。当前 tower 工作区已经是这份配置，通常不用改（改了就提交，别只留在工作区）。
 
 ### 3.4 构建
 
@@ -483,8 +473,8 @@ npm run build
 ```
 
 - 先 rollup 把 hack 打包成 `.working/hacks.js`；
-- 再把 bitsy 7.12 脚本、gamedata、字体、CSS、hack 全部内联进 `output/index.html`；
-- 实测（当前 gamedata 354,806 字节 / 14,985 行，hecks 20.2.5）：输出 `index.html` 的单文件大小随 gamedata 变化；重新构建后以实际产物为准。
+- 再把 bitsy 8.15 脚本、gamedata、字体、CSS、hack 全部内联进 `output/index.html`；
+- 当前 gamedata 仍是 7.12 生成物（迁移后尚未重新生成），构建前请先按 3.8 重新生成并复制；最终大小以 8.15 产物为准。
 
 开发时可以用 `npm start` 进入 watch：改 `input/` 会自动重建。
 
@@ -497,11 +487,11 @@ npm run build
    npx serve .        # 或 python -m http.server 8000
    ```
 
-2. 产物自检（7.12 特征）：
+2. 产物自检（8.15 特征）：
 
    ```powershell
-   Select-String -Path output\index.html -Pattern 'minor: 12,', 'function printTileFunc'
-   Select-String -Path output\index.html -Pattern 'function drawTileFunc'   # 应无结果（8.x 才改名）
+   Select-String -Path output\index.html -Pattern 'minor: 15,', 'function drawTileFunc'
+   Select-String -Path output\index.html -Pattern 'function printTileFunc'   # 应无结果（7.x 的旧名）
    ```
 
 3. 开局面板：HP 1000、ATK 10、DEF 10、金币 0、层数 0、等级 0、三色钥匙各 1；
@@ -516,7 +506,7 @@ npm run build
 - 若在 `input/template.html` 里引用了外部音频/图片，需要把那些资源一起复制到 `output/`（模板里的相对路径原样保留）。
 - 每次改完 YAML 后要重跑 Java 生成器，再**重新复制** gamedata 到 boilerplate（watch 只监听 `input/`，不会回到 `BitsyCodeFactory` 取文件）。
 
-### 3.7 常见问题（7.12）
+### 3.7 常见问题（8.15）
 
 | 现象 | 原因 / 处理 |
 | --- | --- |
@@ -524,10 +514,10 @@ npm run build
 | 想按旧 `.nvmrc` 用 Node 12 | 不行：`build-hacks` 的 rollup 3 要求 Node >= 14.18，12 上会报 `Cannot find module 'node:process'`（只有 `node index.mjs` 能单独跑）；`.nvmrc` 已改为 18.20.4 |
 | `nvm use` 报 `Invalid version.` | 这是 nvm-windows，不支持 `.nvmrc`；必须写版本，如 `nvm use 18.20.4` |
 | `nvm use` 报“没有足够的权限”，随后 `node` / `npm` 找不到了 | nvm-windows 切换要重建 `nodejs` 链接，需要管理员权限；用管理员 PowerShell 再执行 `nvm use 18.20.4`。不想提权的话，只在当前会话指定版本：`$env:Path = "$env:NVM_HOME\v18.20.4;" + $env:Path`，然后 `node -v` / `npm run build` |
-| 不想动 nvm，只想构建 | 同上，会话级 PATH 指向任意已安装版本（7.12 构建用 18/20）；关掉终端即恢复 |
-| `npm i` 卡在 “template.html already exists” | 已有模板；想保留就答 No，想用 7.12 模板就答 Yes |
-| 切回 `tower2` 后，产物里仍是 8.15 / 有 `drawTileFunc` | `.working`、`input/template.html` 被 gitignore，切分支不会清；按 3.1 删掉后重跑 `npm run fetch-bitsy` |
-| `npm run build` 报 `ENOENT ... input/template.html` | postinstall 没跑成功；补跑 `npm run fetch-bitsy`（需要 `editor/`、`dev/` 存在） |
+| 不想动 nvm，只想构建 | 同上，会话级 PATH 指向任意已安装版本（8.15 构建用 18/20）；关掉终端即恢复 |
+| `npm i` 卡在 “template.html already exists” | 已有模板；想保留就答 No，想用 8.15 模板就答 Yes |
+| `fetch-bitsy` 后产物里仍是 7.12 / 没有 `drawTileFunc` | `.working`、`input/template.html` 被 gitignore，旧文件不会自动清；删掉后重跑 `npm run fetch-bitsy` |
+| `npm run build` 报 `ENOENT ... input/template.html` | 先跑 `npm run fetch-bitsy`（8.x 直接抓 GitHub，不再依赖本地 `editor/`、`dev/`） |
 | 页面白屏、Console 报找不到 `bitsy` | `.working/hacks.js` 没生成；先 `npm run build-hacks` 看 rollup 报错 |
 | 对话里显示 `▷…◁` | 生成器漏了值：回 `BitsyCodeFactory` 查 YAML / 模板 / 自检命令 |
 | 点拾取就报错、或对话不弹出 | 该 item/NPC 引用的 `dlg_*` 不存在（见第 4 节） |
@@ -552,18 +542,27 @@ tasks.register('runTower', JavaExec) {
 }
 ```
 
-另外注意：`build.gradle` 用的是已停服的 `jcenter()`，在新机器上解析依赖可能失败，需要改成 `mavenCentral()`；lombok 1.18.4 很老，建议用 JDK 11。
+另外注意：`build.gradle` 已改用 `mavenCentral()`，lombok 为 1.18.34；source/target 是 Java 11，实测用 JDK 17 构建也可以。
 
-### 3.9 将来升到 8.x（先别做）
+### 3.9 8.x 迁移记录
 
-fork 里已经有一部分 8.x 准备工作：`hundun-base` 分支加了 `modifiedHacks/v8/`，`main` 是上游 8.x 的 paths/template。
-当前 `tower2` 是 `tower back to v7 work` 之后的状态，**先保持在 v7**，升级时逐项核对：
+已完成：
 
-- `bitsy-paths.json` 会多出 `@@I/@@P/@@G/@@W/@@O`（input/soundchip/graphics/world/sound 拆分），`input/template.html` 也要换成 8.x 版本；
-- 7.12 的 `printTileFunc` / `printItemFunc` / `printSpriteFunc` 在 8.x 改名为 `drawTileFunc` / `drawItemFunc` / `drawSpriteFunc`（数据侧的 `{printTile}` 写法不变，但 hack/引擎补丁要重新对）；
-- 世界格式、存档格式、脚本解析可能有 breaking change（8.x 仍会读 `# BITSY VERSION 7.12` 做旧数据兼容，但不能假设全部兼容）；
-- `modifiedHacks/v7` 基于 hecks 20.2.5，升级到 21.x / 8.x 时改用 `modifiedHacks/v8` 并核对 `kitsy-script-toolkit` 接口；
-- 建议在独立分支（如 `hundun-base` → 新 tower 8 分支）做迁移，`tower2` 保持可构建，方便对照。
+- `bitsy-boilerplate` 的 `fetch-bitsy-source.mjs` / `bitsy-paths.json` / `package.json` / `package-lock.json` 恢复为 `main` 的 8.x 版本；`fetch-bitsy-source.mjs` 的 `latest` 指向 `main`；
+- 引擎更新到 **8.15**（`.working/bitsy/scripts/world.js` 为 `major: 8 / minor: 15`），`@bitsy/hecks` 更新到 **21.4.0**；
+- `input/template.html` 换成 8.15 导出模板；
+- `input/hacks.js` 改用 `modifiedHacks/v8`；
+- `modifiedHacks/v8/edit image from dialog.js`、`edit room from dialog.js` 以 hecks 21.4 官方版为底重新合并，修复 `bitsy.curRoom` → `bitsy.state.room`、补 `getImageData/setImageData` 导入和 `drawRoom` 刷新；
+- 新增 `modifiedHacks/v8/base-save.js`：以 hecks 21.4 `save` 为底，保留 `sprites_position`、`loadAndJump`、`hasSaveNow`；
+- `BitsyCodeFactory` 的 `GameDataTemplate.txt` 头改为 `# BITSY VERSION 8.15`；
+- 本地 `bitsy-boilerplate/editor/`、`dev/` 仍是旧 7.12 缓存，8.15 构建不再依赖它们（`fetch-bitsy` 直接从 GitHub 取），可以删除。
+
+待完成（需要重新生成并运行验证）：
+
+- 用 `CodeFactory` 重新生成 `gamedata.bitsy` / `gamedata.test.bitsy`，确认 8.15 解析通过；
+- 复制到 boilerplate 后 `npm run build`，更新第 2 节的标签统计和第 3 节的实际产物大小；
+- 运行游戏检查开局面板、战斗、商店、存读档、NPC/怪物位置；
+- 视需要把这次迁移提交到独立分支（不要和 7.12 的可构建状态混在一起）。
 
 ---
 
@@ -571,7 +570,7 @@ fork 里已经有一部分 8.x 准备工作：`hundun-base` 分支加了 `modifi
 
 以下是按当前 `gamedata.bitsy` 实际检查出的问题，接续开发时优先处理：
 
-> 同步检查时发现：`tower2` 旧提交里的 `input/gamedata.bitsy` 把 EXT 的上下楼方向写反了（走进上一层却触发 `fun_downstair`），存档对话也是旧版。现已用当前生成物（354,806 字节）覆盖。以后一律以 `CodeFactory` 的输出为准；`input/gamedata.bitsy` 虽然被 git 跟踪，但它只是生成物，不要手改。
+> 同步检查时发现：`tower2` 旧提交里的 `input/gamedata.bitsy` 把 EXT 的上下楼方向写反了（走进上一层却触发 `fun_downstair`），存档对话也是旧版。当前文件仍是 7.12 生成物（354,806 字节），8.15 重新生成后会再覆盖。以后一律以 `CodeFactory` 的输出为准；`input/gamedata.bitsy` 虽然被 git 跟踪，但它只是生成物，不要手改。
 
 **本轮已补**（逻辑对照 `MagicTower` 原版）：
 
@@ -599,6 +598,6 @@ fork 里已经有一部分 8.x 准备工作：`hundun-base` 分支加了 `modifi
 5. **特殊怪物伤害未实现**：原版的白衣武士（扣当前 1/4 HP）、灵法师（1/3 HP）目前仍按普通攻防公式结算。
 6. **未映射 id 当空地**：119/129、181~197/199 等按空地处理；198 保留为魔龙。原作这些是装饰/拼图，若要还原需要单独映射。
 7. **逐位变量未使用**：`member_playerHp_0..5` 等由 `TowerUiModel` 生成但没人读写，UI 数字实际由 `updateNumberImagesNow` 直接换图。清理或启用都行，注意别和旧存档混淆。
-8. **版本**：gamedata 头写死 `7.12`，`tower2` 也锁 7.12；8.x 的不兼容改动留到下一阶段（见 3.9）。
+8. **版本**：gamedata 头已改为 `8.15`；boilerplate 的引擎/hecks 也按 8.15 / 21.4.0 迁移，但还需要重新生成 gamedata 并运行验证（见 3.9）。
 
 补充：`data/tower/output/gamedata.bitsy` 被 `.gitignore` 忽略，克隆后需要先跑生成器，或从已有输出复制。
