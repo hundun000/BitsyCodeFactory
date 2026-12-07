@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -17,7 +18,6 @@ import org.yaml.snakeyaml.constructor.Constructor;
 
 import com.mymt.bean.MonsterBean;
 import com.mymt.data.MonsterData;
-import hundun.tool.factory.bitsy.tower.TowerConfig.ItemConfig;
 import hundun.tool.factory.bitsy.tower.TowerConfig.MonsterConfig;
 import hundun.tool.factory.bitsy.tower.TowerConfig.PlayerMemberConfig;
 import hundun.tool.factory.bitsy.tower.TowerConfig.RoomConfig;
@@ -82,6 +82,8 @@ public class CodeFactory {
         gameDataBuilder.setGlobalReplaceMap(towerConfig.getGlobalInlineValues());
         gameDataBuilder.loadInlinePartsFolder("data/tower/constInlineParts");
 
+        var colorPalette = new TowerVariantColorPalette(towerConfig.getSpriteVariantColorConfig());
+
         for (var entry : towerConfig.getPlayerMemberConfigMap().entrySet()) {
             PlayerMemberConfig config = entry.getValue();
             var model = new TowerUiModel(config.getBit(), config.getVarIdStart(), config.getUiTileIdStart());
@@ -101,31 +103,74 @@ public class CodeFactory {
                 throw new IllegalArgumentException("monster category " + categoryConfig.getCategoryId()
                         + " has no variants");
             }
-            for (var variantConfig : categoryConfig.getVariants()) {
+            for (int variantIndex = 0; variantIndex < categoryConfig.getVariants().size(); variantIndex++) {
+                var variantConfig = categoryConfig.getVariants().get(variantIndex);
+                Integer color = colorPalette.getMonsterColorIndex(variantIndex, categoryConfig.getCategoryId());
                 registerMonsterModel(gameDataBuilder, variantConfig.getBitsyBaseId(), variantConfig.getTowerId(),
-                        variantConfig.getExp(), variantConfig.getTowerName(), categoryConfig.getFrameCode());
+                        variantConfig.getExp(), variantConfig.getTowerName(), categoryConfig.getFrameCode(), color);
             }
         }
 
         for (var monsterConfig : towerConfig.getMonsterConfigs()) {
             registerMonsterModel(gameDataBuilder, monsterConfig.getBitsyBaseId(), monsterConfig.getTowerId(),
-                    monsterConfig.getExp(), monsterConfig.getTowerName(), monsterConfig.getFrameCode());
+                    monsterConfig.getExp(), monsterConfig.getTowerName(), monsterConfig.getFrameCode(), null);
         }
         
+        var itemCategoryConfigs = towerConfig.getItemCategoryConfigs();
+        if (itemCategoryConfigs != null) {
+            for (var categoryConfig : itemCategoryConfigs) {
+                if (categoryConfig.getFrameCode() == null || categoryConfig.getFrameCode().isBlank()) {
+                    throw new IllegalArgumentException("item category " + categoryConfig.getCategoryId()
+                            + " has no frameCode");
+                }
+                if (categoryConfig.getVariants() == null) {
+                    throw new IllegalArgumentException("item category " + categoryConfig.getCategoryId()
+                            + " has no variants");
+                }
+                for (var variantConfig : categoryConfig.getVariants()) {
+                    Integer color = variantConfig.getColor() == null
+                            ? null
+                            : colorPalette.getExplicitColorIndex(variantConfig.getColor(),
+                                    variantConfig.getBitsyBaseId());
+                    registerItemModel(gameDataBuilder, variantConfig.getBitsyBaseId(), variantConfig.getTowerId(),
+                            categoryConfig.getFrameCode(), color, variantConfig.getInlineValues());
+                }
+            }
+        }
+
         for (var itemConfig : towerConfig.getItemConfigs()) {
-            var model = new TowerBitsyItemModel();
-            model.setBitsyBaseId(itemConfig.getBitsyBaseId());
-            model.setTowerId(itemConfig.getTowerId());
-            model.setFrameCode(itemConfig.getFrameCode());
-            model.setInlineValues(itemConfig.getInlineValues());
-            gameDataBuilder.registerItemModel(model);
+            Integer color = itemConfig.getColor() == null
+                    ? null
+                    : colorPalette.getExplicitColorIndex(itemConfig.getColor(), itemConfig.getBitsyBaseId());
+            registerItemModel(gameDataBuilder, itemConfig.getBitsyBaseId(), itemConfig.getTowerId(),
+                    itemConfig.getFrameCode(), color, itemConfig.getInlineValues());
         }
         
-        for (var doorConfig : towerConfig.getDoorConfigs()) {
-            var model = new TowerBitsyDoorModel(doorConfig.getBitsyBaseId());
-            model.setTowerId(doorConfig.getTowerId());
-            model.setFrameCode(doorConfig.getFrameCode());
-            gameDataBuilder.registerDoorModel(model, doorConfig.getKeyBitsyBaseId());
+        var doorCategoryConfigs = towerConfig.getDoorCategoryConfigs();
+        if (doorCategoryConfigs == null) {
+            throw new IllegalArgumentException("doorCategoryConfigs is required");
+        }
+        for (var categoryConfig : doorCategoryConfigs) {
+            if (categoryConfig.getFrameCode() == null || categoryConfig.getFrameCode().isBlank()) {
+                throw new IllegalArgumentException("door category " + categoryConfig.getCategoryId()
+                        + " has no frameCode");
+            }
+            if (categoryConfig.getVariants() == null) {
+                throw new IllegalArgumentException("door category " + categoryConfig.getCategoryId()
+                        + " has no variants");
+            }
+            for (var variantConfig : categoryConfig.getVariants()) {
+                List<Integer> keyColor = findItemColor(towerConfig, variantConfig.getKeyBitsyBaseId());
+                if (keyColor == null) {
+                    throw new IllegalArgumentException("door " + variantConfig.getBitsyBaseId()
+                            + " key item color not found: " + variantConfig.getKeyBitsyBaseId());
+                }
+                var model = new TowerBitsyDoorModel(variantConfig.getBitsyBaseId());
+                model.setTowerId(variantConfig.getTowerId());
+                model.setFrameCode(categoryConfig.getFrameCode());
+                model.setColor(colorPalette.getExplicitColorIndex(keyColor, variantConfig.getBitsyBaseId()));
+                gameDataBuilder.registerDoorModel(model, variantConfig.getKeyBitsyBaseId());
+            }
         }
         
         var npcConfigs = towerConfig.getNpcConfigs();
@@ -133,8 +178,22 @@ public class CodeFactory {
             throw new IllegalArgumentException("npcConfigs is required");
         }
         for (var npcConfig : npcConfigs) {
-            gameDataBuilder.registerNpcModel(new TowerBitsyNpcModel(npcConfig));
+            gameDataBuilder.registerNpcModel(new TowerBitsyNpcModel(npcConfig, colorPalette));
         }
+        var keyCategoryConfig = towerConfig.getItemCategoryConfigs().stream()
+                .filter(category -> "key".equals(category.getCategoryId()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("item category key is required for UI key tiles"));
+        var globalReplaceMap = new HashMap<String, String>();
+        globalReplaceMap.put("UI_KEY_FRAME", keyCategoryConfig.getFrameCode());
+        globalReplaceMap.put("UI_YELLOW_KEY_COLOR",
+                String.valueOf(requireItemColorIndex(towerConfig, "yellowKey", colorPalette)));
+        globalReplaceMap.put("UI_BLUE_KEY_COLOR",
+                String.valueOf(requireItemColorIndex(towerConfig, "blueKey", colorPalette)));
+        globalReplaceMap.put("UI_RED_KEY_COLOR",
+                String.valueOf(requireItemColorIndex(towerConfig, "redKey", colorPalette)));
+        globalReplaceMap.put("EXTRA_PALETTE_COLORS", colorPalette.buildPaletteExtraLines());
+        gameDataBuilder.addGlobalReplaceMap(globalReplaceMap);
 
         gameDataBuilder.registerPlayerExtraInfo(towerConfig.getPlayerStarterItemBitsyBaseIdToAmountMap());
         
@@ -149,8 +208,49 @@ public class CodeFactory {
         
     }
 
+    private static void registerItemModel(GameDataBuilder gameDataBuilder, String bitsyBaseId, int towerId,
+            String frameCode, Integer color, Map<String, String> inlineValues) {
+        var model = new TowerBitsyItemModel();
+        model.setBitsyBaseId(bitsyBaseId);
+        model.setTowerId(towerId);
+        model.setFrameCode(frameCode);
+        model.setColor(color);
+        model.setInlineValues(inlineValues);
+        gameDataBuilder.registerItemModel(model);
+    }
+
+    private static int requireItemColorIndex(TowerConfig towerConfig, String bitsyBaseId,
+            TowerVariantColorPalette colorPalette) {
+        List<Integer> color = findItemColor(towerConfig, bitsyBaseId);
+        if (color == null) {
+            throw new IllegalArgumentException("item color not found: " + bitsyBaseId);
+        }
+        return colorPalette.getExplicitColorIndex(color, "UI_" + bitsyBaseId);
+    }
+
+    private static List<Integer> findItemColor(TowerConfig towerConfig, String bitsyBaseId) {
+        for (var itemConfig : towerConfig.getItemConfigs()) {
+            if (itemConfig.getBitsyBaseId().equals(bitsyBaseId)) {
+                return itemConfig.getColor();
+            }
+        }
+        if (towerConfig.getItemCategoryConfigs() != null) {
+            for (var categoryConfig : towerConfig.getItemCategoryConfigs()) {
+                if (categoryConfig.getVariants() == null) {
+                    continue;
+                }
+                for (var variantConfig : categoryConfig.getVariants()) {
+                    if (variantConfig.getBitsyBaseId().equals(bitsyBaseId)) {
+                        return variantConfig.getColor();
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     private static void registerMonsterModel(GameDataBuilder gameDataBuilder, String bitsyBaseId, int towerId,
-            int exp, String towerName, String frameCode) {
+            int exp, String towerName, String frameCode, Integer color) {
         if (bitsyBaseId == null || bitsyBaseId.isBlank()) {
             throw new IllegalArgumentException("monster bitsyBaseId must not be blank");
         }
@@ -171,6 +271,7 @@ public class CodeFactory {
         model.setTowerId(towerId);
         model.setName(towerName);
         model.setFrameCode(frameCode);
+        model.setColor(color);
         gameDataBuilder.registerMonsterModel(model);
     }
 

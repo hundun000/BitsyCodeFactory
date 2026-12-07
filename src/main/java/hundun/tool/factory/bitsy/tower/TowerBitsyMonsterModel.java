@@ -21,6 +21,7 @@ public class TowerBitsyMonsterModel implements IBitsyCodeProvider<GameDataBuilde
             + "NAME ▷sprId◁\n"
             + "DLG ▷instanceDlgId◁\n"
             + "POS ▷instanceFloorId◁ ▷x◁,▷y◁\n"
+            + "▷colorLine◁"
             ;
      
     static String instanceDialogCodeTemplate = ""
@@ -95,6 +96,12 @@ public class TowerBitsyMonsterModel implements IBitsyCodeProvider<GameDataBuilde
      */
     @Setter
     private String frameCode;
+
+    /**
+     * PAL 0 的 COL 索引；null 表示使用默认 sprite 色。
+     */
+    @Setter
+    private Integer color;
     
     @Getter
     @Setter
@@ -120,6 +127,7 @@ public class TowerBitsyMonsterModel implements IBitsyCodeProvider<GameDataBuilde
                 .replace("▷instanceFloorId◁", monsterInstanceInfo.getRoomId())
                 .replace("▷x◁", String.valueOf(monsterInstanceInfo.getX() + TowerBitsyMapModel.playArea_X_offset))
                 .replace("▷y◁", String.valueOf(monsterInstanceInfo.getY() + TowerBitsyMapModel.playArea_Y_offset))
+                .replace("▷colorLine◁", color == null ? "" : "COL " + color + "\n")
                 ;
         builder.append(providerComment()).append(code).append("\n");
     }

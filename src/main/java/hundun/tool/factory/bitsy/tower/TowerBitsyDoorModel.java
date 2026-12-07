@@ -21,6 +21,7 @@ public class TowerBitsyDoorModel implements IBitsyCodeProvider<GameDataBuilder>{
             + "NAME ▷sprId◁\n"
             + "DLG ▷instanceDlgId◁\n"
             + "POS ▷instanceFloorId◁ ▷x◁,▷y◁\n"
+            + "▷colorLine◁"
             ;
 
     static String instanceDialogCodeTemplate = ""
@@ -65,6 +66,8 @@ public class TowerBitsyDoorModel implements IBitsyCodeProvider<GameDataBuilder>{
 
     @Setter
     private String frameCode;
+    @Setter
+    private Integer color;
     
     @Getter
     @Setter
@@ -90,6 +93,7 @@ public class TowerBitsyDoorModel implements IBitsyCodeProvider<GameDataBuilder>{
                 .replace("▷instanceFloorId◁", instanceInfo.getRoomId())
                 .replace("▷x◁", String.valueOf(instanceInfo.getX() + TowerBitsyMapModel.playArea_X_offset))
                 .replace("▷y◁", String.valueOf(instanceInfo.getY() + TowerBitsyMapModel.playArea_Y_offset))
+                .replace("▷colorLine◁", color == null ? "" : "COL " + color + "\n")
                 ;
         builder.append(providerComment()).append(code).append("\n");
     }

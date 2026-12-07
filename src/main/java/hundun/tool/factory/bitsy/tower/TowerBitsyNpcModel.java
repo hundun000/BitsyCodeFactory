@@ -18,7 +18,7 @@ import lombok.Getter;
  * <p>
  * 单格 NPC 用 frameCode；多格 NPC（例如商店）用 multiPartData 描述每一格的图形和后缀/偏移。
  * 同一原型的多个实例共用原型图形，但每个实例仍生成独立的 SPR，
- * 因为 bitsy 7.x 一个 sprite 只能有一个 POS，且不同实例需要不同的 DLG。
+ * 因为 bitsy 8.x 一个 sprite 只能有一个 POS，且不同实例需要不同的 DLG。
  */
 public class TowerBitsyNpcModel implements IBitsyCodeProvider<GameDataBuilder> {
 
@@ -31,7 +31,7 @@ public class TowerBitsyNpcModel implements IBitsyCodeProvider<GameDataBuilder> {
     @Getter
     private final List<NpcInstanceInfo> instances = new ArrayList<>();
 
-    public TowerBitsyNpcModel(NpcConfig config) {
+    public TowerBitsyNpcModel(NpcConfig config, TowerVariantColorPalette colorPalette) {
         this.prototypeId = config.getPrototypeId();
         this.frameCode = config.getFrameCode();
         this.multiPartData = config.getMultiPartData();
@@ -51,6 +51,19 @@ public class TowerBitsyNpcModel implements IBitsyCodeProvider<GameDataBuilder> {
         }
         for (NpcInstanceConfig instanceConfig : config.getInstances()) {
             instances.add(new NpcInstanceInfo(instanceConfig));
+        }
+        if (config.getBaseColor() != null) {
+            for (NpcInstanceInfo instance : instances) {
+                if (instance.getColor() != null) {
+                    throw new IllegalArgumentException("npc " + prototypeId
+                            + " instance " + instance.getBitsyBaseId()
+                            + " must not set color when prototype has baseColor");
+                }
+            }
+            for (int index = 0; index < instances.size(); index++) {
+                instances.get(index).setColor(
+                        colorPalette.getColorIndex(config.getBaseColor(), index, prototypeId));
+            }
         }
     }
 
@@ -80,7 +93,7 @@ public class TowerBitsyNpcModel implements IBitsyCodeProvider<GameDataBuilder> {
         private final int towerId;
         private final String bitsyBaseId;
         private final String dialogId;
-        private final Integer color;
+        private Integer color;
         private final boolean lazyDraw;
 
         // 由房间扫描填充；未被放置时为 null

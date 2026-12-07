@@ -102,6 +102,7 @@ TEMPLATE_REPLACE_END_PLACEHOLD   = "◁";  // U+25C1
 | `▷dynamic_roomPart◁` 等 6 个 | Java 生成 | `dynamic_roomPart` / `dynamic_tilePart` / `dynamic_itemPart` / `dynamic_spritePart` / `dynamic_dialogPart` / `dynamic_varPart`，由 `build()` 固定处理，不要改名 |
 | `▷PLAYER_START_HP◁` 之类 | YAML `globalInlineValues` | 全局替换，出现在模板和 const 片段里都有效 |
 | `▷HEAL_BOTTLE_AMOUNT◁` 之类 | YAML item/room 的 `inlineValues` | 注册 item/room 时被合并进 global 替换表，因此同样只对“模板 + const 片段”生效 |
+| `▷EXTRA_PALETTE_COLORS◁` | Java 颜色配置 | `PAL 0` 的额外颜色行，由 `TowerVariantColorPalette` 生成 |
 
 规则与坑：
 
@@ -141,7 +142,7 @@ tower 当前文件与职责：
 
 | 文件 | 内容 |
 | --- | --- |
-| `constTilePart.txt` | 固定 tile：边框墙、上下楼、UI 图标、数字 0~9 的源图 `source_char_0..9`、空格图、十字架相关图 |
+| `constTilePart.txt` | 固定 tile：边框墙、上下楼、UI 图标（三个钥匙图标共用 key 图案、按 `COL` 分色）、数字 0~9 的源图 `source_char_0..9`、空格图、十字架相关图 |
 | `constSpritePart.txt` | 固定 sprite：玩家 `A`。NPC 的 `SPR` 由 YAML `npcConfigs` 生成到 `dynamic_spritePart` |
 | `constDialogPart-item.txt` | 固定道具对话：`dlg_<itemBitsyBaseId>`（钥匙、药水、剑、宝石…），数值用 `▷XXX_AMOUNT◁` |
 | `constDialogPart-npc.txt` | NPC 对话：商店、老人、仙子、交易流程；含 `{choice}` 分支 |
@@ -169,10 +170,12 @@ YAML 第一行 `!!hundun.tool.factory.bitsy.tower.TowerConfig` 指定反序列�
 | `globalInlineValues` | 全局占位符表，典型是玩家初始数值 `PLAYER_START_*` |
 | `playerMemberConfigMap` | UI 数字图块的生成参数，key 为 `PlayerMemberType` 枚举：`PLAYER_HP` / `PLAYER_ATK` / `PLAYER_DEF` / `PLAYER_MONEY` / `PLAYER_LEVEL` / `PLAYER_EXP` / `PLAYER_FLOOR` / `PLAYER_YELLOW_KEY` / `PLAYER_BLUE_KEY` / `PLAYER_RED_KEY` |
 | `playerStarterItemBitsyBaseIdToAmountMap` | 玩家初始道具，生成 `ITM <itemId> <数量>`（钥匙类） |
+| `spriteVariantColorConfig` | 全局怪物基础色 + 变种 RGB 偏移：所有怪物大类共用 `baseColor`；`variantOffsets[i]` 逐通道加到基础色上，可改色相 |
 | `monsterCategoryConfigs` | 怪物大类 + 变种：大类共用一份 `frameCode`，`variants` 里每个变种有自己的 `bitsyBaseId`、`towerId`、数值和 `towerName` |
 | `monsterConfigs` | 单独怪物原型：数值 + 8×8 图形 |
-| `itemConfigs` | 道具原型：图形 + 可选 `inlineValues`（药水/剑的加成值） |
-| `doorConfigs` | 门原型：图形 + `keyBitsyBaseId`（必须是已存在的 item） |
+| `itemCategoryConfigs` | 道具大类 + 变种：大类共用一份 `frameCode`；当前 `key` 大类下 `yellowKey` / `blueKey` / `redKey` 用不同 `color` |
+| `itemConfigs` | 单独道具原型：图形 + 可选 `inlineValues`（药水/剑的加成值）+ 可选 `color`（药水/宝石的变种色） |
+| `doorCategoryConfigs` | 门大类 + 变种：大类共用一份 `frameCode`；变种只写 `keyBitsyBaseId`，颜色取对应 key item |
 | `npcConfigs` | NPC 原型 + 实例：单格 NPC 用 `frameCode`，多格 NPC（商店）用 `multiPartData`；每个实例有自己的位置、对话和可选颜色 |
 | `roomConfigs` | 房间：11×11 地图数据 + 下一层 |
 
@@ -195,11 +198,23 @@ PLAYER_HP:
 
 `monsterCategoryConfigs`（怪物大类 + 变种）：
 
-- 每个元素是一个大类：`categoryId` 用于 YAML/日志标识，`frameCode` 是该大类所有变种共用的图形；
+- 每个元素是一个大类：`categoryId` 用于 YAML/日志标识，`frameCode` 是该大类所有变种共用的图形（当前取该类第一个变种的图，可直接改）；
 - `variants` 下每个变种有自己的 `bitsyBaseId`、`towerId`、`hp/attack/defend/money/exp`、`towerName`；
+- 所有怪物大类共用全局 `spriteVariantColorConfig.baseColor`，第 i 个变种按 `variantOffsets[i]` 得到 `COL`；
 - 生成时每个变种仍生成独立的 `SPR` 和对话（id 仍用变种的 `bitsyBaseId`），只是图形统一取大类的 `frameCode`；
-- 当前 `slime` 大类下有 `greenSlime` / `redSlime` / `blackSlime` 三个变种，共用 Slime 的图形；
-- 不属于任何大类的普通怪物仍写在 `monsterConfigs`，自带 `frameCode`。
+- 当前大类：`slime`（绿/红/青头怪）、`bat`（小/大/红蝙蝠）、`skeleton`（骷髅人/士兵/队长）、`wizard`（红衣/灵/麻衣/初级/高级法师）、`guard`（初级/金甲/冥/高级卫兵）、`warrior`（冥/兽面战士）、`swordsman`（白衣武士/灵武士/双手剑士）、`lord`（怪王/红衣魔王/冥灵魔王）、`leader`（金甲/冥队长）、`monster`（兽面人/石头怪人）、`shadow`（影子战士/血影）；
+- `demonDragon` 没有足够相似的同类，仍留在 `monsterConfigs` 作单独怪物；
+
+`itemCategoryConfigs`（道具大类 + 变种）：
+
+- 每个大类共用一份 `frameCode`；当前只有 `key` 大类，`yellowKey` / `blueKey` / `redKey` 三个变种共用同一份钥匙图形；
+- 变种写自己的 `bitsyBaseId`、`towerId`、`color` 和可选 `inlineValues`；
+- 药水、宝石等仍有独立图形的道具继续留在 `itemConfigs`，不强行归大类；
+
+`doorCategoryConfigs`（门大类 + 变种）：
+
+- 所有门共用一个 `door` 大类和一份 `frameCode`；黄/蓝/红门只靠颜色区分；
+- 每个变种只写 `bitsyBaseId`、`towerId`、`keyBitsyBaseId`；门的颜色从对应 key item 取，不再重复写 `frameCode` / `color`；
 
 `npcConfigs`（NPC 原型 + 实例）：
 
@@ -208,10 +223,24 @@ PLAYER_HP:
 - 多格 NPC 用 `multiPartData.parts`，每个 part 有自己的 `suffix`、`offsetX`、`offsetY`、`frameCode`。商店就是 3 个 part：`L(-1,0)`、`M(0,0)`、`R(+1,0)`，按 `L、M、R` 顺序写；
 - `instances` 是该原型的全部实例：`bitsyBaseId` 决定 `spr_<实例id>`（多格再加 part 的 `suffix`），`dialogId` 指向 const 对话，`towerId` 是 roomData 里的定位 id；
 - 普通 NPC 的 `towerId` 放在实例实际所在的格子；商店放在**中间格（M）**，各 part 的位置由 `offsetX/offsetY` 相对锚点计算；
-- `color` 可选，对应 bitsy 的 `COL`；
+- `color` 可选，显式指定 `COL`；原型设置了 `baseColor` 时不能再写它；
 - `lazyDraw: true` 表示只生成 `SPR`、不写 `POS`，由对话里的 `drawNow` 在运行时放置（`tradeFaery` 用这个）。
 
 `npcConfigs` 和每个原型的 `instances` 都是必需的；`frameCode` 与 `multiPartData` 必须二选一。缺失或同时出现会直接抛错，不会静默跳过。
+
+`spriteVariantColorConfig` / `baseColor`（Bitsy 8.x 的 `COL`）：
+
+- `PAL 0` 默认仍是 3 色；`spriteVariantColorConfig.baseColor` 是所有怪物大类共用的基础色，生成器按 `variantOffsets[i]` 逐通道加偏移（可为负、可改色相），通过模板里的 `▷EXTRA_PALETTE_COLORS◁` 追加到 index=3 之后；
+- 怪物大类不再单独写 `baseColor`，第 i 个变种统一用全局基础色 + `variantOffsets[i]`；当前全局基础色是绿色，所以所有怪物大类的第 0 个变种都是绿色，`slime` 的三个变种分别是绿、红、黑；
+- NPC 的 `elder` / `merchant` / `shop` 仍在原型上写自己的 `baseColor`，第 i 个实例用该基础色 + `variantOffsets[i]`；`COL` 索引从 3 开始按注册顺序分配；
+- 商店的 L/M/R 三个 part 共用同一个实例颜色；
+- `baseColor` 必须是 3 个 0~255 的整数，`variantOffsets[i]` 也必须是 3 个整数；某组变种/实例数超过 offsets 长度会直接报错；
+- `faery` / `thief` / `princess` 和 `demonDragon` 使用默认 sprite 色；相同 RGB 只占一个 `PAL 0` 条目，所以怪物大类共用基础色时同一 `variantIndex` 会复用同一个 `COL` 索引。当前怪物只占 5 个颜色（`variant 0..4`），钥匙/药水/宝石再增加 2 个颜色（黄、蓝；红复用），NPC 的各自 `baseColor` 再产生 6 个唯一颜色，合计 **13 个额外颜色**，`PAL 0` 共 **16 色**；
+- 实例自己的 `color` 字段仍可用于显式指定 `COL`，但与原型 `baseColor` 互斥；
+- `itemCategoryConfigs` 的钥匙变种和 `itemConfigs` 的道具都用显式 RGB `color`：`yellowKey` 用黄、`blueKey` / `bigHealBottle` / `defGem` 用蓝色、`redKey` / `healBottle` / `atkGem` 用红色；所有钥匙共用一份 `frameCode`，药水/宝石保留各自原图；相同 RGB 自动复用同一个 `COL` 索引；
+- `doorCategoryConfigs` 的所有门共用一份 `frameCode`，颜色分别取对应 key item 的 `color`，所以黄门/蓝门/红门与钥匙颜色一致、门与门之间图形共用；
+- UI 面板的三个钥匙图标 `UI_yellowKey` / `UI_blueKey` / `UI_redKey` 也共用 `key` 大类的 `frameCode`，TIL 的 `COL` 分别用 `▷UI_YELLOW_KEY_COLOR◁` / `▷UI_BLUE_KEY_COLOR◁` / `▷UI_RED_KEY_COLOR◁` 注入对应钥匙颜色；
+- 关键字是 `COL`（`CLO` 不是 Bitsy 的关键字）。
 
 bitsy 7.x/8.x 一个 `SPR` 只能有一个 `POS` 和一个 `DLG`，所以“共用 sprite”是指同一原型的多个实例复用同一份原型图形；生成时仍然是每个实例一个 `SPR`，这样每个实例可以有不同位置和对话。
 
@@ -238,10 +267,11 @@ NPC 的 `towerId` 必须与 YAML `npcConfigs` 里某个实例的 `towerId` 对�
 
 | 类 | 生成内容 | 关键点 |
 | --- | --- | --- |
-| `TowerBitsyMonsterModel` | 每只怪：`SPR` + 实例对话 + 原型对话（写数值、跳 `fun_calculateBattle`） | 实例 id 由 `bitsyBaseId + room + x + y` 组合，自动唯一；变种怪物的 `frameCode` 由 `monsterCategoryConfigs` 的大类提供 |
-| `TowerBitsyItemModel` | 每个道具：`ITM` + `DLG dlg_<baseId>` | 对话必须已在 const 片段定义 |
-| `TowerBitsyDoorModel` | 每扇门：`SPR` + 实例对话 + 原型对话（检查钥匙、扣钥匙、擦除门） | `keyItemId` 在注册时按 `keyBitsyBaseId` 查找，**必须先注册 item** |
-| `TowerBitsyNpcModel` | 每个 NPC 实例：`SPR`（可带 `POS/DLG/COL`） | 单格用 `frameCode`；多格用 `multiPartData.parts`（`suffix`/`offset`/`frameCode`）生成多个 `SPR`，商店以中间格为锚点；`lazyDraw` 不写 `POS` |
+| `TowerBitsyMonsterModel` | 每只怪：`SPR` + 实例对话 + 原型对话（写数值、跳 `fun_calculateBattle`） | 实例 id 由 `bitsyBaseId + room + x + y` 组合，自动唯一；变种怪物的 `frameCode` 由 `monsterCategoryConfigs` 的大类提供；有颜色时 `SPR` 末尾写 `COL` |
+| `TowerBitsyItemModel` | 每个道具：`ITM` + `DLG dlg_<baseId>`（可带 `COL`） | 对话必须已在 const 片段定义；`color` 为显式 RGB |
+| `TowerBitsyDoorModel` | 每扇门：`SPR` + 实例对话 + 原型对话（检查钥匙、扣钥匙、擦除门） | `keyItemId` 在注册时按 `keyBitsyBaseId` 查找；`frameCode` 取门大类，`color` 取对应 key item |
+| `TowerBitsyNpcModel` | 每个 NPC 实例：`SPR`（可带 `POS/DLG/COL`） | 单格用 `frameCode`；多格用 `multiPartData.parts`（`suffix`/`offset`/`frameCode`）生成多个 `SPR`，商店以中间格为锚点；`lazyDraw` 不写 `POS`；有 `baseColor` 时按实例顺序写 `COL` |
+| `TowerVariantColorPalette` | 由 `baseColor` + `variantOffsets` 计算 PAL 0 额外颜色和 `COL` 索引 | PAL 0 从 index=3 开始；每变种/实例顺序分配，超出 offsets 长度直接报错 |
 | `TowerBitsyMapModel` | 每个房间：16×16 地图、UI 边框、道具实例、上下楼 `EXT`、终点 `END` | 游玩区偏移、`EXT` 目标房间的“落脚点”由邻接房间的 ready 楼梯坐标决定 |
 | `TowerUiModel` | 每个数字位的 `TIL` 与逐位 `VAR` | 图形是固定 8 行“占位字体”，运行时被 `updateNumberImagesNow` 换成 `source_char_x` |
 
@@ -254,8 +284,8 @@ NPC 的 `towerId` 必须与 YAML `npcConfigs` 里某个实例的 `towerId` 对�
 ### 1.7 新增内容 checklist
 
 - **新怪物**：单独怪物在 `monsterConfigs` 加一条；属于已有大类的变种在 `monsterCategoryConfigs` 对应 `variants` 里加一条，新大类则新增 `categoryId` / `frameCode` / `variants`。`towerId` 必须是 `com.mymt.data.MonsterData.monsterMap` 里已有的 id（否则 NPE）→ 在 roomData 里放该 id。
-- **新道具**：`itemConfigs` 加一条 → 在 `constDialogPart-item.txt` 加 `DLG dlg_<bitsyBaseId>`（否则拾取时报错）→ 需要加成值时加 `inlineValues` 并在对话里引用 `▷…◁` → 在 roomData 里放 id。
-- **新门**：`doorConfigs` 加一条，`keyBitsyBaseId` 必须是已注册 item 的 `bitsyBaseId` → 在 roomData 里放 id。
+- **新道具**：普通道具在 `itemConfigs` 加一条；钥匙类变种在 `itemCategoryConfigs` 对应大类的 `variants` 里加一条（共用大类 `frameCode`）→ 在 `constDialogPart-item.txt` 加 `DLG dlg_<bitsyBaseId>`（否则拾取时报错）→ 需要加成值时加 `inlineValues` 并在对话里引用 `▷…◁` → 在 roomData 里放 id。
+- **新门**：在 `doorCategoryConfigs` 的 `door` 大类 `variants` 加一条，`keyBitsyBaseId` 必须是已注册 item 的 `bitsyBaseId`；颜色自动取该 key 的 `color` → 在 roomData 里放 id。
 - **新 NPC**：在 `npcConfigs` 里挑一个同类原型，往 `instances` 加一条（`bitsyBaseId`、`dialogId`、`towerId`）→ 把该 `towerId` 放进 roomData → 在 `constDialogPart-npc.txt` 定义 `dialogId`。如果要新增一类 NPC，则新增一个 `npcConfigs` 原型：单格写 `frameCode`；多格（商店）写 `multiPartData.parts`，每个 part 配 `suffix`、`offsetX`、`offsetY`、`frameCode`，并把实例的 `towerId` 放在锚点格。
 - **新楼层**：`roomConfigs` 加一条（`bitsyBaseId`、`nextRoomBitsyBaseId`、11×11 `roomData`），并保证上一层的 `nextRoomBitsyBaseId` 指向它。
 - **改 UI 位数/初始值**：改 `playerMemberConfigMap` 与 `globalInlineValues`；同时检查 `constDialogPart.txt` 里 `fun_updateUI_all` 的 `size` 参数是否匹配。
@@ -357,7 +387,7 @@ npm run build
 
 | 功能 | 标签（括号形式） | 提供方 |
 | --- | --- | --- |
-| 对话选择 | `{choice …}` | `@bitsy/hecks/src/dialog choices`（内部会自动引入 long dialog） |
+| 对话选择 | `{choice …}` | `@bitsy/hecks/src/dialog choices`（内部会自动引入 long dialog）+ `modifiedHacks/v8/dialog choices ok`（确认键改为 BTN_OK / Z / Enter） |
 | 对话框跳转 | `(jump "dlg")`、`(jumpNow "dlg")` | `@bitsy/hecks/src/dialog jump` |
 | 立即改房间图形 | `(drawNow …)`、`(eraseAllNow …)` | `../modifiedHacks/v8/edit room from dialog` |
 | 按变量擦除整类对象 | `(eraseAllByPointerNow "SPR, 目标变量, 房间变量")` | 同上（本项目在 hack 里追加的扩展） |
@@ -376,6 +406,7 @@ npm run build
 
 ```js
 import '@bitsy/hecks/src/dialog choices';
+import '../modifiedHacks/v8/dialog choices ok';
 import '@bitsy/hecks/src/long dialog';
 import '@bitsy/hecks/src/dialog jump';
 import '../modifiedHacks/v8/edit image from dialog';
@@ -394,6 +425,7 @@ saveHackOptions.loadOnStart = false;
 - 这是 tower 工作区的实际配置，不要照抄上游 boilerplate 默认的 `exit-from-dialog` / `gamepad input`；
 - 所有自定义脚本都放在 **`modifiedHacks/v8/`**（8.15 专用）；`modifiedHacks/v7/` 只保留作旧版参考，不要再 import；
 - `dialog choices` 已经包含 `long dialog`，再显式 import 一次只是无害的重复；
+- `dialog choices ok` 覆盖了 `bitsy.dialogChoices.handleInput`：确认键从右方向改成 **BTN_OK（Z/Enter）**，避免右方向确认后残留输入让玩家多走一格；
 - `logic-operators-extended` 当前没用上，留着是为了以后写条件；不需要可以删；
 - 顺序按 fork 保留：`base-save` 放最后，且 `loadOnStart = false` 必须在 import 之后执行。
 
@@ -406,6 +438,7 @@ saveHackOptions.loadOnStart = false;
 | `modifiedHacks/v8/edit image from dialog.js` | 以 hecks 21.4 的官方版为底，追加 `updateNumberImagesNow`（把数字按位替换成 `source_char_*` 或空图）、`imageByVarArray*`、`imageV2` |
 | `modifiedHacks/v8/edit room from dialog.js` | 以 hecks 21.4 的官方版为底，追加 `eraseAllByPointer`（`addDualDialogTag` 同时生成 `eraseAllByPointerNow`）、`readTileIdAt`、`drawBoxByCondition`、`drawArrayByCondition`、`replaceArray` |
 | `modifiedHacks/v8/base-save.js` | 以 hecks 21.4 的 `save` 为底，增加 `sprites_position` 存档项、`loadAndJump`、`hasSaveNow`，并适配 8.x 的 `state.room` |
+| `modifiedHacks/v8/dialog choices ok.js` | 覆盖 `dialogChoices.handleInput`：选项确认键从右方向改为 `BTN_OK`（Z/Enter），并设置 `isIgnoringInput` |
 | `modifiedHacks/helpers/hundun-toolkit.js` | 通用的变量/数组/指针工具，供 v8 自定义 hack 使用 |
 
 tower 现在使用 `@bitsy/hecks` **21.4.0**（`package-lock.json` 已锁）和 Bitsy **8.15** 引擎。`modifiedHacks/v7` 是按 20.2.5 / 7.12 写的，只作迁移参考。
@@ -585,7 +618,8 @@ tasks.register('runTower', JavaExec) {
 - 0~26 层全部来自 YAML（6~26 已固化到 `roomConfigs`），共 **27 个房间**；
 - 新增道具：小/大飞羽、圣水瓶、圣光徽、风之罗盘、钥匙盒、星光神榔、金块、炎/心/冰之灵杖（含拾取对话/效果）；
 - 新增 boss：188 血影、198 魔龙；战斗现在会同时结算 **exp**，老人商店的 exp 消费可用；
-- **怪物变种**：新增 `monsterCategoryConfigs`；`slime` 大类下 `greenSlime` / `redSlime` / `blackSlime` 三个变种共用同一份 `frameCode`，每个变种仍保留自己的 `bitsyBaseId`、数值和战斗名。
+- **怪物变种**：`monsterCategoryConfigs` 现在有 `slime` / `bat` / `skeleton` / `wizard` / `guard` / `warrior` / `swordsman` / `lord` / `leader` / `monster` / `shadow` 十一个大类；每类共用一份 `frameCode`，变种保留自己的 `bitsyBaseId`、数值和战斗名；单独怪物只剩 `demonDragon`。
+- **变种颜色**：`spriteVariantColorConfig` 提供全局怪物基础色和逐通道 RGB 偏移（可改色相）；所有怪物大类共用基础色，`slime` 的三个变种为绿/红/黑；钥匙在 `itemCategoryConfigs` 里共用一份 `frameCode`、用 `color` 区分黄/蓝/红；药水/宝石在 `itemConfigs` 里用 `color` 指定颜色；所有门在 `doorCategoryConfigs` 里共用一份 `frameCode`，颜色复用对应钥匙；相同 RGB 复用同一个 `COL`，当前共 13 个额外颜色（`PAL 0` 共 16 色）；`elder` / `merchant` / `shop` 仍用各自 `baseColor`。
 - NPC 原型的图案都集中在 YAML `npcConfigs`（单格 `frameCode`，多格 `multiPartData.parts[].frameCode`）里（见 1.10.1）；仍用 8×8 纯色块的主要是道具、公主/小偷、boss（见 1.10）。
 - **NPC 改为 YAML 管理**：`constSpritePart.txt` 只保留玩家 `A`；仙子/老人/商人/商店/小偷/公主的 `SPR` 全部由 `npcConfigs` 生成。同类 NPC 共用原型图形；商店的 L/M/R 是 `multiPartData` 的三个 part，两个商店实例共用这三格图形；11F 商店也统一为 L 在左、R 在右。
 

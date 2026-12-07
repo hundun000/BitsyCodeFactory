@@ -19,6 +19,7 @@ public class TowerBitsyItemModel  implements IBitsyCodeProvider<GameDataBuilder>
             + "#frameCode#"
             + "NAME #itemId#\n"
             + "DLG #itemDlgId#\n"
+            + "#colorLine#"
             ;
     @Setter
     @Getter
@@ -41,6 +42,8 @@ public class TowerBitsyItemModel  implements IBitsyCodeProvider<GameDataBuilder>
      */
     @Setter
     String frameCode;
+    @Setter
+    Integer color;
     @Getter
     @Setter
     Map<String, String> inlineValues;
@@ -56,6 +59,7 @@ public class TowerBitsyItemModel  implements IBitsyCodeProvider<GameDataBuilder>
                 .replace("#itemId#", getItemId())
                 .replace("#frameCode#", frameCode)
                 .replace("#itemDlgId#", itemDlgId)
+                .replace("#colorLine#", color == null ? "" : "COL " + color + "\n")
                 ;
         builder.append(code).append("\n");
     }

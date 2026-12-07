@@ -52,10 +52,21 @@ playerMemberConfigMap:
         bit: 2
         varIdStart: null
         uiTileIdStart: UI_playerRedKey_
+spriteVariantColorConfig:
+    baseColor: [0, 255, 0]
+    variantOffsets:
+        - [0, 0, 0]
+        - [255, -255, -255]
+        - [0, -255, 0]
+        - [0, -95, 255]
+        - [0, -160, 255]
+        - [180, -255, 80]
+        - [180, -135, 80]
+        - [200, -35, 255]
 monsterCategoryConfigs:
     -
         categoryId: slime
-        frameCode: |    # self made
+        frameCode: |
             00000000
             00000000
             00111000
@@ -82,7 +93,7 @@ monsterCategoryConfigs:
                 defend: 1
                 money: 1
                 exp: 1
-                towerName: "green-slime" # 绿头怪
+                towerName: "green-slime"
             -
                 bitsyBaseId: redSlime
                 towerId: 41
@@ -91,7 +102,7 @@ monsterCategoryConfigs:
                 defend: 2
                 money: 2
                 exp: 2
-                towerName: "red-slime" # 红头怪
+                towerName: "red-slime"
             -
                 bitsyBaseId: blackSlime
                 towerId: 43
@@ -100,18 +111,10 @@ monsterCategoryConfigs:
                 defend: 10
                 money: 5
                 exp: 5
-                towerName: "black-slime" # 青头怪
-monsterConfigs:
+                towerName: "black-slime"
     -
-        bitsyBaseId: smallBat 
-        towerId: 42
-        hp: 100
-        attack: 20
-        defend: 5
-        money: 3
-        exp: 3
-        towerName: "small-bat" # 小蝙蝠
-        frameCode: |    # alter from @enui bat
+        categoryId: bat
+        frameCode: |
             00000000
             00000000
             00101000
@@ -129,16 +132,37 @@ monsterConfigs:
             00010000
             00000000
             00000000
+        variants:
+            -
+                bitsyBaseId: smallBat
+                towerId: 42
+                hp: 100
+                attack: 20
+                defend: 5
+                money: 3
+                exp: 3
+                towerName: "small-bat"
+            -
+                bitsyBaseId: largeBat
+                towerId: 48
+                hp: 150
+                attack: 65
+                defend: 30
+                money: 10
+                exp: 8
+                towerName: "large-bat"
+            -
+                bitsyBaseId: redBat
+                towerId: 49
+                hp: 550
+                attack: 160
+                defend: 90
+                money: 25
+                exp: 20
+                towerName: "red-bat"
     -
-        bitsyBaseId: smallSkeleton
-        towerId: 44
-        hp: 110
-        attack: 25
-        defend: 5
-        money: 5
-        exp: 4
-        towerName: "small-skeleton" # 骷髅人
-        frameCode: |    # @enui skeleton
+        categoryId: skeleton
+        frameCode: |
             00111000
             01010000
             01111000
@@ -156,205 +180,37 @@ monsterConfigs:
             00101000
             01010100
             00001000
+        variants:
+            -
+                bitsyBaseId: smallSkeleton
+                towerId: 44
+                hp: 110
+                attack: 25
+                defend: 5
+                money: 5
+                exp: 4
+                towerName: "small-skeleton"
+            -
+                bitsyBaseId: skeletonSoldier
+                towerId: 45
+                hp: 150
+                attack: 40
+                defend: 20
+                money: 8
+                exp: 6
+                towerName: "skeleton-soldier"
+            -
+                bitsyBaseId: skeletonLeader
+                towerId: 56
+                hp: 400
+                attack: 90
+                defend: 50
+                money: 15
+                exp: 12
+                towerName: "skeleton-leader"
     -
-        bitsyBaseId: skeletonSoldier
-        towerId: 45
-        hp: 150
-        attack: 40
-        defend: 20
-        money: 8
-        exp: 6
-        towerName: "skeleton-soldier" # 骷髅士兵
-        frameCode: |    # alter from @enui skeleton
-            00111000
-            01010000
-            01111000
-            00111010
-            00010010
-            00101010
-            01010110
-            00100010
-            >
-            00111000
-            01010000
-            01111000
-            00111010
-            00010010
-            00101010
-            01010110
-            00001010
-    -
-        bitsyBaseId: beastMonster
-        towerId: 46
-        hp: 300
-        attack: 75
-        defend: 45
-        money: 13
-        exp: 10
-        towerName: "beast-monster" # 兽面人
-        frameCode: |    # alter from @enui goblin
-            00000000
-            01100110
-            00111100
-            00101000
-            00011100
-            00111110
-            01011000
-            00001000
-            >
-            00000000
-            01100110
-            00111100
-            00101000
-            00011100
-            01111100
-            00011010
-            00010000
-    -
-        bitsyBaseId: juniorGuard
-        towerId: 47
-        hp: 450
-        attack: 150
-        defend: 90
-        money: 22
-        exp: 19
-        towerName: "junior-guard" # 初级卫兵
-        frameCode: |    # alter from @enui goblin
-            00000000
-            01100110
-            00111100
-            00101001
-            00011101
-            00111111
-            01011001
-            00001000
-            >
-            00000000
-            01100110
-            00111100
-            00101000
-            00011101
-            01111101
-            00011011
-            00010001
-    -
-        bitsyBaseId: largeBat
-        towerId: 48
-        hp: 150
-        attack: 65
-        defend: 30
-        money: 10
-        exp: 8
-        towerName: "large-bat" # 大蝙蝠
-        frameCode: |    # alter from @enui bat
-            00000000
-            00100100
-            00011000
-            00011000
-            00100100
-            01000010
-            11000011
-            00000000
-            >
-            00000000
-            10000001
-            10100101
-            11011011
-            01111110
-            00011000
-            00000000
-            00000000
-    -
-        bitsyBaseId: redBat
-        towerId: 49
-        hp: 550
-        attack: 160 
-        defend: 90
-        money: 25
-        exp: 20
-        towerName: "red-bat" # 红蝙蝠
+        categoryId: wizard
         frameCode: |
-            00000000
-            00100100
-            10011001
-            11111111
-            11111111
-            11011011
-            11011011
-            01000010
-            >
-            00000000
-            10000001
-            10100101
-            10011001
-            11111111
-            11111111
-            11011011
-            01011010
-    -
-        bitsyBaseId: whiteKnight
-        towerId: 50
-        hp: 1300
-        attack: 300
-        defend: 150
-        money: 40
-        exp: 35
-        towerName: "white-knight" # 白衣武士
-        frameCode: |    # alter from @enui paladin
-            00111000
-            01000100
-            01111100
-            00101000
-            01000100
-            10101010
-            00101010
-            00110000
-            >
-            00111000
-            01000100
-            01111100
-            00101000
-            01000100
-            10101010
-            10101000
-            00011000
-    -
-        bitsyBaseId: monsterLord
-        towerId: 51
-        hp: 700
-        attack: 250
-        defend: 125
-        money: 32
-        exp: 30
-        towerName: "monster-lord" # 怪王
-        frameCode: |    # alter from @enui beholder
-            00001000
-            01101010
-            00111110
-            11100100
-            00101111
-            01111100
-            01010110
-            00010000
-            >
-            00001000
-            01101010
-            00111110
-            11100100
-            00110111
-            01111100
-            01010110
-            00010000
-    -
-        bitsyBaseId: redWizard
-        towerId: 52
-        hp: 500
-        attack: 400
-        defend: 260
-        money: 47
-        exp: 45
-        towerName: "red-wizard" # 红衣法师
-        frameCode: |    # alter from @enui wizard
             00011000
             00111000
             01111100
@@ -372,447 +228,324 @@ monsterConfigs:
             10111010
             00111000
             01110100
+        variants:
+            -
+                bitsyBaseId: redWizard
+                towerId: 52
+                hp: 500
+                attack: 400
+                defend: 260
+                money: 47
+                exp: 45
+                towerName: "red-wizard"
+            -
+                bitsyBaseId: spiritWizard
+                towerId: 57
+                hp: 1500
+                attack: 830
+                defend: 730
+                money: 80
+                exp: 70
+                towerName: "spirit-wizard"
+            -
+                bitsyBaseId: linenWizard
+                towerId: 60
+                hp: 250
+                attack: 120
+                defend: 70
+                money: 20
+                exp: 17
+                towerName: "linen-wizard"
+            -
+                bitsyBaseId: juniorWizard
+                towerId: 63
+                hp: 125
+                attack: 50
+                defend: 25
+                money: 10
+                exp: 7
+                towerName: "junior-wizard"
+            -
+                bitsyBaseId: seniorWizard
+                towerId: 64
+                hp: 100
+                attack: 200
+                defend: 110
+                money: 30
+                exp: 25
+                towerName: "senior-wizard"
     -
-        bitsyBaseId: redLord
-        towerId: 53
-        hp: 15000
-        attack: 1000
-        defend: 1000
-        money: 100
-        exp: 100
-        towerName: "red-lord" # 红衣魔王
-        frameCode: |    # alter from @enui paladin
-            00111000
-            01000100
-            01111100
-            00101011
-            01000111
-            10101011
-            10101011
-            00110000
-            >
-            00111000
-            01000100
-            01111100
-            00101011
-            01000111
-            10101011
-            10101011
-            00011000
-    -
-        bitsyBaseId: goldenGuard
-        towerId: 54
-        hp: 850
-        attack: 350
-        defend: 200
-        money: 45
-        exp: 40
-        towerName: "golden-guard" # 金甲卫士
-        frameCode: |    # alter from @enui fighter
-            00111110
-            00101010
-            00100010
-            00011100
-            00111100
-            01011110
-            00011100
-            00010000
-            >
-            00111110
-            00101010
-            00100010
-            00011100
-            00111100
-            01011110
-            00011100
-            00000100
-    -
-        bitsyBaseId: goldenLeader
-        towerId: 55
-        hp: 900
-        attack: 750 
-        defend: 650
-        money: 77
-        exp: 70
-        towerName: "golden-leader" # 金甲队长
-        frameCode: |    # alter from @enui fighter
-            00111110
-            00101010
-            00100011
-            11011101
-            11111101
-            11011110
-            00011100
-            00010000
-            >
-            00111110
-            00101010
-            00100011
-            11011101
-            11111101
-            11011110
-            00011100
-            00000100
-    -
-        bitsyBaseId: skeletonLeader
-        towerId: 56
-        hp: 400
-        attack: 90
-        defend: 50
-        money: 15
-        exp: 12
-        towerName: "skeleton-leader" # 骷髅队长
-        frameCode: |    # alter from @enui skeleton
-            00111000
-            01010000
-            01111000
-            00111010
-            11010010
-            11101010
-            11010110
-            00100010
-            >
-            00111000
-            01010000
-            01111000
-            00111010
-            11010010
-            11101010
-            11010110
-            00001010
-    -
-        bitsyBaseId: spiritWizard
-        towerId: 57
-        hp: 1500
-        attack: 830
-        defend: 730
-        money: 80
-        exp: 70
-        towerName: "spirit-wizard" # 灵法师
-        frameCode: |    # alter from @enui wizard
-            00011000
-            00111001
-            01111101
-            00111001
-            01111101
-            10111011
-            00111001
-            01011101
-            >
-            00011001
-            00111000
-            01111101
-            00111001
-            01111101
-            10111011
-            00111001
-            01110101
-    -
-        bitsyBaseId: spiritSamurai
-        towerId: 58
-        hp: 1200
-        attack: 980
-        defend: 980
-        money: 88
-        exp: 75
-        towerName: "spirit-samurai" # 灵武士
+        categoryId: guard
         frameCode: |
-            00000000
-            11100110
-            01001001
-            01000110
-            00000000
-            11000110
-            10101001
-            11000110
-    -
-        bitsyBaseId: spiritLord
-        towerId: 59
-        hp: 30000
-        attack: 1700
-        defend: 1500
-        money: 250
-        exp: 250
-        towerName: "spirit-lord" # 冥灵魔王
-        frameCode: |
-            00000000
-            11100110
-            01001001
-            01000110
-            00000000
-            11000110
-            10101001
-            11000110
-    -
-        bitsyBaseId: linenWizard
-        towerId: 60
-        hp: 250
-        attack: 120
-        defend: 70
-        money: 20
-        exp: 17
-        towerName: "linen-wizard" # 麻衣法师
-        frameCode: |    # alter from @enui wizard
-            00000000
-            00010000
-            00110000
-            01111000
-            00110000
-            01111000
-            10110100
-            01011000
-            >
-            00000000
-            00010000
-            00110000
-            01111000
-            00110000
-            01111000
-            10110100
-            01101000
-    -
-        bitsyBaseId: ghostWarrior
-        towerId: 61
-        hp: 2000
-        attack: 680
-        defend: 590
-        money: 70
-        exp: 65
-        towerName: "ghost-warrior" # 冥战士
-        frameCode: |    # alter from @enui ghost
-            00000000
-            00011100
-            00101010
-            00111110
-            00111110
-            00111110
-            00101010
-            00000000
-            >
-            00000000
-            00000000
-            00011100
-            00101010
-            00111110
-            00111110
-            00111110
-            00101010
-    -
-        bitsyBaseId: ghostLeader
-        towerId: 62
-        hp: 2500
-        attack: 900
-        defend: 850
-        money: 84
-        exp: 75
-        towerName: "ghost-leader" # 冥队长
-        frameCode: |    # alter from @enui specter
-            00011100
-            00101000
-            00111101
-            01111110
-            10111100
-            00011100
-            00011000
-            00110000
-            >
-            00011100
-            00101000
-            00111101
-            01111110
-            10111100
-            00011100
-            00111000
-            00000000
-    -
-        bitsyBaseId: juniorWizard
-        towerId: 63
-        hp: 125
-        attack: 50
-        defend: 25
-        money: 10
-        exp: 7
-        towerName: "junior-wizard" # 初级法师
-        frameCode: |    # alter from @enui modron
-            00000000
-            01010100
-            00111000
-            01101100
-            11111110
-            00010000
-            00010000
-            00011000
-            >
-            00000000
-            00000000
-            01010100
-            00111000
-            01101100
-            11111110
-            00010000
-            00011000
-    -
-        bitsyBaseId: seniorWizard
-        towerId: 64
-        hp: 100
-        attack: 200
-        defend: 110
-        money: 30
-        exp: 25
-        towerName: "senior-wizard" # 高级法师
-        frameCode: |    # alter from @enui modron
-            10011001
-            10111101
-            01100110
-            01101110
-            11111111
-            00011000
-            00011000
-            00011100
-            >
-            00000000
-            10011001
-            10111101
-            01100110
-            11101111
-            11111111
-            00011000
-            00011100
-    -
-        bitsyBaseId: stoneMonster
-        towerId: 65
-        hp: 500
-        attack: 115
-        defend: 65
-        money: 15
-        exp: 15
-        towerName: "stone-monster" # 石头怪人
-        frameCode: |    # alter from @enui gelatinous-cube
-            00000000
-            00111111
-            01000011
-            11111101
-            10000101
-            10000101
-            10000110
-            11111100
-            >
-            00011111
-            00100011
-            01111101
-            01000101
-            01000101
-            01000101
-            01000110
-            01111100
-    -
-        bitsyBaseId: beastWarrior
-        towerId: 66
-        hp: 900
-        attack: 450
-        defend: 330
-        money: 50
-        exp: 50
-        towerName: "beast-warrior" # 兽面战士
-        frameCode: |    # alter from @enui archer
-            00111010
-            01000101
-            01000101
-            10111001
-            01111111
-            10111001
-            00111001
-            00100010
-            >
-            00111010
-            01000101
-            01000101
-            10111001
-            01111111
-            10111001
-            00111001
-            00001010
-    -
-        bitsyBaseId: doppelsoldner
-        towerId: 67
-        hp: 120
-        attack: 620
-        defend: 520
-        money: 65
-        exp: 75
-        towerName: "doppelsoldner" # 双手剑士
-        frameCode: |
-            00000000
-            11100110
-            01001001
-            01000110
-            00000000
-            11000110
-            10101001
-            11000110
-    -
-        bitsyBaseId: ghostGuard
-        towerId: 68
-        hp: 1250
-        attack: 500
-        defend: 400
-        money: 55
-        exp: 55
-        towerName: "ghost-guard" # 冥卫兵
-        frameCode: |    # alter from @enui naga
-            01110000
-            10001001
-            10001010
-            01110011
-            11111001
-            01110011
-            01111111
-            00111110
-            >
-            01110000
-            10001010
-            10001011
-            01110001
-            11111011
-            01110111
-            01111110
-            00111100
-    -
-        bitsyBaseId: seniorGuard
-        towerId: 69
-        hp: 1500
-        attack: 560
-        defend: 460
-        money: 60
-        exp: 60
-        towerName: "senior-guard" # 高级卫兵
-        frameCode: |    # alter from @enui goblin
             00000000
             01100110
             00111100
             00101001
-            11011101
-            11111111
-            11011001
+            00011101
+            00111111
+            01011001
             00001000
             >
             00000000
             01100110
             00111100
             00101000
+            00011101
+            01111101
+            00011011
+            00010001
+        variants:
+            -
+                bitsyBaseId: juniorGuard
+                towerId: 47
+                hp: 450
+                attack: 150
+                defend: 90
+                money: 22
+                exp: 19
+                towerName: "junior-guard"
+            -
+                bitsyBaseId: goldenGuard
+                towerId: 54
+                hp: 850
+                attack: 350
+                defend: 200
+                money: 45
+                exp: 40
+                towerName: "golden-guard"
+            -
+                bitsyBaseId: ghostGuard
+                towerId: 68
+                hp: 1250
+                attack: 500
+                defend: 400
+                money: 55
+                exp: 55
+                towerName: "ghost-guard"
+            -
+                bitsyBaseId: seniorGuard
+                towerId: 69
+                hp: 1500
+                attack: 560
+                defend: 460
+                money: 60
+                exp: 60
+                towerName: "senior-guard"
+    -
+        categoryId: warrior
+        frameCode: |
+            00000000
+            00011100
+            00101010
+            00111110
+            00111110
+            00111110
+            00101010
+            00000000
+            >
+            00000000
+            00000000
+            00011100
+            00101010
+            00111110
+            00111110
+            00111110
+            00101010
+        variants:
+            -
+                bitsyBaseId: ghostWarrior
+                towerId: 61
+                hp: 2000
+                attack: 680
+                defend: 590
+                money: 70
+                exp: 65
+                towerName: "ghost-warrior"
+            -
+                bitsyBaseId: beastWarrior
+                towerId: 66
+                hp: 900
+                attack: 450
+                defend: 330
+                money: 50
+                exp: 50
+                towerName: "beast-warrior"
+    -
+        categoryId: swordsman
+        frameCode: |
+            00111000
+            01000100
+            01111100
+            00101000
+            01000100
+            10101010
+            00101010
+            00110000
+            >
+            00111000
+            01000100
+            01111100
+            00101000
+            01000100
+            10101010
+            10101000
+            00011000
+        variants:
+            -
+                bitsyBaseId: whiteKnight
+                towerId: 50
+                hp: 1300
+                attack: 300
+                defend: 150
+                money: 40
+                exp: 35
+                towerName: "white-knight"
+            -
+                bitsyBaseId: spiritSamurai
+                towerId: 58
+                hp: 1200
+                attack: 980
+                defend: 980
+                money: 88
+                exp: 75
+                towerName: "spirit-samurai"
+            -
+                bitsyBaseId: doppelsoldner
+                towerId: 67
+                hp: 120
+                attack: 620
+                defend: 520
+                money: 65
+                exp: 75
+                towerName: "doppelsoldner"
+    -
+        categoryId: lord
+        frameCode: |
+            00001000
+            01101010
+            00111110
+            11100100
+            00101111
+            01111100
+            01010110
+            00010000
+            >
+            00001000
+            01101010
+            00111110
+            11100100
+            00110111
+            01111100
+            01010110
+            00010000
+        variants:
+            -
+                bitsyBaseId: monsterLord
+                towerId: 51
+                hp: 700
+                attack: 250
+                defend: 125
+                money: 32
+                exp: 30
+                towerName: "monster-lord"
+            -
+                bitsyBaseId: redLord
+                towerId: 53
+                hp: 15000
+                attack: 1000
+                defend: 1000
+                money: 100
+                exp: 100
+                towerName: "red-lord"
+            -
+                bitsyBaseId: spiritLord
+                towerId: 59
+                hp: 30000
+                attack: 1700
+                defend: 1500
+                money: 250
+                exp: 250
+                towerName: "spirit-lord"
+    -
+        categoryId: leader
+        frameCode: |
+            00111110
+            00101010
+            00100011
             11011101
             11111101
-            11011011
-            00010001
+            11011110
+            00011100
+            00010000
+            >
+            00111110
+            00101010
+            00100011
+            11011101
+            11111101
+            11011110
+            00011100
+            00000100
+        variants:
+            -
+                bitsyBaseId: goldenLeader
+                towerId: 55
+                hp: 900
+                attack: 750
+                defend: 650
+                money: 77
+                exp: 70
+                towerName: "golden-leader"
+            -
+                bitsyBaseId: ghostLeader
+                towerId: 62
+                hp: 2500
+                attack: 900
+                defend: 850
+                money: 84
+                exp: 75
+                towerName: "ghost-leader"
     -
-        bitsyBaseId: shadowWarrior
-        towerId: 70
-        hp: 3100
-        attack: 1150
-        defend: 1150
-        money: 92
-        exp: 80
-        towerName: "shadow-warrior" # 影子战士
+        categoryId: monster
+        frameCode: |
+            00000000
+            01100110
+            00111100
+            00101000
+            00011100
+            00111110
+            01011000
+            00001000
+            >
+            00000000
+            01100110
+            00111100
+            00101000
+            00011100
+            01111100
+            00011010
+            00010000
+        variants:
+            -
+                bitsyBaseId: beastMonster
+                towerId: 46
+                hp: 300
+                attack: 75
+                defend: 45
+                money: 13
+                exp: 10
+                towerName: "beast-monster"
+            -
+                bitsyBaseId: stoneMonster
+                towerId: 65
+                hp: 500
+                attack: 115
+                defend: 65
+                money: 15
+                exp: 15
+                towerName: "stone-monster"
+    -
+        categoryId: shadow
         frameCode: |
             00000000
             11100110
@@ -822,24 +555,26 @@ monsterConfigs:
             11000110
             10101001
             11000110
-    -
-        bitsyBaseId: bloodShadow
-        towerId: 188
-        hp: 99999
-        attack: 5000
-        defend: 4000
-        money: 0
-        exp: 0
-        towerName: "blood-shadow"
-        frameCode: |    # placeholder: 纯色块
-            11111111
-            11111111
-            11111111
-            11111111
-            11111111
-            11111111
-            11111111
-            11111111
+        variants:
+            -
+                bitsyBaseId: shadowWarrior
+                towerId: 70
+                hp: 3100
+                attack: 1150
+                defend: 1150
+                money: 92
+                exp: 80
+                towerName: "shadow-warrior"
+            -
+                bitsyBaseId: bloodShadow
+                towerId: 188
+                hp: 99999
+                attack: 5000
+                defend: 4000
+                money: 0
+                exp: 0
+                towerName: "blood-shadow"
+monsterConfigs:
     -
         bitsyBaseId: demonDragon
         towerId: 198
@@ -849,7 +584,7 @@ monsterConfigs:
         money: 0
         exp: 0
         towerName: "demon-dragon"
-        frameCode: |    # placeholder: 纯色块
+        frameCode: |
             11111111
             11111111
             11111111
@@ -858,11 +593,10 @@ monsterConfigs:
             11111111
             11111111
             11111111
-itemConfigs:
+itemCategoryConfigs:
     -
-        bitsyBaseId: yellowKey
-        towerId: 6
-        frameCode: |    
+        categoryId: key
+        frameCode: |
             00000000
             00011100
             00010100
@@ -871,33 +605,24 @@ itemConfigs:
             00001000
             00000100
             00011000
-    -
-        bitsyBaseId: blueKey
-        towerId: 7
-        frameCode: |    
-            00000000
-            00011100
-            00100010
-            00011100
-            00001000
-            00001000
-            00001000
-            00011000
-    -
-        bitsyBaseId: redKey
-        towerId: 8
-        frameCode: |    
-            00000000
-            00111110
-            00100010
-            00111110
-            00001000
-            00011000
-            00001000
-            00111000
+        variants:
+            -
+                bitsyBaseId: yellowKey
+                towerId: 6
+                color: [255, 255, 0]
+            -
+                bitsyBaseId: blueKey
+                towerId: 7
+                color: [0, 128, 255]
+            -
+                bitsyBaseId: redKey
+                towerId: 8
+                color: [255, 0, 0]
+itemConfigs:
     -
         bitsyBaseId: defGem
         towerId: 9
+        color: [0, 128, 255]
         inlineValues:
             DEF_GEM_AMOUNT: 3
         frameCode: |
@@ -912,6 +637,7 @@ itemConfigs:
     -
         bitsyBaseId: atkGem
         towerId: 10
+        color: [255, 0, 0]
         inlineValues:
             ATK_GEM_AMOUNT: 3
         frameCode: |
@@ -926,6 +652,7 @@ itemConfigs:
     -
         bitsyBaseId: healBottle
         towerId: 11
+        color: [255, 0, 0]
         inlineValues:
             HEAL_BOTTLE_AMOUNT: 200
         frameCode: |    
@@ -940,6 +667,7 @@ itemConfigs:
     -
         bitsyBaseId: bigHealBottle
         towerId: 12
+        color: [0, 128, 255]
         inlineValues:
             BIG_HEAL_BOTTLE_AMOUNT: 500
         frameCode: |    
@@ -1180,12 +908,10 @@ itemConfigs:
             11111111
             11111111
     
-doorConfigs:
-    - 
-        bitsyBaseId: yellowDoor
-        towerId: 2
-        keyBitsyBaseId: yellowKey
-        frameCode: |    
+doorCategoryConfigs:
+    -
+        categoryId: door
+        frameCode: |
             00111000
             01010101
             01010110
@@ -1194,32 +920,19 @@ doorConfigs:
             01010100
             11111111
             00000000
-    - 
-        bitsyBaseId: blueDoor
-        towerId: 3
-        keyBitsyBaseId: blueKey
-        frameCode: |    
-            00111000
-            01010101
-            11111110
-            01010101
-            11111111
-            01010100
-            11111111
-            00000000 
-    - 
-        bitsyBaseId: redDoor
-        towerId: 4
-        keyBitsyBaseId: redKey
-        frameCode: |    
-            00000000
-            10111101
-            01111110
-            01111110
-            01011110
-            01111110
-            11111110
-            00000000 
+        variants:
+            -
+                bitsyBaseId: yellowDoor
+                towerId: 2
+                keyBitsyBaseId: yellowKey
+            -
+                bitsyBaseId: blueDoor
+                towerId: 3
+                keyBitsyBaseId: blueKey
+            -
+                bitsyBaseId: redDoor
+                towerId: 4
+                keyBitsyBaseId: redKey
 # NPC 原型 + 实例。同类 NPC 只写一份图形；每个实例生成独立的 SPR（bitsy 7.x 一个 SPR 只能有一个 POS 和 DLG）。
 # 单格 NPC 用 frameCode；多格 NPC（商店）用 multiPartData.parts，每个 part 有自己的 suffix / offsetX / offsetY / frameCode。
 # 实例的 towerId 要出现在 roomData 中：普通 NPC 放在实际格子，商店放在中间格（M）。
@@ -1241,7 +954,6 @@ npcConfigs:
                 towerId: 1024
                 bitsyBaseId: starterFaery
                 dialogId: dlg_starterFaery
-                color: 4
             -
                 towerId: 1124
                 bitsyBaseId: tradeFaery
@@ -1253,6 +965,7 @@ npcConfigs:
                 dialogId: dlg_the22FFairy
     -
         prototypeId: elder
+        baseColor: [255, 255, 255]
         frameCode: |
             10011000
             00011000
@@ -1285,6 +998,7 @@ npcConfigs:
                 dialogId: dlg_the16FElder
     -
         prototypeId: merchant
+        baseColor: [0, 255, 255]
         frameCode: |
             00011003
             00011000
@@ -1313,6 +1027,7 @@ npcConfigs:
                 dialogId: dlg_the15FMerchant
     -
         prototypeId: shop
+        baseColor: [255, 255, 0]
         multiPartData:
             parts:
                 -

@@ -14,14 +14,29 @@ public class TowerConfig {
     
     List<MonsterCategoryConfig> monsterCategoryConfigs;
     List<MonsterConfig> monsterConfigs;
+    List<ItemCategoryConfig> itemCategoryConfigs;
     List<ItemConfig> itemConfigs;
     List<RoomConfig> roomConfigs;
-    List<DoorConfig> doorConfigs;
+    List<DoorCategoryConfig> doorCategoryConfigs;
     List<NpcConfig> npcConfigs;
+    SpriteVariantColorConfig spriteVariantColorConfig;
     Map<String, String> globalInlineValues;
     Map<String, Integer> playerStarterItemBitsyBaseIdToAmountMap;
     Map<PlayerMemberType, PlayerMemberConfig> playerMemberConfigMap;
     
+    @Data
+    public static class SpriteVariantColorConfig {
+        /**
+         * 所有怪物变种共用的基础色（第 0 个变种的颜色）。
+         */
+        List<Integer> baseColor;
+        /**
+         * 每个变种相对基础色的 RGB 三通道偏移；第 i 项对应第 i 个变种，
+         * 不再限制为“变深”，可以改色相。
+         */
+        List<List<Integer>> variantOffsets;
+    }
+
     @Data
     public static class PlayerMemberConfig {
         int bit;
@@ -34,6 +49,25 @@ public class TowerConfig {
         String bitsyBaseId;
         int towerId;
         String frameCode;
+        /**
+         * 可选：显式 RGB 颜色；用于药水/宝石这类按变种配色的道具。
+         */
+        List<Integer> color;
+        Map<String, String> inlineValues;
+    }
+
+    @Data
+    public static class ItemCategoryConfig {
+        String categoryId;
+        String frameCode;
+        List<ItemVariantConfig> variants;
+    }
+
+    @Data
+    public static class ItemVariantConfig {
+        String bitsyBaseId;
+        int towerId;
+        List<Integer> color;
         Map<String, String> inlineValues;
     }
     
@@ -83,11 +117,17 @@ public class TowerConfig {
     }
     
     @Data
-    public static class DoorConfig {
+    public static class DoorCategoryConfig {
+        String categoryId;
+        String frameCode;
+        List<DoorVariantConfig> variants;
+    }
+
+    @Data
+    public static class DoorVariantConfig {
         String bitsyBaseId;
         int towerId;
         private String keyBitsyBaseId;
-        String frameCode;
     }
     
     @Data
@@ -104,6 +144,10 @@ public class TowerConfig {
          * 多格 NPC（例如商店）的图形与相对位置；与 frameCode 二选一。
          */
         MultiPartData multiPartData;
+        /**
+         * 原型的基础 RGB 色；设置后，每个实例按 variantOffsets 依次得到 COL 颜色。
+         */
+        List<Integer> baseColor;
         List<NpcInstanceConfig> instances;
     }
 

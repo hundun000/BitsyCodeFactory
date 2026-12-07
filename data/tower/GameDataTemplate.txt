@@ -11,6 +11,7 @@ NAME blueprint
 0,82,204
 128,159,255
 255,255,255
+▷EXTRA_PALETTE_COLORS◁
 
 ▷dynamic_roomPart◁
 
