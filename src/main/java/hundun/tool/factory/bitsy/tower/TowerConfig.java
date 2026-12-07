@@ -1,11 +1,9 @@
 package hundun.tool.factory.bitsy.tower;
 
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 import lombok.Data;
-import lombok.Setter;
 
 /**
  * @author hundun
@@ -14,10 +12,12 @@ import lombok.Setter;
 @Data
 public class TowerConfig {
     
+    List<MonsterCategoryConfig> monsterCategoryConfigs;
     List<MonsterConfig> monsterConfigs;
     List<ItemConfig> itemConfigs;
     List<RoomConfig> roomConfigs;
     List<DoorConfig> doorConfigs;
+    List<NpcConfig> npcConfigs;
     Map<String, String> globalInlineValues;
     Map<String, Integer> playerStarterItemBitsyBaseIdToAmountMap;
     Map<PlayerMemberType, PlayerMemberConfig> playerMemberConfigMap;
@@ -51,6 +51,25 @@ public class TowerConfig {
     }
     
     @Data
+    public static class MonsterCategoryConfig {
+        String categoryId;
+        String frameCode;
+        List<MonsterVariantConfig> variants;
+    }
+
+    @Data
+    public static class MonsterVariantConfig {
+        String bitsyBaseId;
+        int towerId;
+        private int hp;         // 生命值
+        private int attack;     // 攻击力
+        private int defend;     // 防御力
+        private int money;      // 金钱
+        private int exp;        // 经验
+        String towerName;
+    }
+
+    @Data
     public static class MonsterConfig {
         String bitsyBaseId;
         int towerId;
@@ -71,6 +90,60 @@ public class TowerConfig {
         String frameCode;
     }
     
+    @Data
+    public static class NpcConfig {
+        /**
+         * NPC 原型的 id，只用于日志与报错；真正出现在 gamedata 的 sprite id 由实例的 bitsyBaseId 决定。
+         */
+        String prototypeId;
+        /**
+         * 单格 NPC 的图形；与 multiPartData 二选一。
+         */
+        String frameCode;
+        /**
+         * 多格 NPC（例如商店）的图形与相对位置；与 frameCode 二选一。
+         */
+        MultiPartData multiPartData;
+        List<NpcInstanceConfig> instances;
+    }
+
+    @Data
+    public static class MultiPartData {
+        List<MultiPartConfig> parts;
+    }
+
+    @Data
+    public static class MultiPartConfig {
+        /**
+         * 拼到实例 bitsyBaseId 后面的后缀，例如商店的 L / M / R。
+         */
+        String suffix;
+        /**
+         * 相对实例定位格（towerId 所在格）的偏移。
+         */
+        int offsetX;
+        int offsetY;
+        String frameCode;
+    }
+
+    @Data
+    public static class NpcInstanceConfig {
+        /**
+         * roomData 中用于定位该实例的 towerId。多格 NPC（商店）填中间格（M）的 id。
+         */
+        int towerId;
+        String bitsyBaseId;
+        String dialogId;
+        /**
+         * bitsy 的 COL 覆盖值；不写则使用默认值。
+         */
+        Integer color;
+        /**
+         * true 表示生成 SPR 但不写 POS，由对话里的 drawNow 在运行时放置（例如 tradeFaery）。
+         */
+        boolean lazyDraw;
+    }
+
     @Data
     public static class RoomConfig {
         String bitsyBaseId;

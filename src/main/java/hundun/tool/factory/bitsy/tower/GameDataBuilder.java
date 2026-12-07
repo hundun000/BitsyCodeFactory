@@ -1,25 +1,21 @@
 package hundun.tool.factory.bitsy.tower;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
-import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
-
-import javax.management.RuntimeErrorException;
 
 import hundun.tool.factory.bitsy.AbstractGameDataBuilder;
 import hundun.tool.factory.bitsy.tower.TowerBitsyDoorModel.DoorInstanceInfo;
 import hundun.tool.factory.bitsy.tower.TowerBitsyMapModel.ItemInstanceInfo;
 import hundun.tool.factory.bitsy.tower.TowerBitsyMonsterModel.MonsterInstanceInfo;
+import hundun.tool.factory.bitsy.tower.TowerBitsyNpcModel.NpcInstanceInfo;
 import hundun.tool.factory.bitsy.tower.TowerConfig.RoomConfig;
-import lombok.AllArgsConstructor;
-import lombok.Data;
 import lombok.Getter;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -50,43 +46,32 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
     @Getter
     private Map<PlayerMemberType, TowerUiModel> uiModelMap = new TreeMap<>(Comparator.comparing(PlayerMemberType::name));
     
-    static Map<Integer, List<String>> npcGameIdToBitsyBaseIdMap = new HashMap<>();
-//    @Getter
-//    List<NpcSimpleInfo> npcInstances = new ArrayList<>();
+    private List<TowerBitsyNpcModel> npcModels = new ArrayList<>();
+    private Set<String> npcInstanceBitsyBaseIds = new HashSet<>();
+    /**
+     * roomData 里的 towerId → NPC 实例。NPC 原型和实例都来自 YAML 的 npcConfigs。
+     */
+    private Map<Integer, NpcInstanceInfo> npcInstanceInfoMap = new LinkedHashMap<>();
     
     private StringBuilder playerStarterItemText;
     
-    static {
-        npcGameIdToBitsyBaseIdMap.put(1000, Arrays.asList("A"));
-        npcGameIdToBitsyBaseIdMap.put(1021, Arrays.asList("the3FShopL"));
-        npcGameIdToBitsyBaseIdMap.put(1022, Arrays.asList("the3FShopM"));
-        npcGameIdToBitsyBaseIdMap.put(1023, Arrays.asList("the3FShopR"));
-        npcGameIdToBitsyBaseIdMap.put(1027, Arrays.asList("the5FMerchant"));
-        npcGameIdToBitsyBaseIdMap.put(1026, Arrays.asList("the5FElder"));
-        npcGameIdToBitsyBaseIdMap.put(1024, Arrays.asList("starterFaery"));
-        npcGameIdToBitsyBaseIdMap.put(2224, Arrays.asList("the22FFairy"));
-        npcGameIdToBitsyBaseIdMap.put(1025, Arrays.asList("the4FThief"));
-        npcGameIdToBitsyBaseIdMap.put(226, Arrays.asList("the2FElder"));
-        npcGameIdToBitsyBaseIdMap.put(227, Arrays.asList("the2FMerchant"));
-        npcGameIdToBitsyBaseIdMap.put(1128, Arrays.asList("the18FPrincess"));
-        npcGameIdToBitsyBaseIdMap.put(1526, Arrays.asList("the15FElder"));
-        npcGameIdToBitsyBaseIdMap.put(1527, Arrays.asList("the15FMerchant"));
-        npcGameIdToBitsyBaseIdMap.put(1626, Arrays.asList("the16FElder"));
-        npcGameIdToBitsyBaseIdMap.put(1121, Arrays.asList("the11FShopL"));
-        npcGameIdToBitsyBaseIdMap.put(1122, Arrays.asList("the11FShopM"));
-        npcGameIdToBitsyBaseIdMap.put(1123, Arrays.asList("the11FShopR"));
-        npcGameIdToBitsyBaseIdMap.put(1127, Arrays.asList("the12FMerchant"));
-        npcGameIdToBitsyBaseIdMap.put(1126, Arrays.asList("the13FElder"));
-        npcGameIdToBitsyBaseIdMap.put(1124, Arrays.asList("tradeFaery"));
-    }
-    
-    @Data
-    @AllArgsConstructor
-    static class NpcSimpleInfo {
-        String bitsyBaseId;
-        String roomId;
-        int x;
-        int y;
+    public void registerNpcModel(TowerBitsyNpcModel npcModel) {
+        for (NpcInstanceInfo instanceInfo : npcModel.getInstances()) {
+            if (instanceInfo.getBitsyBaseId() == null || instanceInfo.getBitsyBaseId().isBlank()) {
+                throw new RuntimeException("npc instance bitsyBaseId must not be blank");
+            }
+            if (instanceInfo.getTowerId() == 0) {
+                throw new RuntimeException("npc instance " + instanceInfo.getBitsyBaseId() + " towerId must not be 0");
+            }
+            if (!npcInstanceBitsyBaseIds.add(instanceInfo.getBitsyBaseId())) {
+                throw new RuntimeException("duplicated npc instance bitsyBaseId = " + instanceInfo.getBitsyBaseId());
+            }
+            NpcInstanceInfo previous = npcInstanceInfoMap.put(instanceInfo.getTowerId(), instanceInfo);
+            if (previous != null) {
+                throw new RuntimeException("duplicated npc towerId = " + instanceInfo.getTowerId());
+            }
+        }
+        npcModels.add(npcModel);
     }
     
     public void registerMonsterModel(TowerBitsyMonsterModel monsterModel) {
@@ -250,32 +235,14 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
                         towerTiles[col][row] = TowerTile.EMPTY;
                         break;
                 }
+                if (npcInstanceInfoMap.containsKey(towerId)) {
+                    tryAddNpcInstance(towerId, mapModel, col, row);
+                    continue;
+                }
                 switch (towerId) {
-                    case 2224:    // [对话] 仙子(22F)
-                    case 226:     // [对话] 老人(2F)
-                    case 227:     // [对话] 商人(2F)
-                    case 1021:    // 商店-R(3F)
-                    case 1022:    // 商店-M(3F)
-                    case 1023:    // 商店-L(3F)
-                    case 1024:    // [对话] 仙子(初始)
-                    case 1025:    // [对话] 小偷(4F)
-                    case 1026:    // [对话] 老人(5F)
-                    case 1027:    // [对话] 商人(5F)
-                    case 1121:    // 商店-R(11F)
-                    case 1122:    // 商店-M(11F)
-                    case 1123:    // 商店-L(11F)
-                    case 1124:    // [对话] 仙子(任务)
-                    case 1126:    // [对话] 老人(13F)
-                    case 1127:    // [对话] 商人(12F)
-                    case 1128:    // [对话] 公主(18F)
-                    case 1526:    // [对话] 老人(15F)
-                    case 1527:    // [对话] 商人(15F)
-                    case 1626:    // [对话] 老人(16F)
-                        tryAddNpcOrPlayerInstance(towerId, mapModel, col, row, false);
-                        break;
                     case 1000:
-                        tryAddNpcOrPlayerInstance(towerId, mapModel, col, row, true);
-                        break;    
+                        tryAddPlayerInstance(mapModel, col, row);
+                        break;
                     case 2:     // 黄门
                     case 3:     // 蓝门
                     case 4:     // 红门
@@ -399,22 +366,30 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
                 ;
     }
     
-    private void tryAddNpcOrPlayerInstance(int towerId, TowerBitsyMapModel mapModel, int x, int y, boolean isPlayer) {
-        List<String> bitsyBaseIds = npcGameIdToBitsyBaseIdMap.get(towerId);
-        if (bitsyBaseIds == null) {
-            log.warn("towerId = {} not found npc", towerId);
+    private void tryAddNpcInstance(int towerId, TowerBitsyMapModel mapModel, int x, int y) {
+        NpcInstanceInfo instanceInfo = npcInstanceInfoMap.get(towerId);
+        if (instanceInfo == null) {
+            log.warn("towerId = {} not found npc instance", towerId);
             return;
         }
-        bitsyBaseIds.forEach(bitsyBaseId -> {
-            globalReplaceMap.put(bitsyBaseId + "_roomId", mapModel.getRoomId());
-            globalReplaceMap.put(bitsyBaseId + "_x", TowerBitsyMapModel.playArea_X_offset + x + "");
-            globalReplaceMap.put(bitsyBaseId + "_y", TowerBitsyMapModel.playArea_Y_offset + y + "");
-            if (isPlayer) {
-                globalReplaceMap.put(bitsyBaseId + "_starterItemText", playerStarterItemText.toString());
-            }
-        });
-        
-        //npcInstances.add(new NpcSimpleInfo(bitsyBaseId, mapModel.getRoomId(), x, y));
+        if (instanceInfo.getRoomId() != null) {
+            log.warn("npc instance {} placed more than once, towerId = {}",
+                    instanceInfo.getBitsyBaseId(), towerId);
+        }
+        instanceInfo.setRoomId(mapModel.getRoomId());
+        instanceInfo.setRoomBaseId(mapModel.getBitsyBaseId());
+        instanceInfo.setX(x);
+        instanceInfo.setY(y);
+        globalReplaceMap.put(instanceInfo.getBitsyBaseId() + "_roomId", mapModel.getRoomId());
+        globalReplaceMap.put(instanceInfo.getBitsyBaseId() + "_x", TowerBitsyMapModel.playArea_X_offset + x + "");
+        globalReplaceMap.put(instanceInfo.getBitsyBaseId() + "_y", TowerBitsyMapModel.playArea_Y_offset + y + "");
+    }
+
+    private void tryAddPlayerInstance(TowerBitsyMapModel mapModel, int x, int y) {
+        globalReplaceMap.put("A_roomId", mapModel.getRoomId());
+        globalReplaceMap.put("A_x", TowerBitsyMapModel.playArea_X_offset + x + "");
+        globalReplaceMap.put("A_y", TowerBitsyMapModel.playArea_Y_offset + y + "");
+        globalReplaceMap.put("A_starterItemText", playerStarterItemText.toString());
     }
     
     private void tryAddMonsterInstance(int towerId, TowerBitsyMapModel mapModel, int x, int y) {
@@ -452,6 +427,7 @@ public class GameDataBuilder extends AbstractGameDataBuilder {
         monsterModels.values().forEach(model -> model.appendAsBitsyCode(this));
         itemModels.values().forEach(model -> model.appendAsBitsyCode(this));
         doorModels.values().forEach(model -> model.appendAsBitsyCode(this));
+        npcModels.forEach(model -> model.appendAsBitsyCode(this));
         uiModelMap.values().forEach(model -> model.appendAsBitsyCode(this));
     }
 

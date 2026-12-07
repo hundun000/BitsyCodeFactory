@@ -88,18 +88,28 @@ public class CodeFactory {
             gameDataBuilder.registerUiModel(entry.getKey(), model);
         }
         
+        var monsterCategoryConfigs = towerConfig.getMonsterCategoryConfigs();
+        if (monsterCategoryConfigs == null) {
+            throw new IllegalArgumentException("monsterCategoryConfigs is required");
+        }
+        for (var categoryConfig : monsterCategoryConfigs) {
+            if (categoryConfig.getFrameCode() == null || categoryConfig.getFrameCode().isBlank()) {
+                throw new IllegalArgumentException("monster category " + categoryConfig.getCategoryId()
+                        + " has no frameCode");
+            }
+            if (categoryConfig.getVariants() == null) {
+                throw new IllegalArgumentException("monster category " + categoryConfig.getCategoryId()
+                        + " has no variants");
+            }
+            for (var variantConfig : categoryConfig.getVariants()) {
+                registerMonsterModel(gameDataBuilder, variantConfig.getBitsyBaseId(), variantConfig.getTowerId(),
+                        variantConfig.getExp(), variantConfig.getTowerName(), categoryConfig.getFrameCode());
+            }
+        }
+
         for (var monsterConfig : towerConfig.getMonsterConfigs()) {
-            MonsterBean monsterBean = MonsterData.monsterMap.get(monsterConfig.getTowerId());
-            var model = new TowerBitsyMonsterModel(monsterConfig.getBitsyBaseId());
-            model.setAtk(monsterBean.getAttack());
-            model.setDef(monsterBean.getDefend());
-            model.setHp(monsterBean.getHp());
-            model.setReward(monsterBean.getMoney());
-            model.setExp(monsterConfig.getExp());
-            model.setTowerId(monsterConfig.getTowerId());
-            model.setName(monsterConfig.getTowerName());
-            model.setFrameCode(monsterConfig.getFrameCode());
-            gameDataBuilder.registerMonsterModel(model);
+            registerMonsterModel(gameDataBuilder, monsterConfig.getBitsyBaseId(), monsterConfig.getTowerId(),
+                    monsterConfig.getExp(), monsterConfig.getTowerName(), monsterConfig.getFrameCode());
         }
         
         for (var itemConfig : towerConfig.getItemConfigs()) {
@@ -118,6 +128,14 @@ public class CodeFactory {
             gameDataBuilder.registerDoorModel(model, doorConfig.getKeyBitsyBaseId());
         }
         
+        var npcConfigs = towerConfig.getNpcConfigs();
+        if (npcConfigs == null) {
+            throw new IllegalArgumentException("npcConfigs is required");
+        }
+        for (var npcConfig : npcConfigs) {
+            gameDataBuilder.registerNpcModel(new TowerBitsyNpcModel(npcConfig));
+        }
+
         gameDataBuilder.registerPlayerExtraInfo(towerConfig.getPlayerStarterItemBitsyBaseIdToAmountMap());
         
         for (int k = 0; k < towerConfig.getRoomConfigs().size(); k++) {
@@ -129,6 +147,31 @@ public class CodeFactory {
         }
         gameDataBuilder.lazyInitAll();
         
+    }
+
+    private static void registerMonsterModel(GameDataBuilder gameDataBuilder, String bitsyBaseId, int towerId,
+            int exp, String towerName, String frameCode) {
+        if (bitsyBaseId == null || bitsyBaseId.isBlank()) {
+            throw new IllegalArgumentException("monster bitsyBaseId must not be blank");
+        }
+        if (frameCode == null || frameCode.isBlank()) {
+            throw new IllegalArgumentException("monster " + bitsyBaseId + " has no frameCode");
+        }
+        MonsterBean monsterBean = MonsterData.monsterMap.get(towerId);
+        if (monsterBean == null) {
+            throw new IllegalArgumentException("monster " + bitsyBaseId + " towerId " + towerId
+                    + " not found in MonsterData");
+        }
+        var model = new TowerBitsyMonsterModel(bitsyBaseId);
+        model.setAtk(monsterBean.getAttack());
+        model.setDef(monsterBean.getDefend());
+        model.setHp(monsterBean.getHp());
+        model.setReward(monsterBean.getMoney());
+        model.setExp(exp);
+        model.setTowerId(towerId);
+        model.setName(towerName);
+        model.setFrameCode(frameCode);
+        gameDataBuilder.registerMonsterModel(model);
     }
 
 }

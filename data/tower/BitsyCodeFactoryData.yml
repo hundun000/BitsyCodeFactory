@@ -52,16 +52,9 @@ playerMemberConfigMap:
         bit: 2
         varIdStart: null
         uiTileIdStart: UI_playerRedKey_
-monsterConfigs:
+monsterCategoryConfigs:
     -
-        bitsyBaseId: greenSlime
-        towerId: 40
-        hp: 50
-        attack: 20
-        defend: 1
-        money: 1
-        exp: 1
-        towerName: "green-slime" # 绿头怪
+        categoryId: slime
         frameCode: |    # self made
             00000000
             00000000
@@ -80,33 +73,35 @@ monsterConfigs:
             10101010
             10000010
             01111100
-    -
-        bitsyBaseId: redSlime
-        towerId: 41
-        hp: 70
-        attack: 15
-        defend: 2
-        money: 2
-        exp: 2
-        towerName: "red-slime" # 红头怪
-        frameCode: |    # self made
-            00000000
-            00111100
-            01000010
-            10000001
-            10100101
-            10000001
-            10000001
-            01111110
-            >
-            00000000
-            00000000
-            00111100
-            01000010
-            10000001
-            10100101
-            10000001
-            01111110
+        variants:
+            -
+                bitsyBaseId: greenSlime
+                towerId: 40
+                hp: 50
+                attack: 20
+                defend: 1
+                money: 1
+                exp: 1
+                towerName: "green-slime" # 绿头怪
+            -
+                bitsyBaseId: redSlime
+                towerId: 41
+                hp: 70
+                attack: 15
+                defend: 2
+                money: 2
+                exp: 2
+                towerName: "red-slime" # 红头怪
+            -
+                bitsyBaseId: blackSlime
+                towerId: 43
+                hp: 200
+                attack: 35
+                defend: 10
+                money: 5
+                exp: 5
+                towerName: "black-slime" # 青头怪
+monsterConfigs:
     -
         bitsyBaseId: smallBat 
         towerId: 42
@@ -134,33 +129,6 @@ monsterConfigs:
             00010000
             00000000
             00000000
-    -
-        bitsyBaseId: blackSlime
-        towerId: 43
-        hp: 200
-        attack: 35
-        defend: 10
-        money: 5
-        exp: 5
-        towerName: "black-slime" # 青头怪
-        frameCode: |    # self made
-            00000000
-            00111100
-            01111110
-            11111111
-            11011011
-            11111111
-            11111111
-            01111110
-            >
-            00000000
-            00000000
-            00111100
-            01111110
-            11111111
-            11011011
-            11111111
-            01111110
     -
         bitsyBaseId: smallSkeleton
         towerId: 44
@@ -1252,6 +1220,181 @@ doorConfigs:
             01111110
             11111110
             00000000 
+# NPC 原型 + 实例。同类 NPC 只写一份图形；每个实例生成独立的 SPR（bitsy 7.x 一个 SPR 只能有一个 POS 和 DLG）。
+# 单格 NPC 用 frameCode；多格 NPC（商店）用 multiPartData.parts，每个 part 有自己的 suffix / offsetX / offsetY / frameCode。
+# 实例的 towerId 要出现在 roomData 中：普通 NPC 放在实际格子，商店放在中间格（M）。
+# lazyDraw: true 表示只生成 SPR 不写 POS，由对话里的 drawNow 在运行时放置。
+npcConfigs:
+    -
+        prototypeId: faery
+        frameCode: |
+            00000000
+            00000000
+            01010001
+            01110001
+            01110010
+            01111100
+            00111100
+            00100100
+        instances:
+            -
+                towerId: 1024
+                bitsyBaseId: starterFaery
+                dialogId: dlg_starterFaery
+                color: 4
+            -
+                towerId: 1124
+                bitsyBaseId: tradeFaery
+                dialogId: dlg_tradeFaery
+                lazyDraw: true
+            -
+                towerId: 2224
+                bitsyBaseId: the22FFairy
+                dialogId: dlg_the22FFairy
+    -
+        prototypeId: elder
+        frameCode: |
+            10011000
+            00011000
+            00011000
+            00111100
+            01111110
+            10111101
+            00100100
+            00110110
+        instances:
+            -
+                towerId: 1026
+                bitsyBaseId: the5FElder
+                dialogId: dlg_the5FElder
+            -
+                towerId: 226
+                bitsyBaseId: the2FElder
+                dialogId: dlg_the2FElder
+            -
+                towerId: 1126
+                bitsyBaseId: the13FElder
+                dialogId: dlg_the13FElder
+            -
+                towerId: 1526
+                bitsyBaseId: the15FElder
+                dialogId: dlg_the15FElder
+            -
+                towerId: 1626
+                bitsyBaseId: the16FElder
+                dialogId: dlg_the16FElder
+    -
+        prototypeId: merchant
+        frameCode: |
+            00011003
+            00011000
+            00011000
+            00111100
+            01111110
+            10111101
+            00100100
+            00110110
+        instances:
+            -
+                towerId: 1027
+                bitsyBaseId: the5FMerchant
+                dialogId: dlg_the5FMerchant
+            -
+                towerId: 227
+                bitsyBaseId: the2FMerchant
+                dialogId: dlg_the2FMerchant
+            -
+                towerId: 1127
+                bitsyBaseId: the12FMerchant
+                dialogId: dlg_the12FMerchant
+            -
+                towerId: 1527
+                bitsyBaseId: the15FMerchant
+                dialogId: dlg_the15FMerchant
+    -
+        prototypeId: shop
+        multiPartData:
+            parts:
+                -
+                    suffix: L
+                    offsetX: -1
+                    offsetY: 0
+                    frameCode: |
+                        00000000
+                        00001111
+                        00011111
+                        00111111
+                        01111111
+                        00100000
+                        00100000
+                        00111111
+                -
+                    suffix: M
+                    offsetX: 0
+                    offsetY: 0
+                    frameCode: |
+                        00000000
+                        11111111
+                        11111111
+                        11111111
+                        11111111
+                        00100100
+                        00100100
+                        11111111
+                -
+                    suffix: R
+                    offsetX: 1
+                    offsetY: 0
+                    frameCode: |
+                        00000000
+                        11110000
+                        11111000
+                        11111100
+                        11111110
+                        00000100
+                        00000100
+                        11111100
+        instances:
+            -
+                towerId: 1022
+                bitsyBaseId: the3FShop
+                dialogId: dlg_the3FShop
+            -
+                towerId: 1122
+                bitsyBaseId: the11FShop
+                dialogId: dlg_the11FShop
+    -
+        prototypeId: thief
+        frameCode: |
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+        instances:
+            -
+                towerId: 1025
+                bitsyBaseId: the4FThief
+                dialogId: dlg_the4FThief
+    -
+        prototypeId: princess
+        frameCode: |
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+            11111111
+        instances:
+            -
+                towerId: 1128
+                bitsyBaseId: the18FPrincess
+                dialogId: dlg_the18FPrincess
 roomConfigs:
     - 
         bitsyBaseId: floor0
@@ -1430,7 +1573,7 @@ roomConfigs:
             2, 1, 1, 3, 1, 1, 1, 3, 1, 1, 2
             9, 1, 0, 68, 12, 67, 12, 68, 0, 1, 10
             9, 1, 66, 1, 1, 1, 1, 1, 66, 1, 10
-            9, 1, 66, 1, 1123, 1122, 1121, 1, 66, 1, 10
+            9, 1, 66, 1, 1121, 1122, 1123, 1, 66, 1, 10
             1, 1, 4, 1, 11, 0, 11, 1, 4, 1, 1
             14, 1014, 0, 0, 0, 0, 0, 0, 0, 1013, 13
     - 

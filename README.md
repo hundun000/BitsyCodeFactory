@@ -19,6 +19,13 @@ Bitsy 的局限性，没有“类-实例化”的概念，只有对象。
 > 构建入口是 `bitsy-boilerplate` 的 **`tower2` 分支**；`main` / `hundun-base` 等分支是 8.x 的尝试，先不要用来构建 tower。
 > 详见 [3.9](#39-将来升到-8x先别做)。
 
+
+## dlg复杂逻辑脚本的小巧思
+
+“let_”用于向开发者表示本地变量。
+
+“arg_”用于向开发者表示这是为某个函数准备的参数，因为jump时不能直接带形参。也就是说这类变量仅用于函数调用者调用前的准本，和函数内部。
+
 ## 目录与流水线
 
 ```
@@ -106,7 +113,7 @@ TEMPLATE_REPLACE_END_PLACEHOLD   = "◁";  // U+25C1
   Select-String -Path data\tower\output\gamedata.bitsy -Pattern '▷|◁'
   ```
 
-  只应命中模板自检注释本身，以及**被 `#` 注释掉的**行（例如 `constSpritePart.txt` 里 `# POS ▷the5FMerchant_…◁`，因为该 NPC 没有实例被放置）。其余命中都说明漏了值；
+  只应命中模板第 5 行的自检注释本身。NPC 的 `SPR/POS/DLG` 现在由 YAML `npcConfigs` 生成，不再在 const 片段里留 `POS` 占位；如果出现未替换的占位符，说明某个 NPC 实例没有被放置（`towerId` 没出现在 roomData），或 const 对话引用了一个不存在的实例 id。其余命中都说明漏了值；
 - 普通文本里不要直接写 `▷`、`◁`，它们没有转义机制。
 
 ### 1.3 `GameDataTemplate.txt` 的写法
@@ -135,7 +142,7 @@ tower 当前文件与职责：
 | 文件 | 内容 |
 | --- | --- |
 | `constTilePart.txt` | 固定 tile：边框墙、上下楼、UI 图标、数字 0~9 的源图 `source_char_0..9`、空格图、十字架相关图 |
-| `constSpritePart.txt` | 固定 sprite：玩家 `A`、仙子、商人、老人、3F 商店；NPC 的 `POS` 用 `▷xxx_roomId◁/▷xxx_x◁` 占位，由房间扫描填充 |
+| `constSpritePart.txt` | 固定 sprite：玩家 `A`。NPC 的 `SPR` 由 YAML `npcConfigs` 生成到 `dynamic_spritePart` |
 | `constDialogPart-item.txt` | 固定道具对话：`dlg_<itemBitsyBaseId>`（钥匙、药水、剑、宝石…），数值用 `▷XXX_AMOUNT◁` |
 | `constDialogPart-npc.txt` | NPC 对话：商店、老人、仙子、交易流程；含 `{choice}` 分支 |
 | `constDialogPart.txt` | 核心函数：上下楼、存读档、开局面板、UI 刷新 `fun_updateUI_all`、战斗计算与结算 |
@@ -146,7 +153,7 @@ tower 当前文件与职责：
   - item：`ITM item_<bitsyBaseId>` + `DLG dlg_<bitsyBaseId>`；
   - monster：`spr_<bitsyBaseId>_<room>_<x>_<y>` + `dlg_..._instance`；
   - door：同上；
-  - NPC：由 `constSpritePart.txt` 里的 `SPR spr_<name>` 与 `DLG dlg_<name>` 手动配对。
+  - NPC：实例的 `bitsyBaseId` 决定 `spr_<实例id>`（多格 NPC 再加 part 的 `suffix`），`dialogId` 指向 `constDialogPart-npc.txt` 里的 `dlg_*`。
 - 自定义 hack 的调用写成**圆括号** `(...)`，不要写 `{...}`：bitsy 编辑器会把不认识的花括号函数清掉；而括号形式是 hack 的 kitsy 工具约定。
 - 注释行以 `#` 开头；注意注释里的占位符不会被替换也没关系（参与自检时会命中）。
 - `constDialogPart-item.txt` 里的数值 key 必须与 YAML 中 item 的 `inlineValues` 对应；漏了就会留下 `▷…◁`。
@@ -162,9 +169,11 @@ YAML 第一行 `!!hundun.tool.factory.bitsy.tower.TowerConfig` 指定反序列�
 | `globalInlineValues` | 全局占位符表，典型是玩家初始数值 `PLAYER_START_*` |
 | `playerMemberConfigMap` | UI 数字图块的生成参数，key 为 `PlayerMemberType` 枚举：`PLAYER_HP` / `PLAYER_ATK` / `PLAYER_DEF` / `PLAYER_MONEY` / `PLAYER_LEVEL` / `PLAYER_EXP` / `PLAYER_FLOOR` / `PLAYER_YELLOW_KEY` / `PLAYER_BLUE_KEY` / `PLAYER_RED_KEY` |
 | `playerStarterItemBitsyBaseIdToAmountMap` | 玩家初始道具，生成 `ITM <itemId> <数量>`（钥匙类） |
-| `monsterConfigs` | 怪物原型：数值 + 8×8 图形 |
+| `monsterCategoryConfigs` | 怪物大类 + 变种：大类共用一份 `frameCode`，`variants` 里每个变种有自己的 `bitsyBaseId`、`towerId`、数值和 `towerName` |
+| `monsterConfigs` | 单独怪物原型：数值 + 8×8 图形 |
 | `itemConfigs` | 道具原型：图形 + 可选 `inlineValues`（药水/剑的加成值） |
 | `doorConfigs` | 门原型：图形 + `keyBitsyBaseId`（必须是已存在的 item） |
+| `npcConfigs` | NPC 原型 + 实例：单格 NPC 用 `frameCode`，多格 NPC（商店）用 `multiPartData`；每个实例有自己的位置、对话和可选颜色 |
 | `roomConfigs` | 房间：11×11 地图数据 + 下一层 |
 
 `PlayerMemberConfig`：
@@ -182,7 +191,29 @@ PLAYER_HP:
 - `PLAYER_EXP` 的 5 位显示在顶部第 2 行（`UI_exp` + `UI_playerExp_0..4`）；`PLAYER_LEVEL` 的 2 位显示在左侧第 1 行；
 - 逐位变量（`member_playerHp_0..4`）目前只被定义、未被实际使用；真正显示数字靠 `(updateNumberImagesNow …)` 直接替换 TIL 的图像（见第 2 节）。保留它们是为了兼容旧存档/旧脚本。
 
-`frameCode`（monster/item/door 通用）：按 bitsy 图像格式原样写 8 行 `0/1`，可再用 `>` 分隔写第二帧；**不要**带 `SPR`/`ITM` 行和 `NAME`。
+`frameCode`（monster/item/door 以及单格 NPC 通用）：按 bitsy 图像格式原样写 8 行 `0/1`，可再用 `>` 分隔写第二帧；**不要**带 `SPR`/`ITM` 行和 `NAME`。
+
+`monsterCategoryConfigs`（怪物大类 + 变种）：
+
+- 每个元素是一个大类：`categoryId` 用于 YAML/日志标识，`frameCode` 是该大类所有变种共用的图形；
+- `variants` 下每个变种有自己的 `bitsyBaseId`、`towerId`、`hp/attack/defend/money/exp`、`towerName`；
+- 生成时每个变种仍生成独立的 `SPR` 和对话（id 仍用变种的 `bitsyBaseId`），只是图形统一取大类的 `frameCode`；
+- 当前 `slime` 大类下有 `greenSlime` / `redSlime` / `blackSlime` 三个变种，共用 Slime 的图形；
+- 不属于任何大类的普通怪物仍写在 `monsterConfigs`，自带 `frameCode`。
+
+`npcConfigs`（NPC 原型 + 实例）：
+
+- 每个元素是一个 NPC **原型**：`prototypeId` 用于 YAML/日志标识；
+- 单格 NPC 用 `frameCode`（8 行图形），与 `multiPartData` **二选一**；
+- 多格 NPC 用 `multiPartData.parts`，每个 part 有自己的 `suffix`、`offsetX`、`offsetY`、`frameCode`。商店就是 3 个 part：`L(-1,0)`、`M(0,0)`、`R(+1,0)`，按 `L、M、R` 顺序写；
+- `instances` 是该原型的全部实例：`bitsyBaseId` 决定 `spr_<实例id>`（多格再加 part 的 `suffix`），`dialogId` 指向 const 对话，`towerId` 是 roomData 里的定位 id；
+- 普通 NPC 的 `towerId` 放在实例实际所在的格子；商店放在**中间格（M）**，各 part 的位置由 `offsetX/offsetY` 相对锚点计算；
+- `color` 可选，对应 bitsy 的 `COL`；
+- `lazyDraw: true` 表示只生成 `SPR`、不写 `POS`，由对话里的 `drawNow` 在运行时放置（`tradeFaery` 用这个）。
+
+`npcConfigs` 和每个原型的 `instances` 都是必需的；`frameCode` 与 `multiPartData` 必须二选一。缺失或同时出现会直接抛错，不会静默跳过。
+
+bitsy 7.x 一个 `SPR` 只能有一个 `POS` 和一个 `DLG`，所以“共用 sprite”是指同一原型的多个实例复用同一份原型图形；生成时仍然是每个实例一个 `SPR`，这样每个实例可以有不同位置和对话。
 
 `roomData`：11 行 × 11 列，逗号分隔，按**魔塔原版 tile id**填写；坐标是 11×11 游玩区的局部坐标（0~10），Java 会加上 `playArea_X/Y_offset`（4,4）放到 16×16 room 的中心。
 
@@ -196,10 +227,10 @@ PLAYER_HP:
 | 门（黄/蓝/红） | 2 / 3 / 4 |
 | 道具 | 6、7、8、9、10、11、12、71、73、75、76、78、80、32 |
 | 怪物 | 40 ~ 70 |
-| NPC | 1021、1022、1023、1024、1026、1121、1122、1123、1124、1126 |
+| NPC（`npcConfigs` 定位 id） | 仙子 `1024`/`1124`/`2224`；老人 `1026`/`226`/`1126`/`1526`/`1626`；商人 `1027`/`227`/`1127`/`1527`；商店 `1022`/`1122`（只放中间格）；小偷 `1025`；公主 `1128` |
 | 玩家 | 1000 |
 
-NPC 还需要 `GameDataBuilder.npcGameIdToBitsyBaseIdMap` 里有 `id → bitsyBaseId`，并且 `constSpritePart.txt` 里有同名 `SPR` 和对话；三者缺一，该 NPC 就不会出现（详见第 4 节已知缺口）。
+NPC 的 `towerId` 必须与 YAML `npcConfigs` 里某个实例的 `towerId` 对上，生成器才会在房间扫描时登记这个实例；实例的 `dialogId` 还要在 `constDialogPart-npc.txt` 里有对应 `DLG`。商店的 3 个格子只登记中间格，左右格由生成器按锚点推导，所以 roomData 里原有的 L/R id（如 `1021`/`1023`）现在只是普通空地，不再参与定位。
 
 ### 1.6 Java 侧的代码模板
 
@@ -207,9 +238,10 @@ NPC 还需要 `GameDataBuilder.npcGameIdToBitsyBaseIdMap` 里有 `id → bitsyBa
 
 | 类 | 生成内容 | 关键点 |
 | --- | --- | --- |
-| `TowerBitsyMonsterModel` | 每只怪：`SPR` + 实例对话 + 原型对话（写数值、跳 `fun_calculateBattle`） | 实例 id 由 `bitsyBaseId + room + x + y` 组合，自动唯一 |
+| `TowerBitsyMonsterModel` | 每只怪：`SPR` + 实例对话 + 原型对话（写数值、跳 `fun_calculateBattle`） | 实例 id 由 `bitsyBaseId + room + x + y` 组合，自动唯一；变种怪物的 `frameCode` 由 `monsterCategoryConfigs` 的大类提供 |
 | `TowerBitsyItemModel` | 每个道具：`ITM` + `DLG dlg_<baseId>` | 对话必须已在 const 片段定义 |
 | `TowerBitsyDoorModel` | 每扇门：`SPR` + 实例对话 + 原型对话（检查钥匙、扣钥匙、擦除门） | `keyItemId` 在注册时按 `keyBitsyBaseId` 查找，**必须先注册 item** |
+| `TowerBitsyNpcModel` | 每个 NPC 实例：`SPR`（可带 `POS/DLG/COL`） | 单格用 `frameCode`；多格用 `multiPartData.parts`（`suffix`/`offset`/`frameCode`）生成多个 `SPR`，商店以中间格为锚点；`lazyDraw` 不写 `POS` |
 | `TowerBitsyMapModel` | 每个房间：16×16 地图、UI 边框、道具实例、上下楼 `EXT`、终点 `END` | 游玩区偏移、`EXT` 目标房间的“落脚点”由邻接房间的 ready 楼梯坐标决定 |
 | `TowerUiModel` | 每个数字位的 `TIL` 与逐位 `VAR` | 图形是固定 8 行“占位字体”，运行时被 `updateNumberImagesNow` 换成 `source_char_x` |
 
@@ -221,10 +253,10 @@ NPC 还需要 `GameDataBuilder.npcGameIdToBitsyBaseIdMap` 里有 `id → bitsyBa
 
 ### 1.7 新增内容 checklist
 
-- **新怪物**：`monsterConfigs` 加一条，`towerId` 必须是 `com.mymt.data.MonsterData.monsterMap` 里已有的 id（否则 NPE）→ 在 roomData 里放该 id。
+- **新怪物**：单独怪物在 `monsterConfigs` 加一条；属于已有大类的变种在 `monsterCategoryConfigs` 对应 `variants` 里加一条，新大类则新增 `categoryId` / `frameCode` / `variants`。`towerId` 必须是 `com.mymt.data.MonsterData.monsterMap` 里已有的 id（否则 NPE）→ 在 roomData 里放该 id。
 - **新道具**：`itemConfigs` 加一条 → 在 `constDialogPart-item.txt` 加 `DLG dlg_<bitsyBaseId>`（否则拾取时报错）→ 需要加成值时加 `inlineValues` 并在对话里引用 `▷…◁` → 在 roomData 里放 id。
 - **新门**：`doorConfigs` 加一条，`keyBitsyBaseId` 必须是已注册 item 的 `bitsyBaseId` → 在 roomData 里放 id。
-- **新 NPC**：`npcGameIdToBitsyBaseIdMap` 加映射 + `GameDataBuilder` 的 switch 加 case + `constSpritePart.txt` 加 `SPR/DLG/POS(占位)` + const 对话里定义 `dlg_<name>`。
+- **新 NPC**：在 `npcConfigs` 里挑一个同类原型，往 `instances` 加一条（`bitsyBaseId`、`dialogId`、`towerId`）→ 把该 `towerId` 放进 roomData → 在 `constDialogPart-npc.txt` 定义 `dialogId`。如果要新增一类 NPC，则新增一个 `npcConfigs` 原型：单格写 `frameCode`；多格（商店）写 `multiPartData.parts`，每个 part 配 `suffix`、`offsetX`、`offsetY`、`frameCode`，并把实例的 `towerId` 放在锚点格。
 - **新楼层**：`roomConfigs` 加一条（`bitsyBaseId`、`nextRoomBitsyBaseId`、11×11 `roomData`），并保证上一层的 `nextRoomBitsyBaseId` 指向它。
 - **改 UI 位数/初始值**：改 `playerMemberConfigMap` 与 `globalInlineValues`；同时检查 `constDialogPart.txt` 里 `fun_updateUI_all` 的 `size` 参数是否匹配。
 
@@ -236,6 +268,7 @@ NPC 还需要 `GameDataBuilder.npcGameIdToBitsyBaseIdMap` 里有 `id → bitsyBa
 
 - 房间：`TreeMap`，按 `bitsyBaseId`（字符串序，所以 `floor10` 会排在 `floor2` 前面；房间名本身不受影响）；
 - 怪物 / 道具 / 门：`TreeMap`，按 `towerId` 数值；
+- NPC：`npcModels` 用 `ArrayList` 保留 YAML `npcConfigs` 的原型顺序，实例也按配置顺序生成；`towerId → 实例` 用 `LinkedHashMap`；
 - UI 数字图块：`TreeMap` + `Comparator.comparing(PlayerMemberType::name)`，按**字典序**：
 
   ```
@@ -265,18 +298,20 @@ NPC 还需要 `GameDataBuilder.npcGameIdToBitsyBaseIdMap` 里有 `id → bitsyBa
 ...（8 行）
 ```
 
-在 `constSpritePart.txt` 里就是 `SPR <name>` + 8 行 `11111111`；道具则在 YAML 的 `frameCode` 里同样写 8 行。
+NPC 的占位图写在 YAML `npcConfigs` 原型的 `frameCode`（多格 NPC 写在 `multiPartData.parts[].frameCode`）里（8 行 `11111111`）；道具则写在 item 的 `frameCode` 里。
 
 注意：bitsy 一个 palette 只有 3 个颜色，sprite 用第三个颜色。当前 `PAL 0` 的 sprite 色是白色（255,255,255），所以这些块实际显示为**白色实心块**，不是字面意义的黑色。要显示成黑色，只能把 `PAL 0` 的第三个颜色改成黑色（会同时影响玩家/怪物），或者以后补真正的像素图。
 
 ### 1.10.1 NPC 统一图案
 
-- **Faery**：`spr_starterFaery`、`spr_tradeFaery`、`spr_the22FFairy` 统一使用 `spr_starterFaery` 的 8 行；
-- **Elder**：2F/5F/13F/15F/16F 统一使用 `spr_the5FElder`；
-- **Merchant**：2F/5F/12F/15F 统一使用 `spr_the5FMerchant`；
-- **Shop**：11F 的 L/M/R 分别复制 3F 的 L/M/R（3F 的 L/M/R 保持原图，三块拼成一间店）。
+同类 NPC 在 YAML 里只维护一份原型图形：
 
-以后改图案时先改模板（starterFaery / 5FElder / 5FMerchant / 3FShopL,M,R），再把同类 sprite 的 8 行同步。
+- **Faery**：`faery` 原型的 `frameCode` 供 `starterFaery`、`tradeFaery`、`the22FFairy` 三个实例共用；
+- **Elder**：`elder` 原型供 2F/5F/13F/15F/16F 共用；
+- **Merchant**：`merchant` 原型供 2F/5F/12F/15F 共用；
+- **Shop**：`shop` 原型的 `multiPartData.parts` 固定 3 个 part（`suffix` 为 `L/M/R`，`offsetX` 为 `-1/0/+1`），3F 和 11F 两个实例共用；两个实例都只放中间格，各格位置由 part 的偏移决定。
+
+改图案时只改对应原型的 `frameCode`（多格 NPC 改 `multiPartData.parts[].frameCode`），所有实例自动跟随，不用再逐层同步。
 
 ### 1.11 测试模式（test1 / test2）
 
@@ -310,7 +345,7 @@ cd .\bitsy-boilerplate
 npm run build
 ```
 
-（实测 test 模式产物 346,598 字节；普通模式为 642,818 字节。测试模式下 `constSpritePart` 里所有 NPC 的 POS 都会落在 `test2`；普通模式则仍落在各自楼层。）
+（当前生成器产物：test 模式 gamedata 约 58.6 KB；普通模式约 354.8 KB。测试模式下所有 NPC 实例的 `POS` 都会落在 `test2`（`tradeFaery` 仍是 lazy draw）；普通模式则仍落在各自楼层。）
 
 ---
 
@@ -449,7 +484,7 @@ npm run build
 
 - 先 rollup 把 hack 打包成 `.working/hacks.js`；
 - 再把 bitsy 7.12 脚本、gamedata、字体、CSS、hack 全部内联进 `output/index.html`；
-- 实测（当前 gamedata 354,322 字节 / 14,966 行，hecks 20.2.5）：输出 **642,818 字节**。
+- 实测（当前 gamedata 354,806 字节 / 14,985 行，hecks 20.2.5）：输出 `index.html` 的单文件大小随 gamedata 变化；重新构建后以实际产物为准。
 
 开发时可以用 `npm start` 进入 watch：改 `input/` 会自动重建。
 
@@ -536,7 +571,7 @@ fork 里已经有一部分 8.x 准备工作：`hundun-base` 分支加了 `modifi
 
 以下是按当前 `gamedata.bitsy` 实际检查出的问题，接续开发时优先处理：
 
-> 同步检查时发现：`tower2` 旧提交里的 `input/gamedata.bitsy` 把 EXT 的上下楼方向写反了（走进上一层却触发 `fun_downstair`），存档对话也是旧版。现已用当前生成物（354,322 字节）覆盖。以后一律以 `CodeFactory` 的输出为准；`input/gamedata.bitsy` 虽然被 git 跟踪，但它只是生成物，不要手改。
+> 同步检查时发现：`tower2` 旧提交里的 `input/gamedata.bitsy` 把 EXT 的上下楼方向写反了（走进上一层却触发 `fun_downstair`），存档对话也是旧版。现已用当前生成物（354,806 字节）覆盖。以后一律以 `CodeFactory` 的输出为准；`input/gamedata.bitsy` 虽然被 git 跟踪，但它只是生成物，不要手改。
 
 **本轮已补**（逻辑对照 `MagicTower` 原版）：
 
@@ -551,7 +586,9 @@ fork 里已经有一部分 8.x 准备工作：`hundun-base` 分支加了 `modifi
 - 0~26 层全部来自 YAML（6~26 已固化到 `roomConfigs`），共 **27 个房间**；
 - 新增道具：小/大飞羽、圣水瓶、圣光徽、风之罗盘、钥匙盒、星光神榔、金块、炎/心/冰之灵杖（含拾取对话/效果）；
 - 新增 boss：188 血影、198 魔龙；战斗现在会同时结算 **exp**，老人商店的 exp 消费可用；
-- NPC 中 Faery/Elder/Merchant/Shop 已统一成模板图案（见 1.10.1）；仍用 8×8 纯色块的主要是道具、公主/小偷、boss（见 1.10）。
+- **怪物变种**：新增 `monsterCategoryConfigs`；`slime` 大类下 `greenSlime` / `redSlime` / `blackSlime` 三个变种共用同一份 `frameCode`，每个变种仍保留自己的 `bitsyBaseId`、数值和战斗名。
+- NPC 原型的图案都集中在 YAML `npcConfigs`（单格 `frameCode`，多格 `multiPartData.parts[].frameCode`）里（见 1.10.1）；仍用 8×8 纯色块的主要是道具、公主/小偷、boss（见 1.10）。
+- **NPC 改为 YAML 管理**：`constSpritePart.txt` 只保留玩家 `A`；仙子/老人/商人/商店/小偷/公主的 `SPR` 全部由 `npcConfigs` 生成。同类 NPC 共用原型图形；商店的 L/M/R 是 `multiPartData` 的三个 part，两个商店实例共用这三格图形；11F 商店也统一为 L 在左、R 在右。
 
 剩余问题 / 已知简化：
 
