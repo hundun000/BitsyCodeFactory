@@ -22,9 +22,15 @@ Bitsy 的局限性，没有“类-实例化”的概念，只有对象。
 
 ## dlg复杂逻辑脚本的小巧思
 
+“var_”用于向开发者表示全局变量。又分为玩家数据和一些跨多个函数的变量（战斗预测结果得出后，等待玩家选择结算前，需要保持着）。
+
 “let_”用于向开发者表示本地变量。
 
 “arg_”用于向开发者表示这是为某个函数准备的参数，因为jump时不能直接带形参。也就是说这类变量仅用于函数调用者调用前的准本，和函数内部。
+
+Bitsy语言的变量没有数组概念，故配合hack来迭代var_i。
+
+Bitsy语言的变量没有指针/引用概念，故配合hack来实现指针/引用。
 
 ## 目录与流水线
 
@@ -147,6 +153,12 @@ tower 当前文件与职责：
 | `constDialogPart-item.txt` | 固定道具对话：`dlg_<itemBitsyBaseId>`（钥匙、药水、剑、宝石…），数值用 `▷XXX_AMOUNT◁` |
 | `constDialogPart-npc.txt` | NPC 对话：商店、老人、仙子、交易流程；含 `{choice}` 分支 |
 | `constDialogPart.txt` | 核心函数：上下楼、存读档、开局面板、UI 刷新 `fun_updateUI_all`、战斗计算与结算 |
+
+战斗流程：
+
+- 撞怪 → `fun_calculateBattle` 只计算伤害/回合/HP 消耗和 `var_battle_canWin`，不打印预览；
+- 能赢 → 直接出 `Fight / View / Leave` 选项（无前置提示文字）：`Fight` → `fun_afterBattle` 直接结算；`View` → `fun_battleView` 显示敌人数值与 HP 消耗预测，然后回到菜单；`Leave` → 不战斗；
+- 打不过 → 直接进 `fun_battleViewLose` 显示敌人数值、`You will not win.` 和预计需要的 HP（`Need X HP.`；完全破不了防则显示 `You cannot damage it.`），读完自动结束（不出现菜单），不会扣 HP 或移除怪物。
 
 写法约定：
 
@@ -437,9 +449,11 @@ saveHackOptions.loadOnStart = false;
 | --- | --- |
 | `modifiedHacks/v8/edit image from dialog.js` | 以 hecks 21.4 的官方版为底，追加 `updateNumberImagesNow`（把数字按位替换成 `source_char_*` 或空图）、`imageByVarArray*`、`imageV2` |
 | `modifiedHacks/v8/edit room from dialog.js` | 以 hecks 21.4 的官方版为底，追加 `eraseAllByPointer`（`addDualDialogTag` 同时生成 `eraseAllByPointerNow`）、`readTileIdAt`、`drawBoxByCondition`、`drawArrayByCondition`、`replaceArray` |
-| `modifiedHacks/v8/base-save.js` | 以 hecks 21.4 的 `save` 为底，增加 `sprites_position` 存档项、`loadAndJump`、`hasSaveNow`，并适配 8.x 的 `state.room` |
+| `modifiedHacks/v8/base-save.js` | 以 hecks 21.4 的 `save` 为底，增加 `sprites_position` 存档项、`loadAndJump`、`hasSaveNow`，并适配 8.x 的 `state.room`；load 后调用 `initRoom` 重建 `state.exits`，修复读档后楼梯无反应 |
 | `modifiedHacks/v8/dialog choices ok.js` | 覆盖 `dialogChoices.handleInput`：选项确认键从右方向改为 `BTN_OK`（Z/Enter），并设置 `isIgnoringInput` |
 | `modifiedHacks/helpers/hundun-toolkit.js` | 通用的变量/数组/指针工具，供 v8 自定义 hack 使用 |
+
+这些基于上游 hack 改写的文件，头部注释都有一节 `本项目改动（hundun）`，列出相对官方版的差异。
 
 tower 现在使用 `@bitsy/hecks` **21.4.0**（`package-lock.json` 已锁）和 Bitsy **8.15** 引擎。`modifiedHacks/v7` 是按 20.2.5 / 7.12 写的，只作迁移参考。
 
@@ -529,7 +543,7 @@ npm run build
 
 3. 开局面板：HP 1000、ATK 10、DEF 10、金币 0、层数 0、等级 0、三色钥匙各 1；
    无存档时应显示 `Start as new game.`。
-4. 走一步、撞怪，确认战斗预览（HP/攻/防/金币图标 + 数值 + Yes/No 选择）显示正常。
+4. 走一步、撞怪：能赢时先出现 `Fight / View / Leave` 选择（`View` 显示 HP/攻/防/金币与战斗预测后返回选择，`Fight` 直接结算，`Leave` 不战斗）；打不过时直接显示敌人数值、`You will not win.` 和预计需要的 HP，读完自动结束。
 5. 上一层/下一层时触发 `(save)`；刷新页面后 `fun_onStart` 应出现 `Has save.` 的 `load / new` 选择。
 6. 打开 DevTools Console，确认没有 `Invalid function` / 未定义变量 / 找不到 dialog 之类报错。
 
@@ -586,7 +600,7 @@ tasks.register('runTower', JavaExec) {
 - `input/template.html` 换成 8.15 导出模板；
 - `input/hacks.js` 改用 `modifiedHacks/v8`；
 - `modifiedHacks/v8/edit image from dialog.js`、`edit room from dialog.js` 以 hecks 21.4 官方版为底重新合并，修复 `bitsy.curRoom` → `bitsy.state.room`、补 `getImageData/setImageData` 导入和 `drawRoom` 刷新；
-- 新增 `modifiedHacks/v8/base-save.js`：以 hecks 21.4 `save` 为底，保留 `sprites_position`、`loadAndJump`、`hasSaveNow`；
+- 新增 `modifiedHacks/v8/base-save.js`：以 hecks 21.4 `save` 为底，保留 `sprites_position`、`loadAndJump`、`hasSaveNow`；load 后调用 `initRoom` 重建 exits，修复读档后楼梯无反应；
 - `BitsyCodeFactory` 的 `GameDataTemplate.txt` 头改为 `# BITSY VERSION 8.15`；
 - 本地 `bitsy-boilerplate/editor/`、`dev/` 仍是旧 7.12 缓存，8.15 构建不再依赖它们（`fetch-bitsy` 直接从 GitHub 取），可以删除。
 
@@ -618,6 +632,7 @@ tasks.register('runTower', JavaExec) {
 - 0~26 层全部来自 YAML（6~26 已固化到 `roomConfigs`），共 **27 个房间**；
 - 新增道具：小/大飞羽、圣水瓶、圣光徽、风之罗盘、钥匙盒、星光神榔、金块、炎/心/冰之灵杖（含拾取对话/效果）；
 - 新增 boss：188 血影、198 魔龙；战斗现在会同时结算 **exp**，老人商店的 exp 消费可用；
+- **战斗加速**：能赢时撞怪先出 `Fight / View / Leave` 菜单；`View` 才显示敌人数值和 HP 消耗预测并返回菜单；`Fight` 直接结算，`Leave` 不战斗；打不过时直接显示敌人数值、`You will not win.` 和预计需要的 HP，读完自动离开；
 - **怪物变种**：`monsterCategoryConfigs` 现在有 `slime` / `bat` / `skeleton` / `wizard` / `guard` / `warrior` / `swordsman` / `lord` / `leader` / `monster` / `shadow` 十一个大类；每类共用一份 `frameCode`，变种保留自己的 `bitsyBaseId`、数值和战斗名；单独怪物只剩 `demonDragon`。
 - **变种颜色**：`spriteVariantColorConfig` 提供全局怪物基础色和逐通道 RGB 偏移（可改色相）；所有怪物大类共用基础色，`slime` 的三个变种为绿/红/黑；钥匙在 `itemCategoryConfigs` 里共用一份 `frameCode`、用 `color` 区分黄/蓝/红；药水/宝石在 `itemConfigs` 里用 `color` 指定颜色；所有门在 `doorCategoryConfigs` 里共用一份 `frameCode`，颜色复用对应钥匙；相同 RGB 复用同一个 `COL`，当前共 13 个额外颜色（`PAL 0` 共 16 色）；`elder` / `merchant` / `shop` 仍用各自 `baseColor`。
 - NPC 原型的图案都集中在 YAML `npcConfigs`（单格 `frameCode`，多格 `multiPartData.parts[].frameCode`）里（见 1.10.1）；仍用 8×8 纯色块的主要是道具、公主/小偷、boss（见 1.10）。

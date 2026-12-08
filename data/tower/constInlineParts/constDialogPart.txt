@@ -79,7 +79,9 @@ NAME fun_updateUI_all
 
 DLG fun_calculateBattle
 """
-{print arg_calculateBattle_ememyName}: {printTile "UI_Hp"} {print arg_calculateBattle_ememyHP}, {printTile "UI_Atk"} {print arg_calculateBattle_ememyATK}, {printTile "UI_Def"} {print arg_calculateBattle_ememyDEF}, {printTile "UI_money"} {print arg_calculateBattle_ememyReward};
+{arg_checkComfirmBattle_comfirmed = 0}
+{var_battle_canWin = 0}
+{var_calculateBattle_playerCostHP = 0}
 {let_calculateBattle_playerDamagePerTurn = member_playerAtk - arg_calculateBattle_ememyDEF}
 {let_calculateBattle_ememyDamagePerTurn = arg_calculateBattle_ememyATK - member_playerDef}
 {
@@ -97,31 +99,71 @@ DLG fun_calculateBattle
     {let_calculateBattle_ememyWinTurn = 100000}
 }{let_calculateBattle_ememyWinTurn = (jsNow "Math.ceil(scriptInterpreter.GetVariable('let_calculateBattle_ememyWinTurn'))")}{
   - let_calculateBattle_ememyWinTurn > let_calculateBattle_playerWinTurn ?
-    {arg_checkComfirmBattle_comfirmed = -1}
-    {var_calculateBattle_playerCostHP = let_calculateBattle_playerWinTurn * let_calculateBattle_ememyDamagePerTurn}
-    The battle will cost {print var_calculateBattle_playerCostHP} {printTile "UI_Hp"}. {choice
-      - Yes
-        {arg_checkComfirmBattle_comfirmed = 1}
-      - No
-        {arg_checkComfirmBattle_comfirmed = 0}
-    }(jump "fun_afterBattle")
+    {var_battle_canWin = 1}
   - else
-    {arg_checkComfirmBattle_comfirmed = 0}
-    You will not win.
+    {var_battle_canWin = 0}
+}{
+  - let_calculateBattle_playerDamagePerTurn > 0 ?
+    {var_calculateBattle_playerCostHP = let_calculateBattle_playerWinTurn * let_calculateBattle_ememyDamagePerTurn}
+  - else
+    {var_calculateBattle_playerCostHP = -1}
+}{
+  - var_battle_canWin == 1 ?
+    (jump "fun_battleMenu")
+  - else
+    (jump "fun_battleViewLose")
 }
 """
 NAME fun_calculateBattle
 
+DLG fun_battleMenu
+"""
+{choice
+  - Fight
+    {arg_checkComfirmBattle_comfirmed = 1}
+    (jump "fun_afterBattle")
+  - View
+    (jump "fun_battleView")
+  - Leave
+    {arg_checkComfirmBattle_comfirmed = 0}
+    (jump "fun_afterBattle")
+}
+"""
+NAME fun_battleMenu
+
+DLG fun_battleView
+"""
+{print arg_calculateBattle_ememyName}: {printTile "UI_Hp"} {print arg_calculateBattle_ememyHP}, {printTile "UI_Atk"} {print arg_calculateBattle_ememyATK}, {printTile "UI_Def"} {print arg_calculateBattle_ememyDEF}, {printTile "UI_money"} {print arg_calculateBattle_ememyReward};
+The battle will cost {print var_calculateBattle_playerCostHP} {printTile "UI_Hp"}.
+(jump "fun_battleMenu")
+"""
+NAME fun_battleView
+
+DLG fun_battleViewLose
+"""
+{print arg_calculateBattle_ememyName}: {printTile "UI_Hp"} {print arg_calculateBattle_ememyHP}, {printTile "UI_Atk"} {print arg_calculateBattle_ememyATK}, {printTile "UI_Def"} {print arg_calculateBattle_ememyDEF}, {printTile "UI_money"} {print arg_calculateBattle_ememyReward};
+You will not win.
+{
+  - var_calculateBattle_playerCostHP >= 0 ?
+    Need {print var_calculateBattle_playerCostHP} {printTile "UI_Hp"}.
+  - else
+    You cannot damage it.
+}
+"""
+NAME fun_battleViewLose
+
 DLG fun_afterBattle
 """
 {
-  - arg_checkComfirmBattle_comfirmed == 1 ?
+  - arg_checkComfirmBattle_comfirmed == 0 ?
+    You choose not to fight.
+  - var_battle_canWin == 1 ?
     {member_playerHp = member_playerHp - var_calculateBattle_playerCostHP}
     {member_playerMoney = member_playerMoney + arg_calculateBattle_ememyReward}
     {member_playerExp = member_playerExp + arg_calculateBattle_ememyExp}
     (eraseAllByPointerNow "SPR, var_pointer_eraseTargetId, var_pointer_eraseSpriteRoomId")(jump "fun_updateUI_all")
   - else
-    You choose not to fight.
+    You will not win.
 }
 """
 NAME fun_afterBattle

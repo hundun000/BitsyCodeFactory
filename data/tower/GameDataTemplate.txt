@@ -8,8 +8,8 @@ Bitsy Tower(jump "fun_onStart")
 
 PAL 0
 NAME blueprint
-0,82,204
-128,159,255
+91,91,91
+255,255,255
 255,255,255
 ▷EXTRA_PALETTE_COLORS◁
 
