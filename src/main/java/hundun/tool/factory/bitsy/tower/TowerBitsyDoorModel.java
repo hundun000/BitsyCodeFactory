@@ -120,6 +120,9 @@ public class TowerBitsyDoorModel implements IBitsyCodeProvider<GameDataBuilder>{
     @Override
     public void appendAsBitsyCode(GameDataBuilder gameDataBuilder) {
         List<DoorInstanceInfo> instanceInfos = gameDataBuilder.getDoorInstanceInfoMap().get(this.towerId);
+        if (instanceInfos == null || instanceInfos.isEmpty()) {
+            return;
+        }
         for (var instanceInfo : instanceInfos) {
             var instanceBaseId = bitsyBaseId + "_" + instanceInfo.getRoomBaseId() + "_" + instanceInfo.getX() + "_" + instanceInfo.getY();
             var sprId = "spr_" + instanceBaseId;

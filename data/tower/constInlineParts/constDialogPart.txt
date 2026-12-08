@@ -50,7 +50,7 @@ NAME fun_postLoad
 
 
 DLG dlg_end
-You defeated the demon dragon and rescued the princess. The tower is free.
+▷TOWER_END_TEXT◁
 NAME dlg_end
 
 DLG fun_updateUI_all

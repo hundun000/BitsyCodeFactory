@@ -7,7 +7,6 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -184,6 +183,10 @@ public class CodeFactory {
                 .filter(category -> "key".equals(category.getCategoryId()))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("item category key is required for UI key tiles"));
+        String endingText = towerConfig.getEndingText();
+        if (endingText == null || endingText.isBlank()) {
+            throw new IllegalArgumentException("endingText is required");
+        }
         var globalReplaceMap = new HashMap<String, String>();
         globalReplaceMap.put("UI_KEY_FRAME", keyCategoryConfig.getFrameCode());
         globalReplaceMap.put("UI_YELLOW_KEY_COLOR",
@@ -192,13 +195,13 @@ public class CodeFactory {
                 String.valueOf(requireItemColorIndex(towerConfig, "blueKey", colorPalette)));
         globalReplaceMap.put("UI_RED_KEY_COLOR",
                 String.valueOf(requireItemColorIndex(towerConfig, "redKey", colorPalette)));
+        globalReplaceMap.put("TOWER_END_TEXT", endingText);
         globalReplaceMap.put("EXTRA_PALETTE_COLORS", colorPalette.buildPaletteExtraLines());
         gameDataBuilder.addGlobalReplaceMap(globalReplaceMap);
 
         gameDataBuilder.registerPlayerExtraInfo(towerConfig.getPlayerStarterItemBitsyBaseIdToAmountMap());
         
-        for (int k = 0; k < towerConfig.getRoomConfigs().size(); k++) {
-            RoomConfig roomConfig = towerConfig.getRoomConfigs().get(k);
+        for (RoomConfig roomConfig : towerConfig.getRoomConfigs()) {
             boolean testRoom = roomConfig.getBitsyBaseId().startsWith("test");
             if (testRoom == testMode) {
                 gameDataBuilder.registerMap(roomConfig);

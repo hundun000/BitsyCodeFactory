@@ -179,6 +179,7 @@ YAML 第一行 `!!hundun.tool.factory.bitsy.tower.TowerConfig` 指定反序列�
 
 | 字段 | 作用 |
 | --- | --- |
+| `endingText` | `dlg_end` 的结局文案；21 层版和 26 层版各自在 YAML 里配置 |
 | `globalInlineValues` | 全局占位符表，典型是玩家初始数值 `PLAYER_START_*` |
 | `playerMemberConfigMap` | UI 数字图块的生成参数，key 为 `PlayerMemberType` 枚举：`PLAYER_HP` / `PLAYER_ATK` / `PLAYER_DEF` / `PLAYER_MONEY` / `PLAYER_LEVEL` / `PLAYER_EXP` / `PLAYER_FLOOR` / `PLAYER_YELLOW_KEY` / `PLAYER_BLUE_KEY` / `PLAYER_RED_KEY` |
 | `playerStarterItemBitsyBaseIdToAmountMap` | 玩家初始道具，生成 `ITM <itemId> <数量>`（钥匙类） |
@@ -247,7 +248,7 @@ PLAYER_HP:
 - NPC 的 `elder` / `merchant` / `shop` 仍在原型上写自己的 `baseColor`，第 i 个实例用该基础色 + `variantOffsets[i]`；`COL` 索引从 3 开始按注册顺序分配；
 - 商店的 L/M/R 三个 part 共用同一个实例颜色；
 - `baseColor` 必须是 3 个 0~255 的整数，`variantOffsets[i]` 也必须是 3 个整数；某组变种/实例数超过 offsets 长度会直接报错；
-- `faery` / `thief` / `princess` 和 `demonDragon` 使用默认 sprite 色；相同 RGB 只占一个 `PAL 0` 条目，所以怪物大类共用基础色时同一 `variantIndex` 会复用同一个 `COL` 索引。当前怪物只占 5 个颜色（`variant 0..4`），钥匙/药水/宝石再增加 2 个颜色（黄、蓝；红复用），NPC 的各自 `baseColor` 再产生 6 个唯一颜色，合计 **13 个额外颜色**，`PAL 0` 共 **16 色**；
+- `faery` / `thief` / `princess` 和 `demonDragon` 使用默认 sprite 色；相同 RGB 只占一个 `PAL 0` 条目，所以怪物大类共用基础色时同一 `variantIndex` 会复用同一个 `COL` 索引。当前怪物只占 5 个颜色（`variant 0..4`），钥匙/药水/宝石再增加 2 个颜色（黄、蓝；红复用），NPC 的各自 `baseColor` 再产生 5 个唯一颜色（16F 老人已移除，elder 只剩 4 个实例），合计 **12 个额外颜色**，`PAL 0` 共 **15 色**；
 - 实例自己的 `color` 字段仍可用于显式指定 `COL`，但与原型 `baseColor` 互斥；
 - `itemCategoryConfigs` 的钥匙变种和 `itemConfigs` 的道具都用显式 RGB `color`：`yellowKey` 用黄、`blueKey` / `bigHealBottle` / `defGem` 用蓝色、`redKey` / `healBottle` / `atkGem` 用红色；所有钥匙共用一份 `frameCode`，药水/宝石保留各自原图；相同 RGB 自动复用同一个 `COL` 索引；
 - `doorCategoryConfigs` 的所有门共用一份 `frameCode`，颜色分别取对应 key item 的 `color`，所以黄门/蓝门/红门与钥匙颜色一致、门与门之间图形共用；
@@ -268,7 +269,7 @@ bitsy 7.x/8.x 一个 `SPR` 只能有一个 `POS` 和一个 `DLG`，所以“共�
 | 门（黄/蓝/红） | 2 / 3 / 4 |
 | 道具 | 6、7、8、9、10、11、12、71、73、75、76、78、80、32 |
 | 怪物 | 40 ~ 70 |
-| NPC（`npcConfigs` 定位 id） | 仙子 `1024`/`1124`/`2224`；老人 `1026`/`226`/`1126`/`1526`/`1626`；商人 `1027`/`227`/`1127`/`1527`；商店 `1022`/`1122`（只放中间格）；小偷 `1025`；公主 `1128` |
+| NPC（`npcConfigs` 定位 id） | 仙子 `1024`/`1124`（`2224` 仅 26 增量）；老人 `1026`/`226`/`1126`/`1526`（`1626` 仅 26 增量）；商人 `1027`/`227`/`1127`/`1527`；商店 `1022`/`1122`（只放中间格）；小偷 `1025`；公主 `1128` |
 | 玩家 | 1000 |
 
 NPC 的 `towerId` 必须与 YAML `npcConfigs` 里某个实例的 `towerId` 对上，生成器才会在房间扫描时登记这个实例；实例的 `dialogId` 还要在 `constDialogPart-npc.txt` 里有对应 `DLG`。商店的 3 个格子只登记中间格，左右格由生成器按锚点推导，所以 roomData 里原有的 L/R id（如 `1021`/`1023`）现在只是普通空地，不再参与定位。
@@ -320,13 +321,18 @@ NPC 的 `towerId` 必须与 YAML `npcConfigs` 里某个实例的 `towerId` 对�
 
 效果：同样的 YAML + 模板，连续生成两次的文件 **逐字节相同**（实测 SHA256 一致），`git diff` 不会再出现纯顺序噪声。新增模型时也请沿用有序 Map，不要退回 `HashMap`。
 
-### 1.9 全部楼层来自 YAML（0~26）
+### 1.9 楼层来源与 21 层数据
 
-- 27 层全部写在 `BitsyCodeFactoryData.yml` 的 `roomConfigs` 里（`floor0` … `floor26`）；6~26 层也已固化进 YAML，生成器只读 YAML；
+- 当前主数据 `data/tower/BitsyCodeFactoryData.yml` 是 **21 层版**：`roomConfigs` 只有 `floor0` … `floor21`，`floor21.nextRoomBitsyBaseId` 为 `null`，上楼格直接 `END dlg_end`；
+- 21 层以上内容（`floor22` ~ `floor26`、16F 老人/冰之灵杖、22F 仙子、22~26 层怪物/NPC）已经从主 YAML 移除；
+- 26 层版相对 21 层的增量数据保存在 `data/tower/BitsyCodeFactoryData.26-additions.yml`：只含 22~26 层、16F 老人/22F 仙子实例、三灵杖和补丁，不复制 `floor0`~`floor21`；需要恢复 26 层时把增量合并进主 YAML；
+- `endingText` 在主 YAML 和增量文件里各自配置：当前 21 层主数据用冥灵魔王结局，26 增量用魔龙结局；
 - id 翻译、缺 13/14 时补上下楼、1013/1014 落脚点都已经体现在 YAML 的 `roomData` 里；`CodeFactory` 里不再有楼层转换逻辑；
-- 房间链按 `floor0 → floor1 → … → floor26` 线性串起；原作 22~25 层是分支，这里是线性简化；
+- 合并 26 层增量后房间链仍按 `floor0 → floor1 → … → floor26` 线性串起；原作 22~25 层是分支，这里是线性简化；
 - 原作 26 层的 3×3 拼图 boss 只保留中心 198 的魔龙，其余格子清空；
-- `test1` / `test2` 也写在同一个 YAML 里（见 1.11）。
+- `test1` / `test2` 也写在主 YAML 里（见 1.11）。
+
+21 层版与 24/26 层版的差异见 [docs/21-vs-24-26.md](docs/21-vs-24-26.md)；小偷开路、隐藏楼梯、仙子兑换等特殊地图逻辑见 [docs/special-map-logic.md](docs/special-map-logic.md)。
 
 新增或修改楼层时直接改 YAML 即可，不需要再动 Java 数据源。
 
@@ -366,7 +372,7 @@ NPC 的占位图写在 YAML `npcConfigs` 原型的 `frameCode`（多格 NPC 写�
 
 `CodeFactory.main` 默认**一次生成两个文件**；也可以用 `-Dtower.test` 只生成其中一个：
 
-- 无参数：`gamedata.bitsy`（floor*，27 层）+ `gamedata.test.bitsy`（test1/test2）；
+- 无参数：`gamedata.bitsy`（floor*，当前 21 层版共 22 个房间 `floor0`~`floor21`）+ `gamedata.test.bitsy`（test1/test2）；
 - `-Dtower.test=true`：只生成 `gamedata.test.bitsy`；
 - `-Dtower.test=false`：只生成 `gamedata.bitsy`。
 
@@ -577,7 +583,7 @@ npm run build
 `build.gradle` 没有 application 插件，所以没有 `gradle run`。目前的做法是：
 
 - 用 IntelliJ IDEA 打开 `BitsyCodeFactory`，运行 `hundun.tool.factory.bitsy.tower.CodeFactory#main`，Working directory 设为模块根目录（代码里用的是相对路径 `data/tower/...`）；
-- 默认一次输出两个：`data/tower/output/gamedata.bitsy`（floor*，27 层）和 `data/tower/output/gamedata.test.bitsy`（test1/test2，见 1.11）；
+- 默认一次输出两个：`data/tower/output/gamedata.bitsy`（floor*，当前 21 层版 `floor0`~`floor21`）和 `data/tower/output/gamedata.test.bitsy`（test1/test2，见 1.11）；
 - 只想生成一个时加 `-Dtower.test=true/false`。
 
 如果要在命令行跑，可以给 `build.gradle` 加一个 `JavaExec` 任务（可选）：
@@ -626,15 +632,16 @@ tasks.register('runTower', JavaExec) {
 - **12F 商人改为“收购钥匙”**：玩家卖黄/蓝/红钥匙，分别得 7/35/70 金币（之前误做成卖钥匙）；
 - 2F 老人/商人：分别给钢剑 +30 ATK、钢盾 +30 DEF（一次性 flag）；
 - 4F 小偷：第一次对话设置 `member_playerThiefStage` 并 `drawNow` 打开 2F 的门；拿到星光神榔后再对话，打开 18F 的通路；
-- 16F 老人：给冰之灵杖（`item_iceWand`，201）；18F 公主：给 1 把红钥匙；22F 仙子：+30 ATK；
-- **一次性提升/给道具的 NPC 给完会消失**（和仙子一样 `eraseAllNow` 自己）：2F 老人/商人、15F 老人/商人、16F 老人、18F 公主、22F 仙子；2F/15F 也加了对应 flag，防止重复领取。5F/13F 老人、5F/11F/12F 商店是可重复商店，不消失。
-- 宝物 flag：圣光徽（`member_playerHasForecast`）、风之罗盘（`member_playerHasJump`）、星光神榔（`member_playerHasHammer`）、炎/心之灵杖（`member_playerHasFireWand` / `member_playerHasHeartWand`）；
-- 0~26 层全部来自 YAML（6~26 已固化到 `roomConfigs`），共 **27 个房间**；
-- 新增道具：小/大飞羽、圣水瓶、圣光徽、风之罗盘、钥匙盒、星光神榔、金块、炎/心/冰之灵杖（含拾取对话/效果）；
-- 新增 boss：188 血影、198 魔龙；战斗现在会同时结算 **exp**，老人商店的 exp 消费可用；
+- 16F 老人（26 增量）：给冰之灵杖（`item_iceWand`，201）；18F 公主：给 1 把红钥匙；22F 仙子（26 增量）：+30 ATK；
+- **一次性提升/给道具的 NPC 给完会消失**（和仙子一样 `eraseAllNow` 自己）：21 层主数据保留 2F 老人/商人、15F 老人/商人、18F 公主；16F 老人/22F 仙子属于 22 层以后内容，已移到 26 层增量文件。5F/13F 老人、5F/11F/12F 商店是可重复商店，不消失。
+- 宝物 flag：圣光徽（`member_playerHasForecast`）、风之罗盘（`member_playerHasJump`）、星光神榔（`member_playerHasHammer`）；炎/心/冰之灵杖只保留在 26 层增量；
+- 主 YAML 是 **21 层版**：`floor0`~`floor21`，`floor21.nextRoomBitsyBaseId: null`；26 层增量在 `BitsyCodeFactoryData.26-additions.yml`；
+- **21 层版裁剪**：主 YAML 已移除 22~26 层、16F 老人/冰之灵杖、22F 仙子；无实例的怪物/门不再输出原型；详见 [docs/21-vs-24-26.md](docs/21-vs-24-26.md)；
+- 新增道具：小/大飞羽、圣水瓶、圣光徽、风之罗盘、钥匙盒、星光神榔、金块；炎/心/冰之灵杖保留在 26 层增量；
+- 新增 boss：188 血影、198 魔龙（属于 22 层以后内容，主 YAML 不包含；26 层增量保留）；战斗现在会同时结算 **exp**，老人商店的 exp 消费可用；
 - **战斗加速**：能赢时撞怪先出 `Fight / View / Leave` 菜单；`View` 才显示敌人数值和 HP 消耗预测并返回菜单；`Fight` 直接结算，`Leave` 不战斗；打不过时直接显示敌人数值、`You will not win.` 和预计需要的 HP，读完自动离开；
 - **怪物变种**：`monsterCategoryConfigs` 现在有 `slime` / `bat` / `skeleton` / `wizard` / `guard` / `warrior` / `swordsman` / `lord` / `leader` / `monster` / `shadow` 十一个大类；每类共用一份 `frameCode`，变种保留自己的 `bitsyBaseId`、数值和战斗名；单独怪物只剩 `demonDragon`。
-- **变种颜色**：`spriteVariantColorConfig` 提供全局怪物基础色和逐通道 RGB 偏移（可改色相）；所有怪物大类共用基础色，`slime` 的三个变种为绿/红/黑；钥匙在 `itemCategoryConfigs` 里共用一份 `frameCode`、用 `color` 区分黄/蓝/红；药水/宝石在 `itemConfigs` 里用 `color` 指定颜色；所有门在 `doorCategoryConfigs` 里共用一份 `frameCode`，颜色复用对应钥匙；相同 RGB 复用同一个 `COL`，当前共 13 个额外颜色（`PAL 0` 共 16 色）；`elder` / `merchant` / `shop` 仍用各自 `baseColor`。
+- **变种颜色**：`spriteVariantColorConfig` 提供全局怪物基础色和逐通道 RGB 偏移（可改色相）；所有怪物大类共用基础色，`slime` 的三个变种为绿/红/黑；钥匙在 `itemCategoryConfigs` 里共用一份 `frameCode`、用 `color` 区分黄/蓝/红；药水/宝石在 `itemConfigs` 里用 `color` 指定颜色；所有门在 `doorCategoryConfigs` 里共用一份 `frameCode`，颜色复用对应钥匙；相同 RGB 复用同一个 `COL`，当前共 12 个额外颜色（`PAL 0` 共 15 色）；`elder` / `merchant` / `shop` 仍用各自 `baseColor`。
 - NPC 原型的图案都集中在 YAML `npcConfigs`（单格 `frameCode`，多格 `multiPartData.parts[].frameCode`）里（见 1.10.1）；仍用 8×8 纯色块的主要是道具、公主/小偷、boss（见 1.10）。
 - **NPC 改为 YAML 管理**：`constSpritePart.txt` 只保留玩家 `A`；仙子/老人/商人/商店/小偷/公主的 `SPR` 全部由 `npcConfigs` 生成。同类 NPC 共用原型图形；商店的 L/M/R 是 `multiPartData` 的三个 part，两个商店实例共用这三格图形；11F 商店也统一为 L 在左、R 在右。
 

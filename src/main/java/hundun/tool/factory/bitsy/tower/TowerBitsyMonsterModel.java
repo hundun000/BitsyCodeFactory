@@ -158,6 +158,9 @@ public class TowerBitsyMonsterModel implements IBitsyCodeProvider<GameDataBuilde
     @Override
     public void appendAsBitsyCode(GameDataBuilder gameDataBuilder) {
         List<MonsterInstanceInfo> monsterInstanceInfos = gameDataBuilder.getMonsterInstancesMap().get(this.towerId);
+        if (monsterInstanceInfos == null || monsterInstanceInfos.isEmpty()) {
+            return;
+        }
         for (var instanceInfo : monsterInstanceInfos) {
             var instanceBaseId = bitsyBaseId + "_" + instanceInfo.getRoomBaseId() + "_" + instanceInfo.getX() + "_" + instanceInfo.getY();
             var sprId = "spr_" + instanceBaseId;

@@ -12,6 +12,10 @@ import lombok.Data;
 @Data
 public class TowerConfig {
     
+    /**
+     * dlg_end 显示的结局文案；21 层版和 26 层版各自在 YAML 里配置。
+     */
+    String endingText;
     List<MonsterCategoryConfig> monsterCategoryConfigs;
     List<MonsterConfig> monsterConfigs;
     List<ItemCategoryConfig> itemCategoryConfigs;
